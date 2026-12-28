@@ -49,6 +49,9 @@ r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   re
 <h2>Roles instead of codes</h2>
 <p>The engine needs to know which account is &ldquo;cash&rdquo; or &ldquo;revenue&rdquo;. It looks them up by <b>role</b>, not by account number. You can rename or renumber an account, or move the role to a different account, and nothing is split: entries already posted stay where they were posted, and only new entries use the new account.</p>
 
+<h2>A sale, turned into entries</h2>
+<p>A host application hands over a sale as a plain list: date, total, tax, shipping. The sale adapter returns the entries. Say a sale totals 2,220,000.00 and holds 200,000.00 of tax and 20,000.00 of shipping. Entry one: the customer owes 2,220,000.00, and revenue is 2,220,000.00. Entry two moves 220,000.00 out of revenue: 200,000.00 to tax payable (it belongs to the tax office, not to you) and 20,000.00 to shipping income. Revenue keeps 2,000,000.00. Tax and shipping together can never be more than the total, so revenue is never negative. A return does the same in reverse, using a returns account. The adapter finds accounts by role in the company you ask, and refuses if a role has no account. Cost of goods and payments are separate steps.</p>
+
 <h2>Several companies in one ledger</h2>
 <p>Say two shops share one installation. Both have an account <code>1010 Cash</code>, and both post a sale called <code>sale:1:1</code>. That is fine: each company has its own accounts, its own roles and its own keys, and each balances by itself. An entry never mixes two companies; naming another company's account is refused. A ledger that never adds a company has one, called <code>default</code>, and works as before.</p>
 <h2>One chart for the whole group</h2>

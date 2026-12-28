@@ -144,7 +144,7 @@ test('repository: no secrets or real contact data', async () => {
 });
 
 test('reference: lists every refusal code the engine can throw, and nothing else', async () => {
-  const src = (await read('php/src/Ledger.php')) + (await read('php/src/Money.php')) + (await read('php/src/ChartMaps.php')) + (await read('php/src/PostingPolicy.php')) + (await read('php/src/Companies.php')) + (await read('php/src/Consolidation.php')) + (await read('php/src/Rates.php')) + (await read('php/src/Documents.php'));
+  const src = (await read('php/src/Ledger.php')) + (await read('php/src/Money.php')) + (await read('php/src/ChartMaps.php')) + (await read('php/src/PostingPolicy.php')) + (await read('php/src/Companies.php')) + (await read('php/src/Consolidation.php')) + (await read('php/src/Rates.php')) + (await read('php/src/Documents.php')) + (await read('php/src/Sale.php'));
   const inCode = new Set([...src.matchAll(/new LedgerException\('([a-z_]+)'/g)].map((m) => m[1]));
   const html = await read('docs/reference.html');
   const table = html.slice(html.indexOf('id="codes"'));

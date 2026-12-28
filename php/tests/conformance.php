@@ -10,6 +10,7 @@ require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
+use OpenAccountingBlock\Sale;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -261,6 +262,26 @@ function run_case(array $c): void
                         if (($got[$k] ?? null) !== $n) {
                             throw new RuntimeException("document result $k: expected $n, got " . json_encode($got));
                         }
+                    }
+                    break;
+                case 'check_sale_entries':
+                    $made = $s['kind'] === 'sale' ? Sale::entries($sc, $s['document']) : Sale::returnEntries($sc, $s['document']);
+                    $got = [];
+                    foreach ($made as $e) {
+                        $lines = [];
+                        foreach ($e['lines'] as $ln) {
+                            $role = null;
+                            foreach (['receivable', 'revenue', 'returns', 'tax_payable', 'shipping'] as $r) {
+                                if (($sc->accountByRole($r)['id'] ?? null) === $ln['account']) {
+                                    $role = $r;
+                                }
+                            }
+                            $lines[] = [$role, $ln['debit'], $ln['credit']];
+                        }
+                        $got[] = ['lines' => $lines];
+                    }
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('sale entries ' . json_encode($got) . ' != ' . json_encode($s['expect']));
                     }
                     break;
                 case 'check_intercompany':

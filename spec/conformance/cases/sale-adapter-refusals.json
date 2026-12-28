@@ -1,0 +1,98 @@
+{
+  "id": "sale-adapter-refusals",
+  "title": "A sale that cannot be turned into entries is refused",
+  "why": "A missing date, a bad amount, a negative amount, and a company without the needed role.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "total": "10.00"
+      },
+      "error": "bad_date"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "ten"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "10.00",
+        "tax": "-1.00"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "-10.00"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "10.00"
+      },
+      "error": "role_missing",
+      "company": "co-b"
+    }
+  ]
+}

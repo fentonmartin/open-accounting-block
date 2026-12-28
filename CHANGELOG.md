@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Sale adapter: `Sale::entries()` and `Sale::returnEntries()` turn a plain sale or sale return (date, total, tax, shipping, optional line tax) into the entries for the document layer: whole total to revenue, then tax and shipping moved out (never more than the total), and the reverse for a return. Accounts by role in the company asked. New file `php/src/Sale.php`, ten conformance cases, op `check_sale_entries`, code `role_missing`. Feature C1 stays planned until the cost step (T05) is built.
+
 - Multi-company documentation: how-it-works sections on consolidation and on money between your own companies, a seventh use case with two companies and a worked consolidated trial balance (run by `php/tests/unit.php`), two FAQ entries, and two prompts (map two charts to one group chart; explain a consolidated difference). The prompt pack now has eleven prompts.
 
 - Multi-company exchange format (still version 1, additive): `companies`, `group_accounts`, `chart_maps` and `rates` at the top, `company` on accounts and entries, `link` on entries. `exportAll()` and `importAll()` (with dry run) carry the whole installation; one company alone is a plain file. The JavaScript checker validates per company (balance, codes, roles and keys per company, own accounts only, mapping type rule, rates). Worked example `spec/fixtures/multi-company.json`. New file `php/src/Exchange.php`; three conformance cases; ops `round_trip_all`, `import_all_doc`. Feature M6 is available.

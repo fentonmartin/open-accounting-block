@@ -433,5 +433,35 @@ t('docs: use case, two companies and one consolidated trial balance', function (
     eq($elim['G-5000']['total'], '50.00');
 });
 
+t('docs: the sale adapter reproduces the worked example and feeds the document layer', function () {
+    $doc = json_decode(file_get_contents(__DIR__ . '/../../spec/fixtures/minimal-shop.json'), true, 512, JSON_THROW_ON_ERROR);
+    $ledger = new Ledger();
+    foreach ($doc['accounts'] as $a) {
+        $ledger->addAccount($a);
+    }
+    $entries = \OpenAccountingBlock\Sale::entries($ledger, ['date' => '2026-01-10', 'total' => '2220000.00', 'tax' => '200000.00', 'shipping' => '20000.00']);
+    eq(count($entries), 2);
+    $shape = fn (array $lines) => array_map(fn ($l) => [$l['account'], $l['debit'], $l['credit']], $lines);
+    $byKey = [];
+    foreach ($doc['journals'] as $j) {
+        $byKey[$j['key']] = $shape($j['lines']);
+    }
+    eq($shape($entries[0]['lines']), $byKey['sale:1:1']);
+    eq($shape($entries[1]['lines']), $byKey['sale_tax:1:1']);
+    $docs = $ledger->documents();
+    eq($docs->sync('sales', '1', 1, $entries)['created'], 2);
+    eq($docs->sync('sales', '1', 1, $entries)['unchanged'], 2);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['4010'], '-2000000.00');
+    $ledger->addAccount(['id' => 'a-4015', 'code' => '4015', 'name' => 'Sales Returns', 'type' => 'income', 'role' => 'returns']);
+    $ret = \OpenAccountingBlock\Sale::returnEntries($ledger, ['date' => '2026-01-20', 'total' => '1110000.00', 'tax' => '100000.00', 'shipping' => '10000.00']);
+    eq($docs->sync('sale_returns', '1', 1, $ret)['created'], 2);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['2200'], '-100000.00');
+    eq($tb['4020'], '-10000.00');
+    eq($ledger->trialBalance()['balanced'], true);
+    refuses('role_missing', fn () => \OpenAccountingBlock\Sale::entries(new Ledger(), ['date' => '2026-01-10', 'total' => '1.00']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

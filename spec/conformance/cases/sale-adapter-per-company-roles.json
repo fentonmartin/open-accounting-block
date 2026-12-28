@@ -1,0 +1,155 @@
+{
+  "id": "sale-adapter-per-company-roles",
+  "title": "The accounts come from the roles of the company asked",
+  "why": "Two companies use different accounts for the same role; each gets its own accounts, and a company without a tax role is refused only when tax is present.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "100.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "100.00"
+            ]
+          ]
+        }
+      ],
+      "company": "co-a"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "tax": "10.00"
+      },
+      "error": "role_missing",
+      "company": "co-a"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "tax": "10.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "100.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "100.00"
+            ]
+          ]
+        },
+        {
+          "lines": [
+            [
+              "revenue",
+              "10.00",
+              "0"
+            ],
+            [
+              "tax_payable",
+              "0",
+              "10.00"
+            ]
+          ]
+        }
+      ],
+      "company": "co-b"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+namespace OpenAccountingBlock;
+
+/**
+ * The sale adapter: turns a plain sale, or a sale return, into the entries the document layer should hold.
+ *
+ * Example: a sale of 2,220,000.00 that contains 200,000.00 tax and 20,000.00 shipping gives two entries.
+ * The first puts the whole total into revenue (receivable 2,220,000.00 against revenue 2,220,000.00). The second moves
+ * the tax and the shipping out of revenue (revenue 220,000.00 against tax payable 200,000.00 and shipping 20,000.00).
+ * Revenue keeps the rest. A return does the reverse, with returns instead of revenue.
+ *
+ * Input is a plain array, no host schema: date, total, optional tax, optional shipping, optional lines (each may carry
+ * a tax). The tax is the document tax plus the tax of the lines. Tax and shipping are never more than the total:
+ * tax is capped at the total, shipping at what is left, so revenue is never negative. Accounts are found by role in the
+ * given books (a Ledger or CompanyBooks). The entries have no key: pass them to Documents::sync(), which numbers them.
+ * Cost of goods is not part of this adapter.
+ */
+final class Sale
+{
+    /** @return list<array{date:string,memo:string,lines:list<array<string,string>>}> */
+    public static function entries(Ledger|CompanyBooks $books, array $sale): array
+    {
+        [$date, $total, $tax, $ship] = self::read($sale);
+        if ($total === 0) {
+            return [];
+        }
+        $ar = self::account($books, 'receivable');
+        $rev = self::account($books, 'revenue');
+        $out = [['date' => $date, 'memo' => 'Sale, whole total to revenue', 'lines' => [self::dr($ar, $total), self::cr($rev, $total)]]];
+        if ($tax + $ship > 0) {
+            $lines = [self::dr($rev, $tax + $ship)];
+            if ($tax > 0) {
+                $lines[] = self::cr(self::account($books, 'tax_payable'), $tax);
+            }
+            if ($ship > 0) {
+                $lines[] = self::cr(self::account($books, 'shipping'), $ship);
+            }
+            $out[] = ['date' => $date, 'memo' => 'Tax and shipping moved out of revenue', 'lines' => $lines];
+        }
+        return $out;
+    }
+
+    /** @return list<array{date:string,memo:string,lines:list<array<string,string>>}> */
+    public static function returnEntries(Ledger|CompanyBooks $books, array $return): array
+    {
+        [$date, $total, $tax, $ship] = self::read($return);
+        if ($total === 0) {
+            return [];
+        }
+        $ar = self::account($books, 'receivable');
+        $ret = self::account($books, 'returns');
+        $out = [['date' => $date, 'memo' => 'Sale return', 'lines' => [self::dr($ret, $total), self::cr($ar, $total)]]];
+        if ($tax + $ship > 0) {
+            $lines = [];
+            if ($tax > 0) {
+                $lines[] = self::dr(self::account($books, 'tax_payable'), $tax);
+            }
+            if ($ship > 0) {
+                $lines[] = self::dr(self::account($books, 'shipping'), $ship);
+            }
+            $lines[] = self::cr($ret, $tax + $ship);
+            $out[] = ['date' => $date, 'memo' => 'Tax and shipping taken back', 'lines' => $lines];
+        }
+        return $out;
+    }
+
+    /** @return array{0:string,1:int,2:int,3:int} date, total, tax, shipping (millionths, split already capped) */
+    private static function read(array $doc): array
+    {
+        $date = $doc['date'] ?? null;
+        if (!is_string($date) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            throw new LedgerException('bad_date', 'a sale needs a date as YYYY-MM-DD');
+        }
+        $total = self::amount($doc, 'total', true);
+        $tax = self::amount($doc, 'tax', false);
+        foreach ($doc['lines'] ?? [] as $line) {
+            $tax = Money::add($tax, self::amount(is_array($line) ? $line : [], 'tax', false));
+        }
+        $ship = self::amount($doc, 'shipping', false);
+        $tax = min($tax, $total);
+        $ship = min($ship, $total - $tax);
+        return [$date, $total, $tax, $ship];
+    }
+
+    private static function amount(array $doc, string $key, bool $required): int
+    {
+        if (!array_key_exists($key, $doc)) {
+            if ($required) {
+                throw new LedgerException('bad_amount', "a sale needs a $key");
+            }
+            return 0;
+        }
+        $v = Money::parse($doc[$key]);
+        if ($v < 0) {
+            throw new LedgerException('bad_amount', "$key cannot be negative");
+        }
+        return $v;
+    }
+
+    private static function account(Ledger|CompanyBooks $books, string $role): string
+    {
+        $a = $books->accountByRole($role);
+        if ($a === null) {
+            throw new LedgerException('role_missing', "no account has the role $role");
+        }
+        return $a['id'];
+    }
+
+    private static function dr(string $account, int $v): array
+    {
+        return ['account' => $account, 'debit' => Money::format($v), 'credit' => '0'];
+    }
+
+    private static function cr(string $account, int $v): array
+    {
+        return ['account' => $account, 'debit' => '0', 'credit' => Money::format($v)];
+    }
+}

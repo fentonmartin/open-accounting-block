@@ -1,0 +1,83 @@
+{
+  "id": "sale-adapter-shipping-only",
+  "title": "Shipping alone is split out too",
+  "why": "No tax: the second entry has one credit.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "300.00",
+        "shipping": "25.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "300.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "300.00"
+            ]
+          ]
+        },
+        {
+          "lines": [
+            [
+              "revenue",
+              "25.00",
+              "0"
+            ],
+            [
+              "shipping",
+              "0",
+              "25.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
