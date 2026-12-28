@@ -1,0 +1,39 @@
+{
+  "id": "cost-fifo-date-orders-layers",
+  "title": "Layers are ordered by receipt date",
+  "why": "A layer added later but dated earlier is taken first.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "late",
+          "quantity": "5",
+          "cost": "9000",
+          "date": "2026-02-01"
+        },
+        {
+          "act": "receive",
+          "layer": "early",
+          "quantity": "5",
+          "cost": "7000",
+          "date": "2026-01-01"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "5",
+          "fallback": "0",
+          "expect": {
+            "cost": "35000.0000",
+            "covered": "5.000000",
+            "short": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

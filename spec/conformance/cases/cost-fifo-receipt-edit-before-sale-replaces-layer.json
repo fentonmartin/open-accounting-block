@@ -1,0 +1,37 @@
+{
+  "id": "cost-fifo-receipt-edit-before-sale-replaces-layer",
+  "title": "An edited receipt nobody sold from is replaced",
+  "why": "Quantity and cost both change.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "4",
+          "cost": "5000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "4",
+          "fallback": "0",
+          "expect": {
+            "cost": "20000.0000",
+            "covered": "4.000000",
+            "short": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

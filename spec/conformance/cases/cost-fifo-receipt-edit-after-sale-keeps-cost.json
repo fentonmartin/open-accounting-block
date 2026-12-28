@@ -1,0 +1,65 @@
+{
+  "id": "cost-fifo-receipt-edit-after-sale-keeps-cost",
+  "title": "An edited receipt keeps its cost once part of it was sold",
+  "why": "Only the unsold units change; the cost stays.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "4",
+          "fallback": "0",
+          "expect": {
+            "cost": "24000.0000",
+            "covered": "4.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "12",
+          "cost": "9000"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "8.000000"
+        },
+        {
+          "act": "take",
+          "document": "s2",
+          "line": "1",
+          "quantity": "1",
+          "fallback": "0",
+          "expect": {
+            "cost": "6000.0000",
+            "covered": "1.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "3",
+          "cost": "9000"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "0.000000"
+        }
+      ]
+    }
+  ]
+}

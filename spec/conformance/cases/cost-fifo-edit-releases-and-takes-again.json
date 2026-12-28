@@ -1,0 +1,59 @@
+{
+  "id": "cost-fifo-edit-releases-and-takes-again",
+  "title": "An edit gives the units back, then takes again",
+  "why": "Taking again for the same line first releases the line's earlier units.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "15",
+          "fallback": "0",
+          "expect": {
+            "cost": "100000.0000",
+            "covered": "15.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "4",
+          "fallback": "0",
+          "expect": {
+            "cost": "24000.0000",
+            "covered": "4.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "6.000000"
+        },
+        {
+          "act": "left",
+          "layer": "b",
+          "expect": "10.000000"
+        }
+      ]
+    }
+  ]
+}

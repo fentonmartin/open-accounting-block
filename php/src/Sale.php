@@ -28,7 +28,7 @@ final class Sale
     public static function entries(Ledger|CompanyBooks $books, array $sale): array
     {
         [$date, $total, $tax, $ship] = self::read($sale);
-        $cost = self::cost($sale, 'completed');
+        $cost = self::cost($books, $sale, 'completed');
         if ($total === 0) {
             return [];
         }
@@ -55,7 +55,7 @@ final class Sale
     public static function returnEntries(Ledger|CompanyBooks $books, array $return): array
     {
         [$date, $total, $tax, $ship] = self::read($return);
-        $cost = self::cost($return, 'received');
+        $cost = self::cost($books, $return, 'received');
         if ($total === 0) {
             return [];
         }
@@ -98,9 +98,12 @@ final class Sale
     }
 
     /** The cost to move, in millionths: zero unless the status is the one that moves stock. */
-    private static function cost(array $doc, string $moving): int
+    private static function cost(Ledger|CompanyBooks $books, array $doc, string $moving): int
     {
         $cost = self::amount($doc, 'cost', false);
+        if ($books->costMethod() === 'off') {
+            return 0;
+        }
         return ($doc['status'] ?? null) === $moving ? $cost : 0;
     }
 

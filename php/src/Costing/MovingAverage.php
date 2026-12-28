@@ -121,7 +121,7 @@ final class MovingAverage
      * a x b / c for non-negative numbers, rounded half up. The product is never formed (it can pass 64 bits): the
      * quotient and remainder are built bit by bit, so the result is exact whenever it fits.
      */
-    private static function mulDiv(int $a, int $b, int $c): int
+    public static function mulDiv(int $a, int $b, int $c): int
     {
         if ($a < 0 || $b < 0 || $c <= 0 || $c > intdiv(PHP_INT_MAX, 2)) {
             throw new LedgerException('bad_amount', 'cost calculation out of range');
@@ -154,7 +154,7 @@ final class MovingAverage
     }
 
     /** Millionths to four decimals, half up. */
-    private static function round4(int $v): int
+    public static function round4(int $v): int
     {
         return $v <= 0 ? 0 : intdiv($v + 50, 100) * 100;
     }

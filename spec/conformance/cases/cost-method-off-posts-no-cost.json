@@ -1,0 +1,100 @@
+{
+  "id": "cost-method-off-posts-no-cost",
+  "title": "Method off posts no cost, for a sale or a return",
+  "why": "Revenue still posts; the cost entry is left out.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_cost_method",
+      "method": "off"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000.00",
+        "status": "completed",
+        "cost": "600.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "1000.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "1000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "return",
+      "document": {
+        "date": "2026-01-11",
+        "total": "1000.00",
+        "status": "received",
+        "cost": "600.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "returns",
+              "1000.00",
+              "0"
+            ],
+            [
+              "receivable",
+              "0",
+              "1000.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

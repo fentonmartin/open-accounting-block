@@ -1,0 +1,77 @@
+{
+  "id": "cost-fifo-return-goes-back-where-it-came-from",
+  "title": "A return restores the layers the sale took from",
+  "why": "The 15 units took 10 from A and 5 from B. Returning 6 puts 5 back into B at 8000 and 1 into A at 6000.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "15",
+          "fallback": "0",
+          "expect": {
+            "cost": "100000.0000",
+            "covered": "15.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "restore",
+          "document": "s1",
+          "line": "1",
+          "quantity": "6",
+          "expect": {
+            "cost": "46000.0000",
+            "restored": "6.000000"
+          }
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "1.000000"
+        },
+        {
+          "act": "left",
+          "layer": "b",
+          "expect": "10.000000"
+        },
+        {
+          "act": "restore",
+          "document": "s1",
+          "line": "1",
+          "quantity": "20",
+          "expect": {
+            "cost": "54000.0000",
+            "restored": "9.000000"
+          }
+        },
+        {
+          "act": "restore",
+          "document": "s1",
+          "line": "1",
+          "quantity": "1",
+          "expect": {
+            "cost": "0.0000",
+            "restored": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "cost-fifo-delete-releases",
+  "title": "Deleting a sale gives its units back",
+  "why": "release() returns the units to the layers they came from.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "15",
+          "fallback": "0",
+          "expect": {
+            "cost": "100000.0000",
+            "covered": "15.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "release",
+          "document": "s1",
+          "line": "1"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "10.000000"
+        },
+        {
+          "act": "left",
+          "layer": "b",
+          "expect": "10.000000"
+        },
+        {
+          "act": "take",
+          "document": "s2",
+          "line": "1",
+          "quantity": "12",
+          "fallback": "0",
+          "expect": {
+            "cost": "76000.0000",
+            "covered": "12.000000",
+            "short": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

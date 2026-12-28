@@ -1,0 +1,12 @@
+{
+  "id": "cost-method-defaults-to-average",
+  "title": "No method chosen reads as average",
+  "why": "The default, in a new company.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost_method",
+      "expect": "average"
+    }
+  ]
+}

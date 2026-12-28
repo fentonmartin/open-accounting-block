@@ -174,7 +174,8 @@
         "name": "Cost methods",
         "what": "Off, manual, moving average, or FIFO, chosen once.",
         "why": "Profit depends on the method. It is an accounting policy, so the business picks it.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cost-method-off-posts-no-cost.json"
       },
       {
         "id": "D2",

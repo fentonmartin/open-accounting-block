@@ -1,0 +1,51 @@
+{
+  "id": "cost-fifo-release-after-return-gives-back-only-the-rest",
+  "title": "Release after a partial return gives back only what is still out",
+  "why": "The sale took 10; 4 were returned; deleting the sale gives back the other 6.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "10",
+          "fallback": "0",
+          "expect": {
+            "cost": "60000.0000",
+            "covered": "10.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "restore",
+          "document": "s1",
+          "line": "1",
+          "quantity": "4",
+          "expect": {
+            "cost": "24000.0000",
+            "restored": "4.000000"
+          }
+        },
+        {
+          "act": "release",
+          "document": "s1",
+          "line": "1"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "10.000000"
+        }
+      ]
+    }
+  ]
+}

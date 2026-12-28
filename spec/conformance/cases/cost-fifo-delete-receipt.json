@@ -1,0 +1,67 @@
+{
+  "id": "cost-fifo-delete-receipt",
+  "title": "Deleting a receipt removes an untouched layer and closes a used one",
+  "why": "",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "4",
+          "fallback": "0",
+          "expect": {
+            "cost": "24000.0000",
+            "covered": "4.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "remove",
+          "layer": "a"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "0.000000"
+        },
+        {
+          "act": "remove",
+          "layer": "b"
+        },
+        {
+          "act": "left",
+          "layer": "b",
+          "expect": "0.000000"
+        },
+        {
+          "act": "take",
+          "document": "s2",
+          "line": "1",
+          "quantity": "1",
+          "fallback": "5000",
+          "expect": {
+            "cost": "5000.0000",
+            "covered": "0.000000",
+            "short": "1.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

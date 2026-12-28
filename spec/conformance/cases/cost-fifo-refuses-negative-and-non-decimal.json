@@ -1,0 +1,32 @@
+{
+  "id": "cost-fifo-refuses-negative-and-non-decimal",
+  "title": "Negative or non-decimal amounts are refused",
+  "why": "",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "-1",
+          "cost": "6000"
+        }
+      ],
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "1",
+          "cost": "six"
+        }
+      ],
+      "error": "bad_amount"
+    }
+  ]
+}

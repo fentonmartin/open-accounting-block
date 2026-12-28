@@ -1,0 +1,45 @@
+{
+  "id": "cost-method-can-be-chosen-and-unknown-is-refused",
+  "title": "The four methods can be chosen; anything else is refused",
+  "why": "",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "set_cost_method",
+      "method": "fifo"
+    },
+    {
+      "op": "check_cost_method",
+      "expect": "fifo"
+    },
+    {
+      "op": "set_cost_method",
+      "method": "manual"
+    },
+    {
+      "op": "check_cost_method",
+      "expect": "manual"
+    },
+    {
+      "op": "set_cost_method",
+      "method": "off"
+    },
+    {
+      "op": "check_cost_method",
+      "expect": "off"
+    },
+    {
+      "op": "set_cost_method",
+      "method": "average"
+    },
+    {
+      "op": "check_cost_method",
+      "expect": "average"
+    },
+    {
+      "op": "set_cost_method",
+      "method": "lifo",
+      "error": "bad_mode"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "cost-fifo-oldest-layer-first",
+  "title": "A sale takes the oldest layers first",
+  "why": "10 units at 6000 and 10 at 8000: a sale of 15 costs 10 x 6000 + 5 x 8000.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "15",
+          "fallback": "0",
+          "expect": {
+            "cost": "100000.0000",
+            "covered": "15.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "take",
+          "document": "s2",
+          "line": "1",
+          "quantity": "5",
+          "fallback": "0",
+          "expect": {
+            "cost": "40000.0000",
+            "covered": "5.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "0.000000"
+        },
+        {
+          "act": "left",
+          "layer": "b",
+          "expect": "0.000000"
+        }
+      ]
+    }
+  ]
+}

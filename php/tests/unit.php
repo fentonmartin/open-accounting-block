@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
@@ -563,6 +564,22 @@ t('costing: moving average, landed cost, edit of a receipt', function () {
     // big amounts do not wrap around
     eq(MovingAverage::landed('1', '9000000000', '3', '9000000000', ['9000000000']), '3000000000.0000');
     refuses('bad_amount', fn () => MovingAverage::receive('1', '1', 'x', '1'));
+});
+
+t('costing: FIFO layers, cost method setting', function () {
+    $f = new Fifo();
+    $f->receive('a', '10', '6000');
+    $f->receive('b', '10', '8000');
+    eq($f->take('s1', '1', '15', '0'), ['cost' => '100000.0000', 'covered' => '15.000000', 'short' => '0.000000']);
+    eq($f->restore('s1', '1', '6'), ['cost' => '46000.0000', 'restored' => '6.000000']);
+    $f->release('s1', '1');
+    eq([$f->left('a'), $f->left('b')], ['10.000000', '10.000000']);
+    $l = new Ledger();
+    eq($l->costMethod(), 'average');
+    $l->setCostMethod('fifo');
+    eq($l->costMethod(), 'fifo');
+    refuses('bad_mode', fn () => $l->setCostMethod('lifo'));
+    refuses('bad_amount', fn () => (new Fifo())->receive('a', '-1', '1'));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

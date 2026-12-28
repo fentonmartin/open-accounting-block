@@ -1,0 +1,64 @@
+{
+  "id": "cost-method-off-rewrites-no-history",
+  "title": "Switching to off keeps what was posted",
+  "why": "Entries posted under another method stay; only new documents post no cost.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_cost_method",
+      "method": "average"
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "s1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000.00",
+        "status": "completed",
+        "cost": "600.00"
+      },
+      "result": {
+        "created": 2
+      }
+    },
+    {
+      "op": "set_cost_method",
+      "method": "off"
+    },
+    {
+      "op": "count_entries",
+      "count": 2
+    }
+  ]
+}

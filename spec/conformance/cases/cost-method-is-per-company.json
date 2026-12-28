@@ -1,0 +1,34 @@
+{
+  "id": "cost-method-is-per-company",
+  "title": "Each company has its own cost method",
+  "why": "",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "Company b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "set_cost_method",
+      "method": "fifo"
+    },
+    {
+      "op": "set_cost_method",
+      "company": "b",
+      "method": "off"
+    },
+    {
+      "op": "check_cost_method",
+      "expect": "fifo"
+    },
+    {
+      "op": "check_cost_method",
+      "company": "b",
+      "expect": "off"
+    }
+  ]
+}

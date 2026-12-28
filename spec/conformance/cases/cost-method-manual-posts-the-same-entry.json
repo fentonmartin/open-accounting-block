@@ -1,0 +1,81 @@
+{
+  "id": "cost-method-manual-posts-the-same-entry",
+  "title": "Method manual posts the same cost entry",
+  "why": "The method decides how the cost is found, not what is posted.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_cost_method",
+      "method": "manual"
+    },
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000.00",
+        "status": "completed",
+        "cost": "600.00"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "1000.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "1000.00"
+            ]
+          ]
+        },
+        {
+          "lines": [
+            [
+              "cogs",
+              "600.00",
+              "0"
+            ],
+            [
+              "inventory",
+              "0",
+              "600.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

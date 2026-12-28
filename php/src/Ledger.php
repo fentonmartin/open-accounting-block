@@ -162,6 +162,20 @@ final class Ledger
         return $this->policy->policyFor($kind, $date);
     }
 
+    // ------------------------------------------------------------------ cost method
+
+    /** Choose how the cost of what is sold is found: 'off', 'manual', 'average' (the default) or 'fifo'. Rewrites no history. */
+    public function setCostMethod(string $method): void
+    {
+        (new Costing\CostMethod($this->db, $this->company))->set($method);
+    }
+
+    /** The cost method of this company; 'average' when none was chosen. */
+    public function costMethod(): string
+    {
+        return (new Costing\CostMethod($this->db, $this->company))->current();
+    }
+
     // ------------------------------------------------------------------ accounts
 
     /** @param array{id?:string,code:string,name:string,type:string,posting?:bool,parent?:?string,role?:?string,active?:bool,tax_code?:?string} $a */

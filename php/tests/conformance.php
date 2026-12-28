@@ -12,6 +12,7 @@ use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
@@ -434,6 +435,30 @@ function run_case(array $c): void
                     };
                     if ($got !== $s['expect']) {
                         throw new RuntimeException("{$s['fn']} gave $got, expected {$s['expect']}");
+                    }
+                    break;
+                case 'set_cost_method':
+                    $sc->setCostMethod($s['method']);
+                    break;
+                case 'check_cost_method':
+                    if ($sc->costMethod() !== $s['expect']) {
+                        throw new RuntimeException('cost method is ' . $sc->costMethod() . ', expected ' . $s['expect']);
+                    }
+                    break;
+                case 'check_fifo':
+                    $book = new Fifo();
+                    foreach ($s['steps'] as $a) {
+                        $got = match ($a['act']) {
+                            'receive' => $book->receive($a['layer'], $a['quantity'], $a['cost'], $a['date'] ?? ''),
+                            'remove' => $book->remove($a['layer']),
+                            'take' => $book->take($a['document'], $a['line'], $a['quantity'], $a['fallback']),
+                            'release' => $book->release($a['document'], $a['line']),
+                            'restore' => $book->restore($a['document'], $a['line'], $a['quantity']),
+                            'left' => $book->left($a['layer']),
+                        };
+                        if (isset($a['expect']) && $got !== $a['expect']) {
+                            throw new RuntimeException("fifo {$a['act']} gave " . json_encode($got) . ', expected ' . json_encode($a['expect']));
+                        }
                     }
                     break;
                 default:

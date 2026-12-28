@@ -73,6 +73,8 @@ require 'php/src/Purchase.php';
 require 'php/src/Payment.php';
 require 'php/src/Cash.php';
 require 'php/src/Costing/MovingAverage.php';
+require 'php/src/Costing/Fifo.php';
+require 'php/src/Costing/CostMethod.php';
 require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 

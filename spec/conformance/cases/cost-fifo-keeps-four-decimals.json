@@ -1,0 +1,31 @@
+{
+  "id": "cost-fifo-keeps-four-decimals",
+  "title": "Costs keep four decimals, half up",
+  "why": "1 unit at 0.33335 costs 0.3334 (half up).",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "3",
+          "cost": "0.33335"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "1",
+          "fallback": "0",
+          "expect": {
+            "cost": "0.3334",
+            "covered": "1.000000",
+            "short": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "cost-fifo-uncovered-units-use-product-cost",
+  "title": "Units no layer covers are priced at the product cost",
+  "why": "8 units sold, 5 in layers: the other 3 cost the fallback.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000",
+          "expect": {
+            "cost": "51000.0000",
+            "covered": "5.000000",
+            "short": "3.000000"
+          }
+        }
+      ]
+    }
+  ]
+}
