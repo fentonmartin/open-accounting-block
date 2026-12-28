@@ -135,7 +135,8 @@
         "name": "Payments",
         "what": "Customer and supplier payments, and the returns of each, to cash or bank and to receivables or payables.",
         "why": "Keeps who owes whom correct without double entry by hand.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/payment-four-kinds-and-directions.json"
       },
       {
         "id": "C4",

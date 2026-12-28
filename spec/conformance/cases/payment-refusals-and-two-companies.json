@@ -1,0 +1,249 @@
+{
+  "id": "payment-refusals-and-two-companies",
+  "title": "Payment refusals, with the paying account per company",
+  "why": "A missing or unknown paying account, a bad amount, parts that are wrong, a company without the role. Another company with its own accounts is not affected.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "card",
+      "code": "1030",
+      "name": "Card clearing",
+      "type": "asset"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "amount": "1.00",
+        "account": "cash"
+      },
+      "expect": null,
+      "error": "bad_date"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "x",
+        "account": "cash"
+      },
+      "expect": null,
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "-1.00",
+        "account": "cash"
+      },
+      "expect": null,
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "account": "cash"
+      },
+      "expect": null,
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00"
+      },
+      "expect": null,
+      "error": "bad_document"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "cash",
+        "parts": [
+          {
+            "account": "cash",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "expect": null,
+      "error": "bad_document"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "parts": []
+      },
+      "expect": null,
+      "error": "bad_document"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "parts": [
+          {
+            "account": "cash"
+          }
+        ]
+      },
+      "expect": null,
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "refund",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "cash"
+      },
+      "expect": null,
+      "error": "bad_document"
+    },
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "nowhere"
+      },
+      "error": "unknown_account"
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "0",
+        "account": "cash"
+      },
+      "expect": []
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "b-cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "b-cash"
+      },
+      "expect": null,
+      "company": "co-b",
+      "error": "role_missing"
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "b-ar",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "b-cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "b-cash",
+              "1.00",
+              "0"
+            ],
+            [
+              "b-ar",
+              "0",
+              "1.00"
+            ]
+          ]
+        }
+      ],
+      "company": "co-b"
+    },
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-03-01",
+        "amount": "1.00",
+        "account": "cash"
+      },
+      "company": "co-b",
+      "error": "cross_company"
+    }
+  ]
+}

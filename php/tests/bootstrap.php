@@ -11,6 +11,7 @@ require __DIR__ . '/../src/Consolidation.php';
 require __DIR__ . '/../src/Documents.php';
 require __DIR__ . '/../src/Sale.php';
 require __DIR__ . '/../src/Purchase.php';
+require __DIR__ . '/../src/Payment.php';
 require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';

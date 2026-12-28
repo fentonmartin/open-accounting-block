@@ -1,0 +1,148 @@
+{
+  "id": "payment-split-in-two-accounts",
+  "title": "A split payment is one entry with one line per paying account",
+  "why": "Part cash and part card for one sale payment: the receivable is cleared once for the total.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "card",
+      "code": "1030",
+      "name": "Card clearing",
+      "type": "asset"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "parts": [
+          {
+            "account": "cash",
+            "amount": "100000.00"
+          },
+          {
+            "account": "card",
+            "amount": "250000.50"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "cash",
+              "100000.00",
+              "0"
+            ],
+            [
+              "card",
+              "250000.50",
+              "0"
+            ],
+            [
+              "ar",
+              "0",
+              "350000.50"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-03-01",
+        "parts": [
+          {
+            "account": "cash",
+            "amount": "1.00"
+          },
+          {
+            "account": "bank",
+            "amount": "2.00"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "ap",
+              "3.00",
+              "0"
+            ],
+            [
+              "cash",
+              "0",
+              "1.00"
+            ],
+            [
+              "bank",
+              "0",
+              "2.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "9",
+      "revision": 1,
+      "document": {
+        "date": "2026-03-01",
+        "parts": [
+          {
+            "account": "cash",
+            "amount": "100000.00"
+          },
+          {
+            "account": "card",
+            "amount": "250000.50"
+          }
+        ]
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100000.00",
+        "1030": "250000.50",
+        "1100": "-350000.50"
+      }
+    }
+  ]
+}

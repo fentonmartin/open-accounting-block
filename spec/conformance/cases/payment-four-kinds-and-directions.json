@@ -1,0 +1,142 @@
+{
+  "id": "payment-four-kinds-and-directions",
+  "title": "The four payment kinds post in their own direction",
+  "why": "A customer payment clears receivable, a supplier payment clears payable, and each return payment goes the other way. The paying account is given, not looked up.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "card",
+      "code": "1030",
+      "name": "Card clearing",
+      "type": "asset"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_payment_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "500000.00",
+        "account": "bank"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "bank",
+              "500000.00",
+              "0"
+            ],
+            [
+              "ar",
+              "0",
+              "500000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-03-01",
+        "amount": "300000.00",
+        "account": "cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "ap",
+              "300000.00",
+              "0"
+            ],
+            [
+              "cash",
+              "0",
+              "300000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "sale_return",
+      "document": {
+        "date": "2026-03-02",
+        "amount": "50000.00",
+        "account": "cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "ar",
+              "50000.00",
+              "0"
+            ],
+            [
+              "cash",
+              "0",
+              "50000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_payment_entries",
+      "kind": "purchase_return",
+      "document": {
+        "date": "2026-03-02",
+        "amount": "20000.00",
+        "account": "bank"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "bank",
+              "20000.00",
+              "0"
+            ],
+            [
+              "ap",
+              "0",
+              "20000.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

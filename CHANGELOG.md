@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Payment adapter: `Payment::entries()` for the four payment kinds (customer payment, supplier payment, and the refund of each), with the paying account given as an input and split payments as `parts`; `Payment::documentKind()` gives each kind its own document kind, so edit reposts and delete reverses. New document kinds `purchase_payments`, `sale_return_payments`, `purchase_return_payments`. Five conformance cases and a unit test.
+
 - Purchase adapter: `Purchase::entries()` posts Dr inventory / Cr payable only when the purchase is received (ordered posts nothing, a status change reverses or posts through the document layer); `Purchase::returnEntries()` posts Dr payable / Cr inventory when completed. Purchase tax stays in inventory. New file `php/src/Purchase.php`, seven conformance cases (one with two companies), ops `check_purchase_entries` and `sync_purchase`, a unit test. Feature C2 is now available.
 
 - Sale cost entry: a completed sale with a caller-supplied `cost` adds Dr cost of goods / Cr inventory to its document; a received return puts the cost back. A pending sale posts no cost. The status change, edit and delete reverse it through the document layer. Eight conformance cases (one with two companies), op `sync_sale`, a worked unit test. Feature C1 is now available.

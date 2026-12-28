@@ -1,0 +1,133 @@
+{
+  "id": "payment-edit-reposts-and-delete-nets-to-zero",
+  "title": "Editing a payment reposts it, deleting reverses it",
+  "why": "Changing the amount or the paying account reverses the old entry and posts the new one. Deleting leaves nothing.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "card",
+      "code": "1030",
+      "name": "Card clearing",
+      "type": "asset"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-03-01",
+        "amount": "100.00",
+        "account": "cash"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-03-01",
+        "amount": "100.00",
+        "account": "cash"
+      },
+      "result": {
+        "unchanged": 1,
+        "reposted": 0
+      }
+    },
+    {
+      "op": "sync_payment",
+      "kind": "sale",
+      "id": "1",
+      "revision": 3,
+      "document": {
+        "date": "2026-03-01",
+        "amount": "100.00",
+        "account": "bank"
+      },
+      "result": {
+        "reposted": 1,
+        "unchanged": 0
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "0.00",
+        "1020": "100.00",
+        "1100": "-100.00"
+      }
+    },
+    {
+      "op": "sync_payment",
+      "kind": "purchase",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-03-02",
+        "amount": "40.00",
+        "account": "bank"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "payments",
+      "id": "1",
+      "result": {
+        "reversed": 1
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "purchase_payments",
+      "id": "1",
+      "result": {
+        "reversed": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "0.00",
+        "1020": "0.00",
+        "1100": "0.00",
+        "2100": "0.00"
+      }
+    }
+  ]
+}

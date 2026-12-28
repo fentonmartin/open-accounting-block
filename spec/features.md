@@ -38,7 +38,7 @@ Adapters that turn a host application's documents into entries.
 |---|---|---|---|---|
 | C1 | Sales and sale returns | available | Revenue on the sale, tax and shipping split out, cost of goods when completed. A return reverses each part. The cost is given by the caller; working it out is the cost engine (stage 3). | The standard retail cycle, with tax payable and shipping kept out of revenue. |
 | C2 | Purchases and purchase returns | available | A purchase posts when it is received, not when it is ordered. A return credits inventory. | An order is a promise, not stock. Inventory should show what is on the shelf. |
-| C3 | Payments | planned | Customer and supplier payments, and the returns of each, to cash or bank and to receivables or payables. | Keeps who owes whom correct without double entry by hand. |
+| C3 | Payments | available | Customer and supplier payments, and the returns of each, to cash or bank and to receivables or payables. | Keeps who owes whom correct without double entry by hand. |
 | C4 | Expenses and deposits | planned | A category names the account an expense debits or a deposit credits. | The category decides the ledger account, so the person at the till never picks one. |
 | C5 | Cash drawer, till float and transfers | planned | Opening balance, float, and transfers between accounts with their difference. | Cash that moves between drawers and banks must stay balanced. |
 | C6 | Opening balances | planned | A new cash or bank account posts its starting balance once, against an equity account. | Money has to be in the books on day one. |

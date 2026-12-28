@@ -505,5 +505,31 @@ t('purchase: received posts, ordered does not, a return credits inventory', func
     refuses('role_missing', fn () => \OpenAccountingBlock\Purchase::entries(new Ledger(), $p));
 });
 
+t('payment: four kinds, split parts, edit and delete', function () {
+    $ledger = new Ledger();
+    $ledger->addAccount(['id' => 'ar', 'code' => '1100', 'name' => 'Receivable', 'type' => 'asset', 'role' => 'receivable']);
+    $ledger->addAccount(['id' => 'ap', 'code' => '2100', 'name' => 'Payable', 'type' => 'liability', 'role' => 'payable']);
+    $ledger->addAccount(['id' => 'cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+    $ledger->addAccount(['id' => 'card', 'code' => '1030', 'name' => 'Card', 'type' => 'asset']);
+    $docs = $ledger->documents();
+    $pay = fn (string $kind, array $p) => \OpenAccountingBlock\Payment::entries($ledger, $kind, $p);
+    $split = ['date' => '2026-03-01', 'parts' => [['account' => 'cash', 'amount' => '100.00'], ['account' => 'card', 'amount' => '250.50']]];
+    eq($docs->sync(\OpenAccountingBlock\Payment::documentKind('sale'), '1', 1, $pay('sale', $split))['created'], 1);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['1100'], '-350.50');
+    eq($tb['1030'], '250.50');
+    $one = ['date' => '2026-03-02', 'amount' => '30.00', 'account' => 'cash'];
+    eq($docs->sync(\OpenAccountingBlock\Payment::documentKind('purchase'), '1', 1, $pay('purchase', $one))['created'], 1);
+    eq($docs->sync(\OpenAccountingBlock\Payment::documentKind('purchase'), '1', 2, $pay('purchase', ['amount' => '31.00'] + $one))['reposted'], 1);
+    $docs->delete('payments', '1');
+    $docs->delete('purchase_payments', '1');
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['1010'], '0.00');
+    eq($tb['2100'], '0.00');
+    eq($pay('sale_return', ['amount' => '0'] + $one), []);
+    refuses('bad_document', fn () => $pay('sale', ['amount' => '1.00', 'date' => '2026-03-01']));
+    refuses('bad_document', fn () => $pay('refund', $one));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);
