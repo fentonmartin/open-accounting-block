@@ -27,8 +27,8 @@ The ledger itself.
 | B4 | Amend with a reason | available | Reverse the old entry, post the corrected one, link them, and record why. | A correction without a reason is a hole in the trail. |
 | B5 | Document edits reverse and repost | planned | Editing a document reverses what it posted and posts again at the document's date. Deleting reverses. | Reports never show a half-updated document, and a delete nets the books to zero. |
 | B6 | Idempotency keys | available | Every entry carries a key made from its source. The same source never posts twice. | Retries, imports and sync must be safe to repeat. |
-| B7 | Posting modes | planned | Per kind of document: post by itself, or wait as a draft. | Some businesses want every entry reviewed; others want none touched. |
-| B8 | Automation switch and baseline date | planned | One switch for all automatic posting, and a date that keeps older documents out. | A business that adopts the ledger midway should not import its past by accident. |
+| B7 | Posting modes | available | Per kind of document: post by itself, or wait as a draft. | Some businesses want every entry reviewed; others want none touched. |
+| B8 | Automation switch and baseline date | available | One switch for all automatic posting, and a date that keeps older documents out. | A business that adopts the ledger midway should not import its past by accident. |
 
 ## Journals from documents
 

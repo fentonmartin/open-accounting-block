@@ -194,5 +194,19 @@ t('docs: chart import, pack and protected-account examples behave as documented'
     refuses('bad_pack', fn () => Ledger::dataFile('packs', '../x'));
 });
 
+t('docs: posting modes, the switch and the baseline behave as documented', function () {
+    $ledger = new Ledger();
+    $ledger->setPostingMode('purchases', 'draft');
+    eq($ledger->policyFor('sales', '2026-02-01'), 'posted');
+    eq($ledger->policyFor('purchases', '2026-02-01'), 'draft');
+    $ledger->setAutomation(true, '2026-03-01');
+    eq($ledger->policyFor('sales', '2026-02-28'), 'skipped');
+    eq($ledger->policyFor('sales', '2026-03-01'), 'posted');
+    $ledger->setAutomation(false);
+    eq($ledger->policyFor('sales', '2026-03-01'), 'skipped');
+    refuses('unknown_kind', fn () => $ledger->setPostingMode('x', 'auto'));
+    refuses('bad_mode', fn () => $ledger->setPostingMode('sales', 'x'));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

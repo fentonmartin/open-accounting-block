@@ -1,0 +1,101 @@
+{
+  "id": "baseline-date-skips-older-documents",
+  "title": "Documents dated before the baseline are skipped; the baseline day itself is posted",
+  "why": "A business that adopts the ledger midway should not import its past by accident.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_automation",
+      "enabled": true,
+      "baseline": "2026-03-01"
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:old",
+        "date": "2026-02-28",
+        "source": {
+          "kind": "sale",
+          "id": "sale:old",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "skipped"
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:new",
+        "date": "2026-03-01",
+        "source": {
+          "kind": "sale",
+          "id": "sale:new",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "result": "created",
+      "status": "posted"
+    },
+    {
+      "op": "set_automation",
+      "enabled": true,
+      "baseline": null
+    },
+    {
+      "op": "check_policy",
+      "kind": "sales",
+      "date": "2020-01-01",
+      "policy": "posted"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "30.00",
+        "4010": "-30.00"
+      },
+      "balanced": true
+    }
+  }
+}

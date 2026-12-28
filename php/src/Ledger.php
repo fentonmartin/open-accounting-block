@@ -26,6 +26,7 @@ final class Ledger
     private const MANUAL = 'manual';
 
     private PDO $db;
+    private PostingPolicy $policy;
 
     public function __construct(string $dsn = 'sqlite::memory:')
     {
@@ -51,6 +52,27 @@ CREATE TABLE IF NOT EXISTS lines (
 );
 CREATE INDEX IF NOT EXISTS lines_account ON lines(account);
 SQL);
+        $this->policy = new PostingPolicy($this->db);
+    }
+
+    // ------------------------------------------------------------------ posting modes
+
+    /** Choose, for one kind of document, whether its entries post by themselves ('auto') or wait as drafts ('draft'). */
+    public function setPostingMode(string $kind, string $mode): void
+    {
+        $this->policy->setMode($kind, $mode);
+    }
+
+    /** The automation switch, with an optional baseline date: documents dated before it are not recorded. */
+    public function setAutomation(bool $enabled, ?string $baselineDate = null): void
+    {
+        $this->policy->setAutomation($enabled, $baselineDate);
+    }
+
+    /** What to do with a new entry of this kind and date: 'posted', 'draft' or 'skipped'. */
+    public function policyFor(string $kind, string $date): string
+    {
+        return $this->policy->policyFor($kind, $date);
     }
 
     // ------------------------------------------------------------------ accounts

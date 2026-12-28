@@ -80,6 +80,10 @@ Credit  Cash              400.00     less cash</code></pre>
 <h2>Drafts and posting</h2>
 <p>An entry is a <b>draft</b> or <b>posted</b>. A draft is a proposal: it is held to the same rules, but it is <b>outside every report</b>. Posting is the step that makes it count. This is where a person reviews, and it is the only place an AI assistant is not allowed to go.</p>
 
+<h2>Who decides to post</h2>
+<p>Example: a shop wants every sale posted by itself, but wants a person to look at each purchase first. It sets sales to <code>auto</code> and purchases to <code>draft</code>. A new sale becomes a posted entry; a new purchase waits as a draft, outside every report, until someone posts it.</p>
+<p>One switch turns all of this off: nothing is recorded and the answer is <em>skipped</em>. A baseline date does the same for old documents: a shop that starts using the ledger on 1 March does not want its February sales to appear. Corrections are the exception. A reversal of a posted entry always posts, whatever the mode, or the mistake would stay in the books.</p>
+
 <h2>You never edit a posted entry</h2>
 <p>If a posted entry is wrong, the engine does not change it. It writes a second entry that cancels it: every debit and credit swapped, on the same date. Then you write the right one. Both stay in the books, so anyone can see what happened and why.</p>
 <pre><code>m1   2026-01-20  Debit Rent Expense 1,500.00   Credit Cash 1,500.00     entered by mistake

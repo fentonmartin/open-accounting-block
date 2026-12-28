@@ -1,0 +1,103 @@
+{
+  "id": "automation-off-skips-everything",
+  "title": "With the switch off nothing is posted and the answer is skipped",
+  "why": "The owner can stop all automatic posting at once.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_automation",
+      "enabled": false
+    },
+    {
+      "op": "check_policy",
+      "kind": "sales",
+      "date": "2026-02-01",
+      "policy": "skipped"
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:1",
+        "date": "2026-02-01",
+        "source": {
+          "kind": "sale",
+          "id": "sale:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "skipped"
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    },
+    {
+      "op": "set_automation",
+      "enabled": true
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:1",
+        "date": "2026-02-01",
+        "source": {
+          "kind": "sale",
+          "id": "sale:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created",
+      "status": "posted"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      },
+      "balanced": true
+    }
+  }
+}

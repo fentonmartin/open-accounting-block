@@ -1,0 +1,59 @@
+{
+  "id": "posting-mode-refusals",
+  "title": "An unknown kind, mode or baseline date is refused",
+  "why": "A typo must not silently change how books are posted.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_mode",
+      "kind": "nonsense",
+      "mode": "draft",
+      "error": "unknown_kind"
+    },
+    {
+      "op": "set_mode",
+      "kind": "sales",
+      "mode": "maybe",
+      "error": "bad_mode"
+    },
+    {
+      "op": "set_automation",
+      "enabled": true,
+      "baseline": "01/03/2026",
+      "error": "bad_date"
+    },
+    {
+      "op": "check_policy",
+      "kind": "nonsense",
+      "date": "2026-02-01",
+      "error": "unknown_kind"
+    },
+    {
+      "op": "check_policy",
+      "kind": "sales",
+      "date": "soon",
+      "error": "bad_date"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {},
+      "balanced": true
+    }
+  }
+}

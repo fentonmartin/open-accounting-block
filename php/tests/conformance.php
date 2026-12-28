@@ -63,6 +63,9 @@ function run_case(array $c): void
                     if (isset($s['save_as'])) {
                         $vars[$s['save_as']] = $id;
                     }
+                    if (isset($s['check']['status']) && $l->journal($id)['status'] !== $s['check']['status']) {
+                        throw new RuntimeException('reversal status differs');
+                    }
                     if (isset($s['check']['reversal_date']) && $l->journal($id)['date'] !== $s['check']['reversal_date']) {
                         throw new RuntimeException('reversal is not at the original date');
                     }
@@ -77,6 +80,35 @@ function run_case(array $c): void
                         if ($j['amends'] !== $s['check']['amends'] || $j['amend_reason'] !== $s['check']['reason']) {
                             throw new RuntimeException('amendment not linked or reason lost');
                         }
+                    }
+                    break;
+                case 'set_mode':
+                    $l->setPostingMode($s['kind'], $s['mode']);
+                    break;
+                case 'set_automation':
+                    $l->setAutomation($s['enabled'], $s['baseline'] ?? null);
+                    break;
+                case 'check_policy':
+                    if ($l->policyFor($s['kind'], $s['date']) !== $s['policy']) {
+                        throw new RuntimeException('policy differs for ' . $s['kind']);
+                    }
+                    break;
+                case 'record_document':
+                    $policy = $l->policyFor($s['kind'], $s['entry']['date']);
+                    if ($policy === 'skipped') {
+                        $got = 'skipped';
+                    } else {
+                        $r = $l->record(array_merge($s['entry'], ['status' => $policy]));
+                        $got = $r['result'];
+                        if (isset($s['status']) && $l->journal($r['id'])['status'] !== $s['status']) {
+                            throw new RuntimeException('entry status is ' . $l->journal($r['id'])['status'] . ', expected ' . $s['status']);
+                        }
+                        if (isset($s['save_as'])) {
+                            $vars[$s['save_as']] = $r['id'];
+                        }
+                    }
+                    if (($s['result'] ?? 'created') !== $got) {
+                        throw new RuntimeException("expected {$s['result']}, got $got");
                     }
                     break;
                 case 'set_active':

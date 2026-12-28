@@ -24,6 +24,9 @@ A case has:
 | `change_type` | Change an account's type | `error` |
 | `import_chart` | Import a bundled chart by name; `result` is `created` or `unchanged` for every account | |
 | `apply_pack` | Apply a bundled localisation pack; `result` counts `applied`, `unchanged`, `missing` | |
+| `set_mode`, `set_automation` | Choose a posting mode for a kind; switch automation on or off with an optional baseline date | `error` |
+| `check_policy` | Assert `policyFor(kind, date)` is `posted`, `draft` or `skipped` | `error` |
+| `record_document` | Record a document's entry with the status `policyFor` gives; `result` is `created`, `unchanged`, `replaced` or `skipped` | `status`, `save_as` |
 | `check_trial_balance`, `check_role`, `count_entries`, `check_tax_code`, `check_account_exists` | Assert, mid-case | |
 | `round_trip` | Export, import into an empty ledger, compare, import again (must be all `unchanged`) | |
 
@@ -32,7 +35,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`.
 
 ## Running
 

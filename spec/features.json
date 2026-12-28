@@ -95,14 +95,16 @@
         "name": "Posting modes",
         "what": "Per kind of document: post by itself, or wait as a draft.",
         "why": "Some businesses want every entry reviewed; others want none touched.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/posting-mode-draft-leaves-draft.json"
       },
       {
         "id": "B8",
         "name": "Automation switch and baseline date",
         "what": "One switch for all automatic posting, and a date that keeps older documents out.",
         "why": "A business that adopts the ledger midway should not import its past by accident.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/baseline-date-skips-older-documents.json"
       }
     ]
   },

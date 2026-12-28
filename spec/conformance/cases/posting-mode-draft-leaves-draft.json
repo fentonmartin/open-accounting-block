@@ -1,0 +1,108 @@
+{
+  "id": "posting-mode-draft-leaves-draft",
+  "title": "A kind set to draft records drafts; a kind set to auto records posted entries",
+  "why": "Some businesses review every entry of one kind and trust another.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_mode",
+      "kind": "sales",
+      "mode": "draft"
+    },
+    {
+      "op": "check_policy",
+      "kind": "sales",
+      "date": "2026-02-01",
+      "policy": "draft"
+    },
+    {
+      "op": "check_policy",
+      "kind": "purchases",
+      "date": "2026-02-01",
+      "policy": "posted"
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:1",
+        "date": "2026-02-01",
+        "source": {
+          "kind": "sale",
+          "id": "sale:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created",
+      "status": "draft"
+    },
+    {
+      "op": "set_mode",
+      "kind": "sales",
+      "mode": "auto"
+    },
+    {
+      "op": "record_document",
+      "kind": "sales",
+      "entry": {
+        "key": "sale:2",
+        "date": "2026-02-02",
+        "source": {
+          "kind": "sale",
+          "id": "sale:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "40.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "40.00"
+          }
+        ]
+      },
+      "result": "created",
+      "status": "posted"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "40.00",
+        "4010": "-40.00"
+      },
+      "balanced": true
+    }
+  }
+}

@@ -4,6 +4,7 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Posting modes and the automation switch: `setPostingMode()`, `setAutomation()` with a baseline date, and `policyFor()` (`posted`, `draft` or `skipped`). A reversal always posts. New file `php/src/PostingPolicy.php`; five conformance cases; codes `unknown_kind`, `bad_mode`.
 - Protected accounts: `deleteAccount()` and `changeType()` refuse a role account (`role_protected`), an account with postings (`has_postings`) and a header with children (`has_children`).
 - Starter chart (`php/data/charts/starter.json`) with `Ledger::importChart()`, idempotent by account code.
 - Localisation packs: `Ledger::applyPack()` and a small Indonesian sample (`php/data/packs/id.json`), clearly not full coverage.
