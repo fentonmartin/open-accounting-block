@@ -1,0 +1,29 @@
+{
+  "id": "cost-batch-picks-never-cover-more-than-the-line",
+  "title": "Picks stop at the quantity of the line",
+  "why": "A line of 3 with batches of 2 at 100 and 5 at 200 costs 2 x 100 + 1 x 200.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "3",
+      "product_cost": "150",
+      "batches": [
+        {
+          "qty": "2",
+          "cost": "100"
+        },
+        {
+          "qty": "5",
+          "cost": "200"
+        }
+      ],
+      "serials": [],
+      "expect": {
+        "cost": "400.0000",
+        "covered": "3.000000",
+        "rest": "0.000000"
+      }
+    }
+  ]
+}

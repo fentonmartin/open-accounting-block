@@ -1,0 +1,34 @@
+{
+  "id": "cost-batch-refuses-negative-and-non-decimal",
+  "title": "Negative or non-decimal amounts are refused",
+  "why": "No float, no negative.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "1",
+      "product_cost": "-1",
+      "batches": [],
+      "serials": [],
+      "expect": {
+        "cost": "0.0000",
+        "covered": "0.000000",
+        "rest": "1.000000"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_batch_serial",
+      "quantity": "1",
+      "product_cost": "1e3",
+      "batches": [],
+      "serials": [],
+      "expect": {
+        "cost": "0",
+        "covered": "0",
+        "rest": "0"
+      },
+      "error": "bad_amount"
+    }
+  ]
+}

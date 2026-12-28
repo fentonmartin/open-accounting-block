@@ -1,0 +1,43 @@
+{
+  "id": "cost-return-serials-must-match-the-quantity",
+  "title": "Serials on a return count only when they match the quantity",
+  "why": "One serial cannot stand for three units: the line keeps 3 x 150. On a sale the same serial counts.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "3",
+      "product_cost": "150",
+      "is_return": true,
+      "batches": [],
+      "serials": [
+        {
+          "id": "S1",
+          "cost": "90"
+        }
+      ],
+      "expect": {
+        "cost": "450.0000",
+        "covered": "0.000000",
+        "rest": "3.000000"
+      }
+    },
+    {
+      "op": "check_batch_serial",
+      "quantity": "3",
+      "product_cost": "150",
+      "batches": [],
+      "serials": [
+        {
+          "id": "S1",
+          "cost": "90"
+        }
+      ],
+      "expect": {
+        "cost": "390.0000",
+        "covered": "1.000000",
+        "rest": "2.000000"
+      }
+    }
+  ]
+}

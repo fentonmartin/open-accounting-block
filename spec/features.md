@@ -50,7 +50,7 @@ What the stock cost, posted at the time of the sale.
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
 | D1 | Cost methods | available | Off, manual, moving average, or FIFO, chosen once. | Profit depends on the method. It is an accounting policy, so the business picks it. |
-| D2 | Batch and serial costing | planned | A batch or serial item costs what that batch or serial cost. | Two units of one product can cost different amounts. |
+| D2 | Batch and serial costing | available | A batch or serial item costs what that batch or serial cost. | Two units of one product can cost different amounts. |
 | D3 | Posted-cost snapshot | planned | Each line keeps the cost it was posted at. A later change of product cost never restates an old sale. | Otherwise every sale looks wrong after the next purchase. |
 | D4 | Recalculate a sale's cost | planned | Reverses and reposts a sale's cost entry at the sale's own date. | A sale made before its product had a cost can be repaired without editing the sale. |
 | D5 | Cost trace | planned | For one sale: the goods, where each cost came from, linked expenses, and every entry it produced. | Answers "does this sale's cost and posting hold together?" in one place. |

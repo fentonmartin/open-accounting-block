@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Batch and serial cost: `Costing\BatchSerial::price()` prices a line at what its batches and serials cost, the rest at the product cost; lines not in the own unit keep the product cost; a serial counts once; serials on a return count only when they match the quantity. Ten conformance cases (`check_batch_serial`), a unit test. Feature D2 is available.
+
 - Cost method and FIFO cost: `Costing\Fifo` (layers per receipt; `receive()`, `remove()`, `take()` oldest first and records what it took, `release()`, `restore()` into the layers it came from; uncovered units at a fallback cost), and `Ledger::setCostMethod()` / `costMethod()` with `off`, `manual`, `average` (default) and `fifo`, per company. `off` leaves the cost entry out of sale and return entries and rewrites no history. 18 conformance cases (`check_fifo`, `set_cost_method`, `check_cost_method`).
 
 - Moving average cost: `Costing\MovingAverage` (`receive()`, `revise()`, `landed()`), pure arithmetic on decimal strings. New cost = (on hand x cost + received x price) / (on hand + received); negative stock is not counted, a zero cost is unknown so the first priced receipt sets it, free lines and services change nothing, landed cost shares discount, tax and shipping over the lines, and editing or deleting a receipt takes it out of the average only while its units are still in stock. Four decimals, half up; products of 64-bit amounts are never formed (exact bit-by-bit division). Ten conformance cases, op `check_cost`, a unit test. Feature D1 stays planned until the cost method switch (T10).

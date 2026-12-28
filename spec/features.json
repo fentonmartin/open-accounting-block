@@ -182,7 +182,8 @@
         "name": "Batch and serial costing",
         "what": "A batch or serial item costs what that batch or serial cost.",
         "why": "Two units of one product can cost different amounts.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cost-batch-mixed-batches-and-serials.json"
       },
       {
         "id": "D3",

@@ -12,6 +12,7 @@ use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
@@ -443,6 +444,12 @@ function run_case(array $c): void
                 case 'check_cost_method':
                     if ($sc->costMethod() !== $s['expect']) {
                         throw new RuntimeException('cost method is ' . $sc->costMethod() . ', expected ' . $s['expect']);
+                    }
+                    break;
+                case 'check_batch_serial':
+                    $got = BatchSerial::price($s['quantity'], $s['product_cost'], $s['batches'], $s['serials'], $s['own_unit'] ?? true, $s['is_return'] ?? false);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('batch_serial gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
                     }
                     break;
                 case 'check_fifo':

@@ -1,0 +1,30 @@
+{
+  "id": "cost-batch-mixed-batches-and-serials",
+  "title": "Batches and serials on one line, the rest at product cost",
+  "why": "2 from a batch at 100, 1 serial at 90, 1 unit left at 150.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "4",
+      "product_cost": "150",
+      "batches": [
+        {
+          "qty": "2",
+          "cost": "100"
+        }
+      ],
+      "serials": [
+        {
+          "id": "S1",
+          "cost": "90"
+        }
+      ],
+      "expect": {
+        "cost": "440.0000",
+        "covered": "3.000000",
+        "rest": "1.000000"
+      }
+    }
+  ]
+}

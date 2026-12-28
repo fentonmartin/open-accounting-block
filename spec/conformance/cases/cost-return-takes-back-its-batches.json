@@ -1,0 +1,26 @@
+{
+  "id": "cost-return-takes-back-its-batches",
+  "title": "A return puts back its batches at their own cost",
+  "why": "2 units back into a batch at 200 cost 400.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "2",
+      "product_cost": "150",
+      "is_return": true,
+      "batches": [
+        {
+          "qty": "2",
+          "cost": "200"
+        }
+      ],
+      "serials": [],
+      "expect": {
+        "cost": "400.0000",
+        "covered": "2.000000",
+        "rest": "0.000000"
+      }
+    }
+  ]
+}

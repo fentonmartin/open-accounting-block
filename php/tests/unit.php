@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
@@ -580,6 +581,16 @@ t('costing: FIFO layers, cost method setting', function () {
     eq($l->costMethod(), 'fifo');
     refuses('bad_mode', fn () => $l->setCostMethod('lifo'));
     refuses('bad_amount', fn () => (new Fifo())->receive('a', '-1', '1'));
+});
+
+t('costing: batch and serial items', function () {
+    // 3 from a batch at 100, 2 from a batch at 200: 700, not 5 x the product cost of 150
+    eq(BatchSerial::price('5', '150', [['qty' => '3', 'cost' => '100'], ['qty' => '2', 'cost' => '200']], []), ['cost' => '700.0000', 'covered' => '5.000000', 'rest' => '0.000000']);
+    // a serial at 90 and 1 unit left at the product cost
+    eq(BatchSerial::price('2', '150', [], [['id' => 'S1', 'cost' => '90']])['cost'], '240.0000');
+    // a return whose serials do not match its quantity keeps the product cost
+    eq(BatchSerial::price('3', '150', [], [['id' => 'S1', 'cost' => '90']], true, true)['cost'], '450.0000');
+    refuses('bad_amount', fn () => BatchSerial::price('1', '-1', [], []));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

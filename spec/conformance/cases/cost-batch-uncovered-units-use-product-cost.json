@@ -1,0 +1,41 @@
+{
+  "id": "cost-batch-uncovered-units-use-product-cost",
+  "title": "Units the batches do not cover cost the product cost",
+  "why": "3 units at 100, a batch with no cost, and 2 units left over: 3 x 100 + 2 x 150.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "5",
+      "product_cost": "150",
+      "batches": [
+        {
+          "qty": "3",
+          "cost": "100"
+        },
+        {
+          "qty": "1",
+          "cost": null
+        }
+      ],
+      "serials": [],
+      "expect": {
+        "cost": "600.0000",
+        "covered": "3.000000",
+        "rest": "2.000000"
+      }
+    },
+    {
+      "op": "check_batch_serial",
+      "quantity": "4",
+      "product_cost": "150",
+      "batches": [],
+      "serials": [],
+      "expect": {
+        "cost": "600.0000",
+        "covered": "0.000000",
+        "rest": "4.000000"
+      }
+    }
+  ]
+}

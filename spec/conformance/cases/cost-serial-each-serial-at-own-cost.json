@@ -1,0 +1,29 @@
+{
+  "id": "cost-serial-each-serial-at-own-cost",
+  "title": "A sale line costs what its serials cost",
+  "why": "Two serials at 90 and 110 cost 200 whatever the product cost.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "2",
+      "product_cost": "150",
+      "batches": [],
+      "serials": [
+        {
+          "id": "S1",
+          "cost": "90"
+        },
+        {
+          "id": "S2",
+          "cost": "110"
+        }
+      ],
+      "expect": {
+        "cost": "200.0000",
+        "covered": "2.000000",
+        "rest": "0.000000"
+      }
+    }
+  ]
+}

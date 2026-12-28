@@ -1,0 +1,29 @@
+{
+  "id": "cost-batch-two-batches-each-at-own-cost",
+  "title": "A sale line costs what its batches cost",
+  "why": "3 units at 100 and 2 at 200 cost 700, not 5 x the product cost of 150.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "5",
+      "product_cost": "150",
+      "batches": [
+        {
+          "qty": "3",
+          "cost": "100"
+        },
+        {
+          "qty": "2",
+          "cost": "200"
+        }
+      ],
+      "serials": [],
+      "expect": {
+        "cost": "700.0000",
+        "covered": "5.000000",
+        "rest": "0.000000"
+      }
+    }
+  ]
+}

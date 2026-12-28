@@ -1,0 +1,31 @@
+{
+  "id": "cost-batch-box-or-pack-uses-product-cost",
+  "title": "A line not in the own unit costs the product cost",
+  "why": "Batches and serials are counted in the document unit, so a box of 12 is priced 12 x 150.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_batch_serial",
+      "quantity": "12",
+      "product_cost": "150",
+      "own_unit": false,
+      "batches": [
+        {
+          "qty": "1",
+          "cost": "100"
+        }
+      ],
+      "serials": [
+        {
+          "id": "S1",
+          "cost": "90"
+        }
+      ],
+      "expect": {
+        "cost": "1800.0000",
+        "covered": "0.000000",
+        "rest": "12.000000"
+      }
+    }
+  ]
+}
