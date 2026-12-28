@@ -51,7 +51,7 @@
   <p class="hero-sub">What each feature does, and why it exists. Most come from rules learned running a live point of sale ledger.</p>
 </div></section>
 <section class="wrap narrow"><p class="notice"><strong>Reading the status.</strong> <span class="pill available">available</span> means you can use it today. <span class="pill">planned</span> means it is specified in <a href="https://github.com/fentonmartin/open-accounting-block/tree/main/spec" target="_blank" rel="noopener">spec/</a> and not built yet.</p></section>
-<section class="wrap"><div class="toc"><a href="#coa">Chart of accounts</a><a href="#journal">Journal entries</a><a href="#auto">Journals from documents</a><a href="#cost">Cost of goods</a><a href="#tax">Tax</a><a href="#reports">Reports</a><a href="#health">Ledger health</a><a href="#period">Periods</a><a href="#assets">Fixed assets</a><a href="#cash">Cash and bank</a><a href="#data">Data and sync</a><a href="#ai">AI</a><a href="#later">Later</a></div></section>
+<section class="wrap"><div class="toc"><a href="#coa">Chart of accounts</a><a href="#journal">Journal entries</a><a href="#auto">Journals from documents</a><a href="#cost">Cost of goods</a><a href="#tax">Tax</a><a href="#reports">Reports</a><a href="#health">Ledger health</a><a href="#period">Periods</a><a href="#assets">Fixed assets</a><a href="#cash">Cash and bank</a><a href="#data">Data and sync</a><a href="#ai">AI</a><a href="#multi">Multi-company</a><a href="#later">Later</a></div></section>
 <section class="sec wrap" id="coa">
   <span class="eyebrow">4 features</span>
   <h2 class="sec-h">Chart of accounts</h2>
@@ -401,6 +401,43 @@
       <div class="feat-top"><h3><span class="id">N5</span>Agent tools</h3><span class="pill">planned</span></div>
       <p>Read tools (accounts, trial balance, health) and a propose tool, over a standard tool protocol.</p>
       <p class="why"><b>Why.</b> Assistants work on live data, not pasted files.</p>
+    </div>
+  </div>
+</section>
+<section class="sec wrap" id="multi">
+  <span class="eyebrow">6 features</span>
+  <h2 class="sec-h">Multi-company</h2>
+  <p class="group-intro">Optional. Several companies in one installation, each with its own books, viewable together.</p>
+  <div class="feat-list">
+    <div class="feat" id="f-M1">
+      <div class="feat-top"><h3><span class="id">M1</span>Companies in one ledger</h3><span class="pill">planned</span></div>
+      <p>Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged.</p>
+      <p class="why"><b>Why.</b> Legal entities need separate books that balance on their own, and one installation to run them.</p>
+    </div>
+    <div class="feat" id="f-M2">
+      <div class="feat-top"><h3><span class="id">M2</span>Group chart and chart mapping</h3><span class="pill">planned</span></div>
+      <p>A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping.</p>
+      <p class="why"><b>Why.</b> Companies keep their own charts. The owner still gets one combined language.</p>
+    </div>
+    <div class="feat" id="f-M3">
+      <div class="feat-top"><h3><span class="id">M3</span>Consolidated and filtered views</h3><span class="pill">planned</span></div>
+      <p>Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry.</p>
+      <p class="why"><b>Why.</b> The group figure is only useful if every number can be traced.</p>
+    </div>
+    <div class="feat" id="f-M4">
+      <div class="feat-top"><h3><span class="id">M4</span>Intercompany and elimination</h3><span class="pill">planned</span></div>
+      <p>Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree.</p>
+      <p class="why"><b>Why.</b> Otherwise the group counts internal sales and loans as real.</p>
+    </div>
+    <div class="feat" id="f-M5">
+      <div class="feat-top"><h3><span class="id">M5</span>Currency translation</h3><span class="pill">planned</span></div>
+      <p>A rate table. Closing rate for assets and liabilities, average for income and expense, historical for equity, with the difference in a translation account. No rate for the period: refused.</p>
+      <p class="why"><b>Why.</b> Companies in different currencies cannot be added up without a stated rate.</p>
+    </div>
+    <div class="feat" id="f-M6">
+      <div class="feat-top"><h3><span class="id">M6</span>Multi-company exchange</h3><span class="pill">planned</span></div>
+      <p>Optional keys for companies, group accounts, mappings and rates, still format version 1. One company exports on its own, or the whole installation.</p>
+      <p class="why"><b>Why.</b> A company must be able to leave on its own.</p>
     </div>
   </div>
 </section>

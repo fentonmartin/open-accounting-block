@@ -479,6 +479,55 @@
     ]
   },
   {
+    "id": "multi",
+    "name": "Multi-company",
+    "intro": "Optional. Several companies in one installation, each with its own books, viewable together.",
+    "features": [
+      {
+        "id": "M1",
+        "name": "Companies in one ledger",
+        "what": "Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged.",
+        "why": "Legal entities need separate books that balance on their own, and one installation to run them.",
+        "status": "planned"
+      },
+      {
+        "id": "M2",
+        "name": "Group chart and chart mapping",
+        "what": "A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping.",
+        "why": "Companies keep their own charts. The owner still gets one combined language.",
+        "status": "planned"
+      },
+      {
+        "id": "M3",
+        "name": "Consolidated and filtered views",
+        "what": "Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry.",
+        "why": "The group figure is only useful if every number can be traced.",
+        "status": "planned"
+      },
+      {
+        "id": "M4",
+        "name": "Intercompany and elimination",
+        "what": "Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree.",
+        "why": "Otherwise the group counts internal sales and loans as real.",
+        "status": "planned"
+      },
+      {
+        "id": "M5",
+        "name": "Currency translation",
+        "what": "A rate table. Closing rate for assets and liabilities, average for income and expense, historical for equity, with the difference in a translation account. No rate for the period: refused.",
+        "why": "Companies in different currencies cannot be added up without a stated rate.",
+        "status": "planned"
+      },
+      {
+        "id": "M6",
+        "name": "Multi-company exchange",
+        "what": "Optional keys for companies, group accounts, mappings and rates, still format version 1. One company exports on its own, or the whole installation.",
+        "why": "A company must be able to leave on its own.",
+        "status": "planned"
+      }
+    ]
+  },
+  {
     "id": "later",
     "name": "Later",
     "intro": "Not designed in detail yet.",
