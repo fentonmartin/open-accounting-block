@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const php = spawnSync('php', ['-r', 'echo extension_loaded("pdo_sqlite") ? "ok" : "no";'], { encoding: 'utf8' });
+const hasPhp = php.status === 0 && php.stdout === 'ok';
+const skip = hasPhp ? false : 'PHP 8.1+ with pdo_sqlite is not installed';
+const run = (file) => spawnSync('php', [join(ROOT, 'php', 'tests', file)], { encoding: 'utf8' });
+
+test('php engine: unit tests pass', { skip }, () => {
+  const r = run('unit.php');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /0 failed/);
+});
+
+test('php engine: every conformance case passes', { skip }, async () => {
+  const r = run('conformance.php');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const cases = (await readdir(join(ROOT, 'spec', 'conformance', 'cases'))).filter((f) => f.endsWith('.json'));
+  assert.ok(cases.length >= 20);
+  assert.match(r.stdout, new RegExp(`conformance: ${cases.length} passed, 0 failed`));
+});
+
+test('conformance cases: every case file is well formed and uses known operations and codes', async () => {
+  const dir = join(ROOT, 'spec', 'conformance', 'cases');
+  const ops = new Set(['record', 'post_draft', 'reverse', 'amend', 'add_account', 'set_active', 'set_role', 'check_trial_balance', 'check_role', 'count_entries', 'round_trip']);
+  const codes = new Set(['unbalanced', 'bad_amount', 'two_sided', 'unknown_account', 'header_account', 'inactive_account', 'has_postings', 'not_posted', 'is_reversal', 'already_reversed', 'document_entry', 'reason_required', 'key_conflict', 'key_required', 'type_mismatch', 'unknown_role', 'duplicate_account', 'unknown_entry', 'bad_date', 'bad_document']);
+  const { readFile } = await import('node:fs/promises');
+  const seen = new Set();
+  for (const f of (await readdir(dir)).filter((x) => x.endsWith('.json'))) {
+    const c = JSON.parse(await readFile(join(dir, f), 'utf8'));
+    assert.equal(c.id + '.json', f, `${f}: id matches file name`);
+    assert.ok(!seen.has(c.id), `duplicate case id ${c.id}`);
+    seen.add(c.id);
+    assert.ok(c.title && Array.isArray(c.accounts) && Array.isArray(c.steps), `${f}: shape`);
+    for (const s of c.steps) {
+      assert.ok(ops.has(s.op), `${f}: unknown op ${s.op}`);
+      if (s.error) assert.ok(codes.has(s.error), `${f}: unknown error code ${s.error}`);
+    }
+  }
+});

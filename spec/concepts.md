@@ -18,6 +18,8 @@ A child must have the same type as its parent. Otherwise money moves between sta
 
 The engine never looks an account up by code. It looks it up by **role**: `cash`, `receivable`, `inventory`, `payable`, `tax_payable`, `equity`, `revenue`, `returns`, `shipping`, `cogs`, `expense`. One account carries a role at a time.
 
+Each role needs an account of one type: `cash`, `receivable`, `inventory` are assets; `payable`, `tax_payable` are liabilities; `equity` is equity; `revenue`, `returns`, `shipping` are income; `cogs`, `expense` are expenses. A role needs a posting account, never a header.
+
 Why: a business renames and recodes accounts. If the engine followed codes, renaming would split history. When a role moves to another account, only new postings use it; entries already posted stay where they were posted.
 
 ## 4. Journal entries
@@ -28,6 +30,8 @@ Status is `draft` or `posted`:
 
 - A **draft** is outside every report until it is posted.
 - A **posted** entry is never edited and never deleted.
+
+An entry that a person writes is **manual** (`source.kind` is `manual`, or absent). An entry that a document produced carries that document's kind (`sale`, `purchase`, ...). A person reverses or amends manual entries; a document entry is corrected on its document, which reverses it when it is edited or deleted.
 
 ## 5. Corrections
 

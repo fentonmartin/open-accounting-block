@@ -9,14 +9,14 @@
         "name": "Account tree",
         "what": "Five account types, header and posting accounts, children that keep their parent's type.",
         "why": "Posting on a header makes a report count it twice or lose it. A child of another type moves money between statements.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "A2",
         "name": "Roles, not codes",
-        "what": "The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role.",
+        "what": "The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role. A role moves to another account without touching history.",
         "why": "A business renames and recodes accounts. Following codes would split history; following roles does not.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "A3",
@@ -44,28 +44,28 @@
         "name": "Manual entries with a balance check",
         "what": "Debits equal credits or the entry is refused, drafts included.",
         "why": "An unbalanced entry is the root of most wrong reports.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "B2",
         "name": "Draft and posted",
         "what": "A draft sits outside every report until a person posts it.",
         "why": "Lets a document be recorded now and reviewed later without touching the numbers.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "B3",
         "name": "Never edit, never delete",
-        "what": "A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once.",
+        "what": "A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once. A reversal is never reversed. An entry from a document is reversed only by its document.",
         "why": "The period the mistake was in nets to zero, the trail stays, and an auditor can follow it.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "B4",
         "name": "Amend with a reason",
         "what": "Reverse the old entry, post the corrected one, link them, and record why.",
         "why": "A correction without a reason is a hole in the trail.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "B5",
@@ -79,7 +79,7 @@
         "name": "Idempotency keys",
         "what": "Every entry carries a key made from its source. The same source never posts twice.",
         "why": "Retries, imports and sync must be safe to repeat.",
-        "status": "planned"
+        "status": "available"
       },
       {
         "id": "B7",
@@ -385,7 +385,7 @@
       {
         "id": "L1",
         "name": "Exchange format v1",
-        "what": "One JSON document for the whole ledger, with a schema, a worked example and a reference checker.",
+        "what": "One JSON document for the whole ledger, with a schema, a worked example, a reference checker, and import and export (with a dry run) in the PHP engine.",
         "why": "Migration should never depend on a vendor.",
         "status": "available"
       },

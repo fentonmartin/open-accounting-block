@@ -93,7 +93,7 @@ test('features: ids are unique, statuses are valid, the available ones exist in 
     assert.ok(['available', 'planned'].includes(f.status), `${f.id}: status`);
     assert.ok(f.name && f.what, `${f.id}: name and what`);
   }
-  const proofs = { F1: 'src/report.js', L1: 'spec/schema/exchange-1.schema.json', L2: 'cli/oab.mjs', N1: 'ai/agent-contract.md', N2: 'ai/prompts', N3: 'ai/hermes-skill/SKILL.md' };
+  const proofs = { A1: 'php/src/Ledger.php', A2: 'php/src/Ledger.php', B1: 'php/src/Ledger.php', B2: 'php/src/Ledger.php', B3: 'php/src/Ledger.php', B4: 'php/src/Ledger.php', B6: 'php/src/Ledger.php', F1: 'src/report.js', L1: 'spec/schema/exchange-1.schema.json', L2: 'cli/oab.mjs', N1: 'ai/agent-contract.md', N2: 'ai/prompts', N3: 'ai/hermes-skill/SKILL.md' };
   const available = groups.flatMap((g) => g.features).filter((f) => f.status === 'available').map((f) => f.id).sort();
   assert.deepEqual(available, Object.keys(proofs).sort(), 'every available feature needs a proof path in this test');
   for (const p of Object.values(proofs)) assert.ok(await exists(p), `${p} missing`);

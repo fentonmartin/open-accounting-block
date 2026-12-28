@@ -10,8 +10,8 @@ The map every report is read from.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| A1 | Account tree | planned | Five account types, header and posting accounts, children that keep their parent's type. | Posting on a header makes a report count it twice or lose it. A child of another type moves money between statements. |
-| A2 | Roles, not codes | planned | The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role. | A business renames and recodes accounts. Following codes would split history; following roles does not. |
+| A1 | Account tree | available | Five account types, header and posting accounts, children that keep their parent's type. | Posting on a header makes a report count it twice or lose it. A child of another type moves money between statements. |
+| A2 | Roles, not codes | available | The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role. A role moves to another account without touching history. | A business renames and recodes accounts. Following codes would split history; following roles does not. |
 | A3 | Starter chart and localisation packs | planned | A default chart, plus packs that carry a tax-filing code on each account. Indonesia first. | A new install should not start from an empty page, and a business that files tax should not map every line by hand. |
 | A4 | Protected accounts | planned | Accounts that carry a role cannot be deleted, and their type stays fixed. | Deleting one would break every posting that depends on it. |
 
@@ -21,12 +21,12 @@ The ledger itself.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| B1 | Manual entries with a balance check | planned | Debits equal credits or the entry is refused, drafts included. | An unbalanced entry is the root of most wrong reports. |
-| B2 | Draft and posted | planned | A draft sits outside every report until a person posts it. | Lets a document be recorded now and reviewed later without touching the numbers. |
-| B3 | Never edit, never delete | planned | A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once. | The period the mistake was in nets to zero, the trail stays, and an auditor can follow it. |
-| B4 | Amend with a reason | planned | Reverse the old entry, post the corrected one, link them, and record why. | A correction without a reason is a hole in the trail. |
+| B1 | Manual entries with a balance check | available | Debits equal credits or the entry is refused, drafts included. | An unbalanced entry is the root of most wrong reports. |
+| B2 | Draft and posted | available | A draft sits outside every report until a person posts it. | Lets a document be recorded now and reviewed later without touching the numbers. |
+| B3 | Never edit, never delete | available | A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once. A reversal is never reversed. An entry from a document is reversed only by its document. | The period the mistake was in nets to zero, the trail stays, and an auditor can follow it. |
+| B4 | Amend with a reason | available | Reverse the old entry, post the corrected one, link them, and record why. | A correction without a reason is a hole in the trail. |
 | B5 | Document edits reverse and repost | planned | Editing a document reverses what it posted and posts again at the document's date. Deleting reverses. | Reports never show a half-updated document, and a delete nets the books to zero. |
-| B6 | Idempotency keys | planned | Every entry carries a key made from its source. The same source never posts twice. | Retries, imports and sync must be safe to repeat. |
+| B6 | Idempotency keys | available | Every entry carries a key made from its source. The same source never posts twice. | Retries, imports and sync must be safe to repeat. |
 | B7 | Posting modes | planned | Per kind of document: post by itself, or wait as a draft. | Some businesses want every entry reviewed; others want none touched. |
 | B8 | Automation switch and baseline date | planned | One switch for all automatic posting, and a date that keeps older documents out. | A business that adopts the ledger midway should not import its past by accident. |
 
@@ -120,7 +120,7 @@ Leave any time, in a standard format.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| L1 | Exchange format v1 | available | One JSON document for the whole ledger, with a schema, a worked example and a reference checker. | Migration should never depend on a vendor. |
+| L1 | Exchange format v1 | available | One JSON document for the whole ledger, with a schema, a worked example, a reference checker, and import and export (with a dry run) in the PHP engine. | Migration should never depend on a vendor. |
 | L2 | Reference checker and trial balance | available | `node cli/oab.mjs validate` and `trial-balance`. | A file is checked before it is trusted. |
 | L3 | CSV and plain-text ledger export | planned | Accounts, entries and lines as CSV, and a plain-text ledger file. | Spreadsheets and plain-text accounting tools read them. |
 | L4 | Two-way sync contract | planned | Changes since a cursor, apply with a dry run, snapshot, health. Append-only data, so no merge of posted entries. | A host application and the engine keep one ledger. |
