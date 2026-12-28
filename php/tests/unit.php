@@ -306,5 +306,23 @@ t('docs: consolidated trial balance', function () {
     refuses('bad_option', fn () => $ledger->consolidatedTrialBalance(['companies' => ['co-a'], 'unmapped' => 'maybe']));
 });
 
+t('docs: document layer', function () {
+    $ledger = new Ledger();
+    $ledger->addAccount(['id' => 'cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+    $ledger->addAccount(['id' => 'rev', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $entry = fn (string $date, string $amount) => ['date' => $date, 'lines' => [['account' => 'cash', 'debit' => $amount, 'credit' => '0'], ['account' => 'rev', 'debit' => '0', 'credit' => $amount]]];
+    $docs = $ledger->documents();
+    eq($docs->sync('sales', '1', 1, [$entry('2026-01-05', '100.00')])['created'], 1);
+    $r = $docs->sync('sales', '1', 2, [$entry('2026-02-03', '120.00')]);
+    eq($r['reposted'], 1);
+    eq($ledger->trialBalance('2026-01-31')['rows'][0]['balance'], '0.00');
+    eq($ledger->trialBalance()['rows'][0]['balance'], '120.00');
+    eq($docs->sync('sales', '1', 2, [$entry('2026-02-03', '120.00')])['unchanged'], 1);
+    eq($docs->delete('sales', '1')['reversed'], 1);
+    eq($ledger->trialBalance()['rows'][0]['balance'], '0.00');
+    eq($ledger->journalByKey('sales:1:1:g2') !== null, true);
+    refuses('not_draft', fn () => $ledger->discardDraft($ledger->journalByKey('sales:1:1')['id']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

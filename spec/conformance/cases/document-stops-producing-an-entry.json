@@ -1,0 +1,100 @@
+{
+  "id": "document-stops-producing-an-entry",
+  "title": "A document that stops producing an entry reverses it",
+  "why": "A document made two entries, now it makes one. The dropped one is reversed; the kept one stays.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        },
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "30.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "30.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 2
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 2,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "unchanged": 1,
+        "reversed": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 3
+    }
+  ]
+}

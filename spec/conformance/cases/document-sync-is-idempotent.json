@@ -1,0 +1,111 @@
+{
+  "id": "document-sync-is-idempotent",
+  "title": "Syncing the same document twice changes nothing",
+  "why": "A retry or a replayed event must not double post.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "unchanged": 1,
+        "created": 0
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 2,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "unchanged": 1
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      }
+    }
+  ]
+}

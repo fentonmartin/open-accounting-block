@@ -1,0 +1,121 @@
+{
+  "id": "document-sync-refusals",
+  "title": "A refused document leaves the books as they were",
+  "why": "An unknown kind and an unbalanced entry are refused; a bad second entry does not leave the first one half changed.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "gossip",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "error": "unknown_kind"
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 2,
+      "entries": [
+        {
+          "date": "2026-02-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "120.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "120.00"
+            }
+          ]
+        },
+        {
+          "date": "2026-02-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "5.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "4.00"
+            }
+          ]
+        }
+      ],
+      "error": "unbalanced"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    }
+  ]
+}

@@ -80,7 +80,8 @@
         "name": "Document edits reverse and repost",
         "what": "Editing a document reverses what it posted and posts again at the document's date. Deleting reverses.",
         "why": "Reports never show a half-updated document, and a delete nets the books to zero.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/document-edit-reverses-and-reposts.json"
       },
       {
         "id": "B6",

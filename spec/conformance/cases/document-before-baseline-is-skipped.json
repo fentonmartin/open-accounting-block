@@ -1,0 +1,87 @@
+{
+  "id": "document-before-baseline-is-skipped",
+  "title": "A document older than the baseline posts nothing",
+  "why": "The automation baseline keeps old documents out of the books.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_automation",
+      "enabled": true,
+      "baseline": "2026-01-01"
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2025-12-20",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "skipped": 1,
+        "created": 0
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-20",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    }
+  ]
+}

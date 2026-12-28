@@ -214,6 +214,16 @@ function run_case(array $c): void
                         throw new RuntimeException('group balances ' . json_encode($gotRows) . ' unmapped ' . $r['unmapped'] . ' != ' . json_encode($wantRows) . ' ' . $s['unmapped']);
                     }
                     break;
+                case 'sync_document':
+                case 'delete_document':
+                    $docs = $sc->documents();
+                    $got = $s['op'] === 'sync_document' ? $docs->sync($s['kind'], (string) $s['id'], $s['revision'], $s['entries']) : $docs->delete($s['kind'], (string) $s['id']);
+                    foreach ($s['result'] ?? [] as $k => $n) {
+                        if (($got[$k] ?? null) !== $n) {
+                            throw new RuntimeException("document result $k: expected $n, got " . json_encode($got));
+                        }
+                    }
+                    break;
                 case 'check_consolidated':
                     $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill']));
                     $r = $l->consolidatedTrialBalance($opts);

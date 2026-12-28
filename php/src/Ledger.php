@@ -471,6 +471,51 @@ final class Ledger
         return $r ? $this->hydrate($r) : null;
     }
 
+    /**
+     * The entries one document produced (reversals not listed), oldest first: id, key, status, n (the entry's number
+     * inside the document, read from its key) and whether it has been reversed.
+     *
+     * @return array<int,array{id:string,key:string,status:string,n:int,reversed:bool}>
+     */
+    public function documentEntries(string $kind, string $id): array
+    {
+        $st = $this->db->prepare('SELECT id, key, status FROM journals WHERE company_id = ? AND source_kind = ? AND source_id = ? AND reverses IS NULL ORDER BY seq');
+        $st->execute([$this->company, $kind, $id]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (preg_match('/:(\d+)(?::g\d+)?$/', $r['key'], $m) !== 1) {
+                continue;
+            }
+            $out[] = ['id' => $r['id'], 'key' => $r['key'], 'status' => $r['status'], 'n' => (int) $m[1], 'reversed' => $this->reversalOf($r['id']) !== null];
+        }
+        return $out;
+    }
+
+    /** Delete a draft that is no longer wanted. A posted entry is never deleted; it is reversed. */
+    public function discardDraft(string $id): void
+    {
+        $j = $this->journal($id) ?? throw new LedgerException('unknown_entry', "unknown entry $id");
+        if ($j['status'] !== 'draft') {
+            throw new LedgerException('not_draft', 'only a draft can be discarded; reverse a posted entry instead');
+        }
+        $this->tx(function () use ($id) {
+            $this->db->prepare('DELETE FROM lines WHERE journal_id = ?')->execute([$id]);
+            $this->db->prepare('DELETE FROM journals WHERE id = ?')->execute([$id]);
+        });
+    }
+
+    /** Run several steps as one: all of them take effect, or none does. */
+    public function atomic(callable $fn): mixed
+    {
+        return $this->tx($fn);
+    }
+
+    /** The document layer of this company's books: sync() and delete() by document. */
+    public function documents(): Documents
+    {
+        return new Documents($this);
+    }
+
     // ------------------------------------------------------------------ exchange format
 
     /** The whole ledger as an exchange document (spec/exchange-format.md). */

@@ -1,0 +1,148 @@
+{
+  "id": "document-sync-per-company",
+  "title": "The same document id in two companies is independent",
+  "why": "Company co-a deletes its sale 1; company co-b keeps its own.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "b-cash",
+              "debit": "70.00",
+              "credit": "0"
+            },
+            {
+              "account": "b-rev",
+              "debit": "0",
+              "credit": "70.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "1",
+      "result": {
+        "reversed": 1
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "0.00",
+        "4010": "0.00"
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "70.00",
+        "4010": "-70.00"
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "count_entries",
+      "count": 1,
+      "company": "co-b"
+    }
+  ]
+}

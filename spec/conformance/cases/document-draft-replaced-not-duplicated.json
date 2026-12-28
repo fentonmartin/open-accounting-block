@@ -1,0 +1,100 @@
+{
+  "id": "document-draft-replaced-not-duplicated",
+  "title": "A draft of a document is replaced, then discarded",
+  "why": "In draft mode the document leaves a draft. An edit replaces the draft; a delete discards it. Nothing is reversed because nothing was posted.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "set_mode",
+      "kind": "sales",
+      "mode": "draft"
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 2,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "90.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "90.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "replaced": 1,
+        "created": 0
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {}
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "1",
+      "result": {
+        "discarded": 1,
+        "reversed": 0
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    }
+  ]
+}

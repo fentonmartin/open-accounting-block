@@ -12,6 +12,7 @@ require 'php/src/Companies.php';
 require 'php/src/PostingPolicy.php';
 require 'php/src/ChartMaps.php';
 require 'php/src/Consolidation.php';
+require 'php/src/Documents.php';
 require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 
@@ -77,6 +78,10 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
     <tr><td><code>setAutomation(bool $enabled, ?string $baselineDate = null): void</code></td><td>The one switch for all automatic posting, and an optional baseline: documents dated before it are not recorded. The baseline day itself is recorded. A bad date is refused (<code>bad_date</code>).</td></tr>
     <tr><td><code>policyFor(string $kind, string $date): string</code></td><td>What the document layer should do with a new entry: <code>posted</code>, <code>draft</code> or <code>skipped</code>. Pass the answer as the entry's <code>status</code>; on <code>skipped</code> record nothing. Reversals ignore this: a reversal of a posted entry always posts.</td></tr>
     <tr><td><code>journal(string $id): ?array</code>, <code>journalByKey(string $key): ?array</code></td><td>Read one entry back, with its lines.</td></tr>
+    <tr><td><code>documents(): Documents</code></td><td>The document layer of this company's books.</td></tr>
+    <tr><td><code>documents()-&gt;sync(string $kind, string $id, int $revision, array $entries): array</code></td><td>Make the entries of one document exactly <code>$entries</code> (each with <code>date</code>, <code>lines</code>, optional <code>memo</code>). Unchanged entries stay. A changed posted entry is reversed at its own date and posted again at the document's date. A draft is replaced. An entry the document no longer produces is reversed (or its draft discarded). The posting mode and the baseline of the kind are respected. Keys are <code>kind:id:n</code>, with a <code>:g2</code>, <code>:g3</code> suffix on a repost. All or nothing. Returns counts: <code>created</code>, <code>unchanged</code>, <code>replaced</code>, <code>reposted</code>, <code>reversed</code>, <code>discarded</code>, <code>skipped</code>. Repeating a call changes nothing. Refused with <code>unknown_kind</code> and every entry refusal.</td></tr>
+    <tr><td><code>documents()-&gt;delete(string $kind, string $id): array</code></td><td>Reverse everything the document produced and discard its drafts. Same counts as <code>sync()</code>. Repeating it changes nothing.</td></tr>
+    <tr><td><code>documentEntries(string $kind, string $id): array</code>, <code>discardDraft(string $id): void</code>, <code>atomic(callable $fn): mixed</code></td><td>Building blocks of the document layer: list the entries a document produced (with <code>n</code> and whether reversed); delete a draft nobody wants (refused with <code>not_draft</code> for a posted entry); run several steps as one.</td></tr>
   </tbody>
 </table></div>
 <div class="prose">
@@ -149,6 +154,7 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
     <tr><td><code>unmapped_balances</code></td><td>A combined report was asked for while an account with a balance has no mapping in the scheme</td><td>Map the account, or ask for the flagged <code>unmapped</code> line</td></tr>
     <tr><td><code>currency_mismatch</code></td><td>The chosen companies keep their books in different currencies</td><td>Choose companies with one currency; translation comes in a later version</td></tr>
     <tr><td><code>bad_option</code></td><td>A report option has a value the engine does not know</td><td>Use one of the listed values</td></tr>
+    <tr><td><code>not_draft</code></td><td>Discarding an entry that is posted</td><td>Reverse it instead</td></tr>
     <tr><td><code>bad_scheme</code></td><td>A scheme name with characters other than lower-case letters, digits, dash, underscore</td><td>Rename the scheme</td></tr>
     <tr><td><code>bad_company</code></td><td>A company without a valid id or name, or a currency that is not three capital letters</td><td>Fix the company data</td></tr>
     <tr><td><code>bad_document</code></td><td>Import of a file that is not format <code>open-accounting-block</code> version 1</td><td>Run <code>oab validate</code> on it</td></tr>

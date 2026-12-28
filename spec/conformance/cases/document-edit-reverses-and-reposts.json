@@ -1,0 +1,93 @@
+{
+  "id": "document-edit-reverses-and-reposts",
+  "title": "Editing a document reverses the old entry and reposts",
+  "why": "The old entry is reversed at its own date; the new one is posted at the date the document now has. January keeps no trace of the old amount.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-01-05",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "100.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "100.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 2,
+      "entries": [
+        {
+          "date": "2026-02-03",
+          "lines": [
+            {
+              "account": "a-cash",
+              "debit": "120.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-rev",
+              "debit": "0",
+              "credit": "120.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "reposted": 1,
+        "unchanged": 0
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "0.00",
+        "4010": "0.00"
+      },
+      "as_of": "2026-01-31"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "120.00",
+        "4010": "-120.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 3
+    }
+  ]
+}

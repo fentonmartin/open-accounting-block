@@ -91,7 +91,7 @@ r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   re
 <ul>
 <li><b>Reverse</b> cancels an entry, once, at its own date. A reversal is never reversed; write a new entry instead.</li>
 <li><b>Amend</b> does both steps together: reverse the old entry, post the corrected one, link them, and keep a reason. The reason is required.</li>
-<li>An entry that a <b>document</b> produced (a sale, a purchase) is corrected on that document. Editing or deleting the document reverses what it posted.</li>
+<li>An entry that a <b>document</b> produced (a sale, a purchase) is corrected on that document. Editing or deleting the document reverses what it posted. Example: a sale of 100.00 on 5 January is edited to 120.00 on 3 February. The old entry is reversed on 5 January, so January shows nothing of it, and the new entry is posted on 3 February. Deleting the sale reverses what is left and the books net to zero. Calling the document layer twice with the same content changes nothing.</li>
 </ul>
 
 <h2>Roles instead of codes</h2>

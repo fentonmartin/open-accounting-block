@@ -33,6 +33,8 @@ A case has:
 | `check_unmapped` | Assert the coverage `rows` (company, code, balance) of a scheme for the `companies` | |
 | `check_group_balances` | Assert group `balances` and the `unmapped` net of a scheme for the `companies` | |
 | `check_consolidated` | Assert the consolidated trial balance of the `companies` (options `scheme`, `as_of`, `unmapped`, `types`, `branch`, `drill`): `rows` per group code with a column per company and a `total`; `unmapped_line` when the flagged line is shown; with `drill` the rows must add back to the total and `drill_entries` counts the entries; `equals_company_sum` checks the total against the company trial balances | `error` |
+| `sync_document` | Make the entries of one document (`kind`, `id`, `revision`, `entries`) exactly the given set; `result` checks any of the counts `created`, `unchanged`, `replaced`, `reposted`, `reversed`, `discarded`, `skipped` | `company`, `error` |
+| `delete_document` | Reverse everything a document produced and discard its drafts; same `result` counts | `company` |
 | `check_trial_balance`, `check_role`, `count_entries`, `check_tax_code`, `check_account_exists` | Assert, mid-case | |
 | `round_trip` | Export, import into an empty ledger, compare, import again (must be all `unchanged`) | |
 
