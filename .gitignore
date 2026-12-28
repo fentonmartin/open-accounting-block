@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+local/
+*.local.json
+*.env
+.env*
+/export-*.json

@@ -1,0 +1,39 @@
+{
+  "name": "open-accounting-block",
+  "version": "26.0.4",
+  "description": "A small, exact double-entry ledger you can run anywhere, hand to an AI safely, and export in a standard format. This repository holds the specification, the exchange format, a reference checker, the AI pack and the documentation site.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "oab": "cli/oab.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build:docs": "node scripts/build-docs.mjs",
+    "serve:docs": "node scripts/serve-docs.mjs",
+    "validate": "node cli/oab.mjs validate"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fentonmartin/open-accounting-block.git"
+  },
+  "homepage": "https://fentonmartin.github.io/open-accounting-block/",
+  "bugs": {
+    "url": "https://github.com/fentonmartin/open-accounting-block/issues"
+  },
+  "author": "Fenton Martin",
+  "keywords": [
+    "accounting",
+    "ledger",
+    "double-entry",
+    "bookkeeping",
+    "journal",
+    "exchange-format",
+    "ai-agents",
+    "hermes"
+  ]
+}
