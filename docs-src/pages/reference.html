@@ -11,6 +11,7 @@ require 'php/src/Money.php';
 require 'php/src/Companies.php';
 require 'php/src/PostingPolicy.php';
 require 'php/src/ChartMaps.php';
+require 'php/src/Consolidation.php';
 require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 
@@ -69,6 +70,7 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
     <tr><td><code>addGroupAccount(array $account): string</code></td><td>Add an account to the group chart: <code>code</code>, <code>name</code>, <code>type</code>. The group chart belongs to the installation. Refused with <code>bad_group_account</code> or <code>duplicate_account</code>.</td></tr>
     <tr><td><code>groupAccounts(): array</code></td><td>The group chart.</td></tr>
     <tr><td><code>mapAccount(string $scheme, string $company, string $accountId, string $groupCode): void</code></td><td>Map, or remap, one company account to a group account inside a named scheme. Many accounts may share one group account; one account has one group account per scheme. Same type only. A remap changes reports, never entries. Refused with <code>map_type_mismatch</code>, <code>unknown_group_account</code>, <code>unknown_account</code>, <code>unknown_company</code> or <code>bad_scheme</code>.</td></tr>
+    <tr><td><code>consolidatedTrialBalance(array $options): array</code></td><td>The trial balance of several companies together, grouped by the group chart of a scheme. Options: <code>companies</code> (required), <code>scheme</code> (default <code>group</code>), <code>as_of</code>, <code>unmapped</code> (<code>refuse</code> by default; <code>include</code> adds a flagged line; <code>only</code> shows just that line), <code>types</code> (account types to keep), <code>branch</code> (group codes starting with this text), <code>drill</code>. Returns <code>rows</code>, each with a <code>columns</code> entry per company and a <code>total</code>; with <code>drill</code> each row lists company, account, balance and entry ids, which add back to the total. Read only. Refused with <code>unmapped_balances</code>, <code>currency_mismatch</code>, <code>unknown_company</code>, <code>bad_company</code>, <code>bad_date</code> or <code>bad_option</code>.</td></tr>
     <tr><td><code>unmapped(string $scheme, array $companies): array</code></td><td>Coverage: the accounts of the chosen companies that carry a posted balance but have no mapping in the scheme, each with company, code, name, type and balance.</td></tr>
     <tr><td><code>groupBalances(string $scheme, array $companies, ?string $asOf = null): array</code></td><td>Posted balances of the chosen companies summed by group account (<code>rows</code>), and the net of everything unmapped (<code>unmapped</code>). Debit minus credit, as in the trial balance.</td></tr>
     <tr><td><code>setPostingMode(string $kind, string $mode): void</code></td><td>For one kind of document (<code>sales</code>, <code>sale_returns</code>, <code>purchases</code>, <code>purchase_returns</code>, <code>payments</code>, <code>expenses</code>, <code>deposits</code>, <code>transfers</code>) choose <code>auto</code> (post by itself) or <code>draft</code> (wait for a person). Refused with <code>unknown_kind</code> or <code>bad_mode</code>.</td></tr>
@@ -144,6 +146,9 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
     <tr><td><code>map_type_mismatch</code></td><td>Mapping an account to a group account of another type</td><td>Map to a group account of the same type</td></tr>
     <tr><td><code>unknown_group_account</code></td><td>Mapping to a group account that does not exist</td><td>Add it with <code>addGroupAccount()</code></td></tr>
     <tr><td><code>bad_group_account</code></td><td>A group account without code, name or a valid type</td><td>Fix the group account</td></tr>
+    <tr><td><code>unmapped_balances</code></td><td>A combined report was asked for while an account with a balance has no mapping in the scheme</td><td>Map the account, or ask for the flagged <code>unmapped</code> line</td></tr>
+    <tr><td><code>currency_mismatch</code></td><td>The chosen companies keep their books in different currencies</td><td>Choose companies with one currency; translation comes in a later version</td></tr>
+    <tr><td><code>bad_option</code></td><td>A report option has a value the engine does not know</td><td>Use one of the listed values</td></tr>
     <tr><td><code>bad_scheme</code></td><td>A scheme name with characters other than lower-case letters, digits, dash, underscore</td><td>Rename the scheme</td></tr>
     <tr><td><code>bad_company</code></td><td>A company without a valid id or name, or a currency that is not three capital letters</td><td>Fix the company data</td></tr>
     <tr><td><code>bad_document</code></td><td>Import of a file that is not format <code>open-accounting-block</code> version 1</td><td>Run <code>oab validate</code> on it</td></tr>

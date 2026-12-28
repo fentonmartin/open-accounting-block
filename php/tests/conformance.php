@@ -214,6 +214,53 @@ function run_case(array $c): void
                         throw new RuntimeException('group balances ' . json_encode($gotRows) . ' unmapped ' . $r['unmapped'] . ' != ' . json_encode($wantRows) . ' ' . $s['unmapped']);
                     }
                     break;
+                case 'check_consolidated':
+                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill']));
+                    $r = $l->consolidatedTrialBalance($opts);
+                    $got = [];
+                    foreach ($r['rows'] as $row) {
+                        $got[$row['code']] = $row['columns'] + ['total' => $row['total']];
+                        if (isset($row['drill'])) {
+                            $sum = 0;
+                            $ids = [];
+                            foreach ($row['drill'] as $d) {
+                                $sum = \OpenAccountingBlock\Money::add($sum, \OpenAccountingBlock\Money::parse($d['balance']));
+                                foreach ($d['entries'] as $e) {
+                                    $ids[$e] = true;
+                                }
+                            }
+                            if (\OpenAccountingBlock\Money::format($sum) !== $row['total']) {
+                                throw new RuntimeException('drill-down of ' . $row['code'] . ' does not add up');
+                            }
+                            if (isset($s['drill_entries'][$row['code']]) && count($ids) !== $s['drill_entries'][$row['code']]) {
+                                throw new RuntimeException('drill-down of ' . $row['code'] . ' lists ' . count($ids) . ' entries');
+                            }
+                        }
+                        if (($s['equals_company_sum'] ?? false) === true) {
+                            $sum = 0;
+                            foreach ($s['companies'] as $cid) {
+                                foreach ($l->company($cid)->trialBalance($s['as_of'] ?? null)['rows'] as $tr) {
+                                    if ($tr['code'] === $row['code']) {
+                                        $sum = \OpenAccountingBlock\Money::add($sum, \OpenAccountingBlock\Money::parse($tr['balance']));
+                                    }
+                                }
+                            }
+                            if (\OpenAccountingBlock\Money::format($sum) !== $row['total']) {
+                                throw new RuntimeException('combined ' . $row['code'] . ' is not the sum of the company trial balances');
+                            }
+                        }
+                    }
+                    ksort($got);
+                    $wantRows = $s['rows'];
+                    ksort($wantRows);
+                    if ($got !== $wantRows) {
+                        throw new RuntimeException('consolidated ' . json_encode($got) . ' != ' . json_encode($wantRows));
+                    }
+                    $gotU = $r['unmapped'] === null ? null : $r['unmapped']['columns'] + ['total' => $r['unmapped']['total']];
+                    if ($gotU !== ($s['unmapped_line'] ?? null)) {
+                        throw new RuntimeException('unmapped line ' . json_encode($gotU) . ' != ' . json_encode($s['unmapped_line'] ?? null));
+                    }
+                    break;
                 default:
                     throw new RuntimeException('unknown op ' . $s['op']);
             }

@@ -28,6 +28,7 @@ final class Ledger
     private PDO $db;
     private PostingPolicy $policy;
     private ChartMaps $maps;
+    private Consolidation $consolidation;
     private string $company = Companies::DEFAULT_ID;
 
     public function __construct(string $dsn = 'sqlite::memory:')
@@ -38,6 +39,7 @@ final class Ledger
         Companies::install($this->db);
         $this->policy = new PostingPolicy($this->db);
         $this->maps = new ChartMaps($this->db);
+        $this->consolidation = new Consolidation($this->db, $this->maps);
     }
 
     // ------------------------------------------------------------------ companies
@@ -96,6 +98,16 @@ final class Ledger
     public function groupBalances(string $scheme, array $companies, ?string $asOf = null): array
     {
         return $this->maps->groupBalances($scheme, $companies, $asOf);
+    }
+
+    /**
+     * The consolidated trial balance over several companies, grouped by the group chart of a scheme: one column per
+     * company and a total per group account. Options: companies, scheme, as_of, unmapped (refuse|include|only),
+     * types, branch, drill. Read only; it never writes to a company's books. Companies must share a currency.
+     */
+    public function consolidatedTrialBalance(array $options): array
+    {
+        return $this->consolidation->trialBalance($options);
     }
 
     // ------------------------------------------------------------------ posting modes

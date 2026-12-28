@@ -1,0 +1,33 @@
+{
+  "id": "consolidated-currency-mismatch",
+  "title": "Different currencies are refused",
+  "why": "Until translation exists, a combined figure over two currencies is refused, never guessed.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "USD"
+      }
+    },
+    {
+      "op": "check_consolidated",
+      "scheme": "group",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "error": "currency_mismatch"
+    }
+  ]
+}

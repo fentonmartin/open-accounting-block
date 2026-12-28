@@ -287,5 +287,24 @@ t('docs: group chart and mapping', function () {
     eq($ledger->groupBalances('group', ['co-a'])['rows'][0]['balance'], '10.00');
 });
 
+t('docs: consolidated trial balance', function () {
+    $ledger = new Ledger();
+    foreach (['co-a', 'co-b'] as $id) {
+        $ledger->addCompany(['id' => $id, 'name' => $id, 'currency' => 'IDR']);
+        $b = $ledger->company($id);
+        $b->addAccount(['id' => "$id-cash", 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+        $b->addAccount(['id' => "$id-rev", 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+        $b->record(['key' => 'sale:1:1', 'date' => '2026-02-01', 'lines' => [['account' => "$id-cash", 'debit' => '10.00', 'credit' => '0'], ['account' => "$id-rev", 'debit' => '0', 'credit' => '10.00']]]);
+    }
+    $ledger->addGroupAccount(['code' => 'G-1000', 'name' => 'Cash', 'type' => 'asset']);
+    $ledger->mapAccount('group', 'co-a', 'co-a-cash', 'G-1000');
+    refuses('unmapped_balances', fn () => $ledger->consolidatedTrialBalance(['companies' => ['co-a', 'co-b']]));
+    $r = $ledger->consolidatedTrialBalance(['companies' => ['co-a', 'co-b'], 'unmapped' => 'include', 'types' => ['asset'], 'drill' => true]);
+    eq($r['rows'][0]['columns'], ['co-a' => '10.00', 'co-b' => '0.00']);
+    eq($r['rows'][0]['total'], '10.00');
+    eq(count($r['rows'][0]['drill']), 1);
+    refuses('bad_option', fn () => $ledger->consolidatedTrialBalance(['companies' => ['co-a'], 'unmapped' => 'maybe']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);
