@@ -527,7 +527,8 @@
         "name": "Multi-company exchange",
         "what": "Optional keys for companies, group accounts, mappings and rates, still format version 1. One company exports on its own, or the whole installation.",
         "why": "A company must be able to leave on its own.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/exchange-whole-installation-round-trip.json"
       }
     ]
   },

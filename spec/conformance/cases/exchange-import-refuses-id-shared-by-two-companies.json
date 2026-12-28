@@ -1,0 +1,46 @@
+{
+  "id": "exchange-import-refuses-id-shared-by-two-companies",
+  "title": "An account id cannot belong to two companies",
+  "why": "Ids are unique across the installation, so a document that uses one id in two companies is refused whole.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "import_all_doc",
+      "doc": {
+        "format": "open-accounting-block",
+        "version": 1,
+        "currency": "IDR",
+        "companies": [
+          {
+            "id": "co-a",
+            "name": "A"
+          },
+          {
+            "id": "co-b",
+            "name": "B"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "x",
+            "company": "co-a",
+            "code": "1",
+            "name": "Cash",
+            "type": "asset",
+            "posting": true
+          },
+          {
+            "id": "x",
+            "company": "co-b",
+            "code": "1",
+            "name": "Cash",
+            "type": "asset",
+            "posting": true
+          }
+        ],
+        "journals": []
+      },
+      "error": "bad_document"
+    }
+  ]
+}

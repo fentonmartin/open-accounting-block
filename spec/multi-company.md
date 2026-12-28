@@ -1,6 +1,6 @@
 # Multi-company
 
-Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance, intercompany links with elimination, and currency translation) is built; the exchange format is still design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
+Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance, intercompany links with elimination, currency translation, and the exchange format) is built. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
 
 ## What it is for
 
@@ -56,6 +56,8 @@ $ledger->consolidatedTrialBalance([
 Calling the old methods on `$ledger` itself keeps meaning "the default company".
 
 ## Exchange format (additive, still version 1)
+
+*As built:* see [exchange-format.md](exchange-format.md#several-companies). `exportAll()` and `importAll()` carry the whole installation; `company($id)->export()` is one company alone. Ids stay unique across the installation, so a file that reuses an id in two companies is refused.
 
 New optional top-level keys: `companies`, `group_accounts`, `chart_maps`, `rates`. New optional keys on accounts and entries: `company`. A file without them is a single-company file in the `default` company, as today. An older reader ignores them. Two ways to export: one company on its own (portable to any system), or the whole installation. Import matches accounts by `(company, id)` and entries by `(company, key)`.
 

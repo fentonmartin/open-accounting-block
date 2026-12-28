@@ -149,7 +149,7 @@ Optional. Several companies in one installation, each with its own books, viewab
 | M3 | Consolidated and filtered views | planned | Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry. | The group figure is only useful if every number can be traced. |
 | M4 | Intercompany and elimination | available | Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree. | Otherwise the group counts internal sales and loans as real. |
 | M5 | Currency translation | available | A rate table. Closing rate for assets and liabilities, average for income and expense, historical for equity, with the difference in a translation account. No rate for the period: refused. | Companies in different currencies cannot be added up without a stated rate. |
-| M6 | Multi-company exchange | planned | Optional keys for companies, group accounts, mappings and rates, still format version 1. One company exports on its own, or the whole installation. | A company must be able to leave on its own. |
+| M6 | Multi-company exchange | available | Optional keys for companies, group accounts, mappings and rates, still format version 1. One company exports on its own, or the whole installation. | A company must be able to leave on its own. |
 
 ## Later
 

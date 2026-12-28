@@ -9,5 +9,6 @@ require __DIR__ . '/../src/ChartMaps.php';
 require __DIR__ . '/../src/Rates.php';
 require __DIR__ . '/../src/Consolidation.php';
 require __DIR__ . '/../src/Documents.php';
+require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';

@@ -189,6 +189,45 @@ function run_case(array $c): void
                         }
                     }
                     break;
+                case 'round_trip_all':
+                    $doc = $l->exportAll('IDR');
+                    $copy = new Ledger();
+                    $dry = $copy->importAll($doc, true);
+                    if ($copy->companies() !== [['id' => 'default', 'name' => 'Default company', 'currency' => null, 'active' => true]] || $dry['companies']['co-a'] !== 'created') {
+                        throw new RuntimeException('a dry run wrote something or did not report it');
+                    }
+                    $rep = $copy->importAll($doc);
+                    foreach ($rep['books'] as $cid => $b) {
+                        foreach (array_merge($b['accounts'], $b['journals']) as $k => $v) {
+                            if ($v !== 'created') {
+                                throw new RuntimeException("import of $cid $k gave $v");
+                            }
+                        }
+                    }
+                    foreach ($l->companies() as $co) {
+                        if ($copy->company($co['id'])->trialBalance() !== $l->company($co['id'])->trialBalance()) {
+                            throw new RuntimeException('trial balance of ' . $co['id'] . ' differs after import');
+                        }
+                    }
+                    if ($copy->intercompanyCheck(['co-a', 'co-b']) !== $l->intercompanyCheck(['co-a', 'co-b'])
+                        || $copy->groupBalances('group', ['co-a', 'co-b']) !== $l->groupBalances('group', ['co-a', 'co-b'])
+                        || $copy->exportAll('IDR') !== $doc) {
+                        throw new RuntimeException('links, group balances or the export differ after import');
+                    }
+                    $again = $copy->importAll($doc);
+                    $flat = array_merge($again['companies'], $again['group_accounts'], $again['chart_maps'], $again['rates']);
+                    foreach ($again['books'] as $b) {
+                        $flat = array_merge($flat, $b['accounts'], $b['journals']);
+                    }
+                    foreach ($flat as $k => $v) {
+                        if ($v !== 'unchanged') {
+                            throw new RuntimeException("second import of $k gave $v");
+                        }
+                    }
+                    break;
+                case 'import_all_doc':
+                    (new Ledger())->importAll($s['doc']);
+                    break;
                 case 'add_group_account':
                     $l->addGroupAccount($s['group_def']);
                     break;

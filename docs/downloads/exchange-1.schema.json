@@ -52,6 +52,125 @@
       "items": {
         "$ref": "#/$defs/journal"
       }
+    },
+    "companies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "group_accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "type"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "asset",
+              "liability",
+              "equity",
+              "income",
+              "expense"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "chart_maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scheme",
+          "company",
+          "account",
+          "group"
+        ],
+        "properties": {
+          "scheme": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "kind",
+          "date",
+          "rate"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "kind": {
+            "enum": [
+              "closing",
+              "average",
+              "historical"
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
     }
   },
   "additionalProperties": true,
@@ -113,6 +232,10 @@
         "updated_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "company": {
+          "type": "string",
+          "description": "Company id. Absent means the default company."
         }
       },
       "additionalProperties": true
@@ -218,6 +341,14 @@
           "items": {
             "$ref": "#/$defs/line"
           }
+        },
+        "company": {
+          "type": "string",
+          "description": "Company id. Absent means the default company."
+        },
+        "link": {
+          "type": "string",
+          "description": "Intercompany link id shared by the entries of the two sides."
         }
       },
       "additionalProperties": true

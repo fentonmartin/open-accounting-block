@@ -60,6 +60,7 @@ require 'php/src/Companies.php';
 require 'php/src/PostingPolicy.php';
 require 'php/src/ChartMaps.php';
 require 'php/src/Consolidation.php';
+require 'php/src/Exchange.php';
 require 'php/src/Documents.php';
 require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
@@ -141,6 +142,7 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
 
 <h2>Export and import</h2>
 <p><code>export(string $currency, array $meta = []): array</code> returns the whole ledger as an <a href="data.html">exchange document</a>. <code>import(array $doc, bool $dryRun = false): array</code> brings one in. Accounts are matched by id and entries by key. The report lists, per account id and per entry key, <code>created</code>, <code>unchanged</code>, <code>replaced</code> or <code>rejected: &lt;code&gt;</code>. With <code>$dryRun</code> the same report is returned and nothing is written. A reversal that does not mirror its target is rejected with <code>bad_reversal</code>; it appears in that report, not as an exception.</p>
+<p><code>exportAll(string $currency, array $meta = []): array</code> exports the whole installation: every company (accounts and entries carry a <code>company</code> key), the group chart, the mappings and the rates. <code>importAll(array $doc, bool $dryRun = false): array</code> brings one in: companies are created when missing, accounts are matched by company and id, entries by company and key. The report has <code>companies</code>, <code>group_accounts</code>, <code>chart_maps</code>, <code>rates</code> and, per company, <code>books</code> (the same report as <code>import()</code>). An id used by two companies is refused with <code>bad_document</code>; a name of a company the file does not declare with <code>unknown_company</code>. One company alone is <code>company($id)-&gt;export($currency)</code>, a plain file any system can read.</p>
 
 <h2>Worked example: fix a mistake</h2>
 <pre><code>$wrong = $ledger-&gt;record([

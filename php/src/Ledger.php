@@ -579,8 +579,8 @@ final class Ledger
             if ($j['source'] !== null) {
                 $o['source'] = $j['source'];
             }
-            foreach (['reverses', 'amends', 'amend_reason', 'origin'] as $k) {
-                if ($j[$k] !== null) {
+            foreach (['reverses', 'amends', 'amend_reason', 'origin', 'link'] as $k) {
+                if (($j[$k] ?? null) !== null) {
                     $o[$k] = $j[$k];
                 }
             }
@@ -645,6 +645,11 @@ final class Ledger
                 }
             }
         };
+        if ($this->db->inTransaction()) {
+            // part of a larger import (importAll): the caller owns the transaction
+            $run();
+            return $report;
+        }
         $this->db->beginTransaction();
         try {
             $run();
@@ -656,6 +661,27 @@ final class Ledger
             throw $t;
         }
         return $report;
+    }
+
+    /**
+     * The whole installation as one exchange document: every company (accounts and entries carry a `company` key),
+     * the group chart, the mappings and the rate table. See spec/multi-company.md. A single company alone is
+     * company($id)->export(), which is a plain single-company document.
+     */
+    public function exportAll(string $currency, array $meta = []): array
+    {
+        return Exchange::exportAll($this, $this->db, $this->maps, $this->rates, $currency, $meta);
+    }
+
+    /**
+     * Import a document made by exportAll(). Companies are created when missing; accounts are matched by
+     * (company, id) and entries by (company, key). A document without a `company` key anywhere goes into the
+     * default company. With $dryRun nothing is written. Account and entry ids stay unique across the installation:
+     * an id used by two companies is refused with bad_document.
+     */
+    public function importAll(array $doc, bool $dryRun = false): array
+    {
+        return Exchange::importAll($this, $this->db, $this->maps, $this->rates, $doc, $dryRun);
     }
 
     // ------------------------------------------------------------------ internals

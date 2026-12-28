@@ -38,6 +38,8 @@ A case has:
 | `sync_document` | Make the entries of one document (`kind`, `id`, `revision`, `entries`) exactly the given set; `result` checks any of the counts `created`, `unchanged`, `replaced`, `reposted`, `reversed`, `discarded`, `skipped` | `company`, `error` |
 | `delete_document` | Reverse everything a document produced and discard its drafts; same `result` counts | `company` |
 | `check_trial_balance`, `check_role`, `count_entries`, `check_tax_code`, `check_account_exists` | Assert, mid-case | |
+| `round_trip_all` | Export the whole installation, dry-run and import it into an empty ledger, compare every company's trial balance, the intercompany check, the group balances and the second export, import again (all `unchanged`). The case may name `company` on `round_trip` to export one company alone | |
+| `import_all_doc` | Import a whole-installation `doc` into an empty ledger | `error` |
 | `round_trip` | Export, import into an empty ledger, compare, import again (must be all `unchanged`) | |
 
 `$name` in an `id` refers to an entry saved earlier with `save_as`.

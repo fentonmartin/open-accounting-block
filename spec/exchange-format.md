@@ -14,6 +14,7 @@ The machine-readable structure is `spec/schema/exchange-1.schema.json`. Rules a 
 | `meta` | object, optional | `generator`, `generated_at`, `origin`, `note` |
 | `accounts` | array | The chart of accounts |
 | `journals` | array | Journal entries, drafts included |
+| `companies`, `group_accounts`, `chart_maps`, `rates` | arrays, optional | Several companies in one file; see [Several companies](#several-companies) |
 
 Unknown keys are kept and ignored, so a later version can add collections (taxes, assets, bank statements) without breaking an older reader. A reader that does not know a key must not fail because of it.
 
@@ -30,6 +31,7 @@ Unknown keys are kept and ignored, so a later version can add collections (taxes
 | `role` | Optional engine role (`cash`, `receivable`, ...). One account per role |
 | `active` | Optional. Default true |
 | `tax_code` | Optional tax-filing code of a localisation pack |
+| `company` | Optional company id; see [Several companies](#several-companies) |
 
 ## Journal entry
 
@@ -44,6 +46,8 @@ Unknown keys are kept and ignored, so a later version can add collections (taxes
 | `reverses` | Optional `id` of the posted entry this one reverses |
 | `amends`, `amend_reason` | Optional, on the corrected entry of an amendment |
 | `origin` | Optional id of the system that created it |
+| `link` | Optional intercompany link id. The two entries of one intercompany transaction share it |
+| `company` | Optional company id; see [Several companies](#several-companies) |
 | `created_at`, `updated_at` | Optional UTC timestamps |
 | `lines` | Two or more lines |
 
@@ -68,6 +72,24 @@ Errors (the file is unsafe to import):
 - a reversal that points to nothing, that is a draft, that reverses a reversal, or that does not mirror the entry it reverses.
 
 Warnings (worth a look): a posted line on an inactive account; an entry reversed more than once.
+
+## Several companies
+
+Optional and additive, still version 1. A file without these keys is a single-company file, exactly as above, and an older reader that does not know them ignores them. There are two ways to export:
+
+- **One company on its own.** A plain single-company file with none of the keys below. Any system can read it. `$ledger->company($id)->export($currency)`.
+- **The whole installation.** `$ledger->exportAll($currency)`, read back with `importAll()`.
+
+Extra top-level keys of a whole-installation file:
+
+| Key | Meaning |
+|---|---|
+| `companies` | `{ id, name, currency?, active? }`. The company `default` is always there |
+| `group_accounts` | The group chart: `{ code, name, type }` |
+| `chart_maps` | `{ scheme, company, account, group }`: this company account maps to this group account. Same type only; one mapping per account per scheme |
+| `rates` | Translation rates: `{ from, to, kind, date, rate }` with `kind` closing, average or historical |
+
+Every account and entry may carry `company`; absent means `default`. What the checker enforces on top of the single-company rules, **per company**: each company balances on its own; codes, roles and keys are unique per company (the same code or key in two companies is fine); an entry uses only its own company's accounts; every `company` is declared; a mapping joins accounts and group accounts of the same type; rates are positive decimals. Account ids and entry ids stay unique across the whole file, because the engine keeps them globally unique: a file that uses one id in two companies is refused. Import matches accounts by `(company, id)` and entries by `(company, key)`; a company already held with another currency is reported as `rejected: currency differs` and left alone. Worked example: `spec/fixtures/multi-company.json`. Design: [multi-company.md](multi-company.md).
 
 ## Reports from the file
 

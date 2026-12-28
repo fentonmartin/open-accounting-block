@@ -1,0 +1,261 @@
+{
+    "format": "open-accounting-block",
+    "version": 1,
+    "currency": "IDR",
+    "meta": {
+        "generator": "open-accounting-block/spec-fixture",
+        "note": "Synthetic data for tests and documentation. Not a real business."
+    },
+    "companies": [
+        {
+            "id": "co-a",
+            "name": "Alpha Trading",
+            "currency": "IDR",
+            "active": true
+        },
+        {
+            "id": "co-b",
+            "name": "Beta Services",
+            "currency": "IDR",
+            "active": true
+        },
+        {
+            "id": "default",
+            "name": "Default company",
+            "active": true
+        }
+    ],
+    "group_accounts": [
+        {
+            "code": "G-1000",
+            "name": "Cash",
+            "type": "asset"
+        },
+        {
+            "code": "G-1500",
+            "name": "Intercompany receivable",
+            "type": "asset"
+        },
+        {
+            "code": "G-2500",
+            "name": "Intercompany payable",
+            "type": "liability"
+        },
+        {
+            "code": "G-4000",
+            "name": "Revenue",
+            "type": "income"
+        }
+    ],
+    "chart_maps": [
+        {
+            "scheme": "group",
+            "company": "co-a",
+            "account": "a-1010",
+            "group": "G-1000"
+        },
+        {
+            "scheme": "group",
+            "company": "co-a",
+            "account": "a-1500",
+            "group": "G-1500"
+        },
+        {
+            "scheme": "group",
+            "company": "co-a",
+            "account": "a-2500",
+            "group": "G-2500"
+        },
+        {
+            "scheme": "group",
+            "company": "co-a",
+            "account": "a-4010",
+            "group": "G-4000"
+        },
+        {
+            "scheme": "group",
+            "company": "co-b",
+            "account": "b-1010",
+            "group": "G-1000"
+        },
+        {
+            "scheme": "group",
+            "company": "co-b",
+            "account": "b-1500",
+            "group": "G-1500"
+        },
+        {
+            "scheme": "group",
+            "company": "co-b",
+            "account": "b-2500",
+            "group": "G-2500"
+        },
+        {
+            "scheme": "group",
+            "company": "co-b",
+            "account": "b-4010",
+            "group": "G-4000"
+        }
+    ],
+    "rates": [],
+    "accounts": [
+        {
+            "company": "co-a",
+            "id": "a-1010",
+            "code": "1010",
+            "name": "Cash",
+            "type": "asset",
+            "posting": true,
+            "role": "cash",
+            "active": true
+        },
+        {
+            "company": "co-a",
+            "id": "a-1500",
+            "code": "1500",
+            "name": "Due from group",
+            "type": "asset",
+            "posting": true,
+            "role": "ic_receivable",
+            "active": true
+        },
+        {
+            "company": "co-a",
+            "id": "a-2500",
+            "code": "2500",
+            "name": "Due to group",
+            "type": "liability",
+            "posting": true,
+            "role": "ic_payable",
+            "active": true
+        },
+        {
+            "company": "co-a",
+            "id": "a-4010",
+            "code": "4010",
+            "name": "Sales",
+            "type": "income",
+            "posting": true,
+            "active": true
+        },
+        {
+            "company": "co-b",
+            "id": "b-1010",
+            "code": "1010",
+            "name": "Cash",
+            "type": "asset",
+            "posting": true,
+            "role": "cash",
+            "active": true
+        },
+        {
+            "company": "co-b",
+            "id": "b-1500",
+            "code": "1500",
+            "name": "Due from group",
+            "type": "asset",
+            "posting": true,
+            "role": "ic_receivable",
+            "active": true
+        },
+        {
+            "company": "co-b",
+            "id": "b-2500",
+            "code": "2500",
+            "name": "Due to group",
+            "type": "liability",
+            "posting": true,
+            "role": "ic_payable",
+            "active": true
+        },
+        {
+            "company": "co-b",
+            "id": "b-4010",
+            "code": "4010",
+            "name": "Sales",
+            "type": "income",
+            "posting": true,
+            "active": true
+        }
+    ],
+    "journals": [
+        {
+            "company": "co-a",
+            "id": "ja-1",
+            "key": "sale:1:1",
+            "date": "2026-01-05",
+            "status": "posted",
+            "lines": [
+                {
+                    "account": "a-1010",
+                    "debit": "500000.00",
+                    "credit": "0.00"
+                },
+                {
+                    "account": "a-4010",
+                    "debit": "0.00",
+                    "credit": "500000.00"
+                }
+            ]
+        },
+        {
+            "company": "co-a",
+            "id": "ja-2",
+            "key": "loan:1:1",
+            "date": "2026-01-10",
+            "status": "posted",
+            "link": "ic-1",
+            "lines": [
+                {
+                    "account": "a-1500",
+                    "debit": "100000.00",
+                    "credit": "0.00"
+                },
+                {
+                    "account": "a-1010",
+                    "debit": "0.00",
+                    "credit": "100000.00"
+                }
+            ]
+        },
+        {
+            "company": "co-b",
+            "id": "jb-1",
+            "key": "loan:1:1",
+            "date": "2026-01-10",
+            "status": "posted",
+            "link": "ic-1",
+            "lines": [
+                {
+                    "account": "b-1010",
+                    "debit": "100000.00",
+                    "credit": "0.00"
+                },
+                {
+                    "account": "b-2500",
+                    "debit": "0.00",
+                    "credit": "100000.00"
+                }
+            ]
+        },
+        {
+            "company": "co-b",
+            "id": "jb-2",
+            "key": "sale:1:1",
+            "date": "2026-01-12",
+            "status": "posted",
+            "lines": [
+                {
+                    "account": "b-1010",
+                    "debit": "250000.00",
+                    "credit": "0.00"
+                },
+                {
+                    "account": "b-4010",
+                    "debit": "0.00",
+                    "credit": "250000.00"
+                }
+            ]
+        }
+    ]
+}

@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Multi-company exchange format (still version 1, additive): `companies`, `group_accounts`, `chart_maps` and `rates` at the top, `company` on accounts and entries, `link` on entries. `exportAll()` and `importAll()` (with dry run) carry the whole installation; one company alone is a plain file. The JavaScript checker validates per company (balance, codes, roles and keys per company, own accounts only, mapping type rule, rates). Worked example `spec/fixtures/multi-company.json`. New file `php/src/Exchange.php`; three conformance cases; ops `round_trip_all`, `import_all_doc`. Feature M6 is available.
+
 - Currency translation: `setRate()`, `rates()` and the consolidation option `group_currency`. Assets and liabilities at the closing rate, income and expense at the average rate, equity at the historical rate; each account balance translated once, rounded half away from zero; the difference shown as its own equity row so the combined total stays zero. Missing rate: refused with `rate_missing`, never guessed. New file `php/src/Rates.php`; eight conformance cases; op `set_rate`. Feature M5 is available.
 
 - Intercompany: roles `ic_receivable` and `ic_payable`, the `link` option on `record()` (stored with the entry, kept by a reversal), `intercompanyCheck()` listing one-sided and mismatched links, and the consolidation option `eliminate_intercompany`, which leaves out the balances of matched links and the income and expense that cancel across the two companies. Mismatched and one-sided links are never eliminated. Old databases gain the `link` column in place.

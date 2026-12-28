@@ -15,10 +15,10 @@ function validDate(s) {
 }
 
 /**
- * Check an exchange document. Returns { ok, errors, warnings }. Every finding is { path, message }.
+ * Check one single-company document. Returns { ok, errors, warnings }. Every finding is { path, message }.
  * Errors make a file unsafe to import; warnings are worth a look but do not block.
  */
-export function validate(doc) {
+function validateOne(doc) {
   const errors = [];
   const warnings = [];
   const err = (path, message) => errors.push({ path, message });
@@ -138,6 +138,139 @@ export function validate(doc) {
     for (const k of accounts) if ((a.get(k) || ZERO) !== (b.get(k) || ZERO)) { err(p, `does not mirror "${target.id}" on account "${k}"`); break; }
     const dup = doc.journals.filter((x) => x && x.reverses === j.reverses && x.status === 'posted');
     if (dup.length > 1) warn(p, `"${j.reverses}" is reversed more than once`);
+  });
+
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+const RATE_KINDS = ['closing', 'average', 'historical'];
+const DEFAULT_COMPANY = 'default';
+
+function isMultiCompany(doc) {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return false;
+  if (Array.isArray(doc.companies)) return true;
+  const has = (list) => Array.isArray(list) && list.some((x) => x && typeof x === 'object' && x.company != null);
+  return has(doc.accounts) || has(doc.journals);
+}
+
+/**
+ * Check an exchange document. A document without the multi-company keys is checked as one company, exactly as
+ * before. With `companies` (or a `company` key on a row) every company is checked on its own: balance, codes, roles
+ * and keys unique per company, an entry using only its own company's accounts; then the group chart, the mappings
+ * and the rates. Returns { ok, errors, warnings }; every finding is { path, message }.
+ */
+export function validate(doc) {
+  if (!isMultiCompany(doc)) return validateOne(doc);
+  const errors = [];
+  const warnings = [];
+  const err = (path, message) => errors.push({ path, message });
+  if (doc.format !== FORMAT) err('format', `must be "${FORMAT}"`);
+  if (doc.version !== FORMAT_VERSION) err('version', `must be ${FORMAT_VERSION}`);
+  if (typeof doc.currency !== 'string' || !CODE.test(doc.currency)) err('currency', 'must be a three-letter upper-case code, for example "IDR"');
+  if (!Array.isArray(doc.accounts)) err('accounts', 'must be an array');
+  if (!Array.isArray(doc.journals)) err('journals', 'must be an array');
+  if (errors.length) return { ok: false, errors, warnings };
+
+  // ---- companies ----
+  const companies = new Map([[DEFAULT_COMPANY, { id: DEFAULT_COMPANY }]]);
+  if (doc.companies !== undefined && !Array.isArray(doc.companies)) err('companies', 'must be an array');
+  (Array.isArray(doc.companies) ? doc.companies : []).forEach((c, i) => {
+    const p = `companies[${i}]`;
+    if (!c || typeof c !== 'object') return err(p, 'must be an object');
+    if (typeof c.id !== 'string' || !/^[A-Za-z0-9_.-]{1,64}$/.test(c.id)) return err(`${p}.id`, 'letters, digits, dot, dash or underscore');
+    if (i > 0 && companies.has(c.id) && c.id !== DEFAULT_COMPANY) err(`${p}.id`, `duplicate company id "${c.id}"`);
+    if (typeof c.name !== 'string' || !c.name.trim()) err(`${p}.name`, 'required string');
+    if (c.currency != null && (typeof c.currency !== 'string' || !CODE.test(c.currency))) err(`${p}.currency`, 'must be a three-letter upper-case code');
+    companies.set(c.id, c);
+  });
+
+  // ---- split rows by company, remember the original index ----
+  const parts = new Map();
+  const part = (co) => {
+    if (!parts.has(co)) parts.set(co, { accounts: [], journals: [], ai: [], ji: [] });
+    return parts.get(co);
+  };
+  const owner = { accounts: new Map(), journals: new Map() };
+  for (const kind of ['accounts', 'journals']) {
+    doc[kind].forEach((row, i) => {
+      const co = row && typeof row === 'object' && row.company != null ? row.company : DEFAULT_COMPANY;
+      if (typeof co !== 'string' || !companies.has(co)) return err(`${kind}[${i}].company`, `company ${JSON.stringify(co)} is not declared in "companies"`);
+      if (row && typeof row.id === 'string') {
+        if (owner[kind].has(row.id) && owner[kind].get(row.id) !== co) err(`${kind}[${i}].id`, `${kind === 'accounts' ? 'account' : 'journal'} id "${row.id}" is used by two companies; ids are unique across the installation`);
+        owner[kind].set(row.id, co);
+      }
+      const rest = row && typeof row === 'object' ? { ...row } : row;
+      if (rest && typeof rest === 'object') delete rest.company;
+      const b = part(co);
+      b[kind].push(rest);
+      b[kind === 'accounts' ? 'ai' : 'ji'].push(i);
+    });
+  }
+
+  // ---- each company on its own ----
+  const accountsOf = new Map();
+  for (const [co, b] of parts) {
+    const cur = companies.get(co).currency || doc.currency;
+    const r = validateOne({ format: FORMAT, version: FORMAT_VERSION, currency: cur, accounts: b.accounts, journals: b.journals });
+    const remap = (path) => path
+      .replace(/^accounts\[(\d+)\]/, (m, n) => `accounts[${b.ai[Number(n)]}]`)
+      .replace(/^journals\[(\d+)\]/, (m, n) => `journals[${b.ji[Number(n)]}]`);
+    const label = (m) => (co === DEFAULT_COMPANY && !doc.companies ? m : `${m} (company "${co}")`);
+    for (const f of r.errors) {
+      let message = label(f.message);
+      const mm = /^unknown account "(.*)"$/.exec(f.message);
+      if (mm && owner.accounts.has(mm[1])) message = `account "${mm[1]}" belongs to company "${owner.accounts.get(mm[1])}"; an entry can only use its own company's accounts (company "${co}")`;
+      errors.push({ path: remap(f.path), message });
+    }
+    for (const f of r.warnings) warnings.push({ path: remap(f.path), message: label(f.message) });
+    accountsOf.set(co, new Map(b.accounts.filter((a) => a && typeof a.id === 'string').map((a) => [a.id, a])));
+  }
+
+  // ---- group chart ----
+  const groups = new Map();
+  if (doc.group_accounts !== undefined && !Array.isArray(doc.group_accounts)) err('group_accounts', 'must be an array');
+  (Array.isArray(doc.group_accounts) ? doc.group_accounts : []).forEach((g, i) => {
+    const p = `group_accounts[${i}]`;
+    if (!g || typeof g !== 'object') return err(p, 'must be an object');
+    if (typeof g.code !== 'string' || !g.code) return err(`${p}.code`, 'required string');
+    if (groups.has(g.code)) err(`${p}.code`, `duplicate group account code "${g.code}"`);
+    if (typeof g.name !== 'string' || !g.name) err(`${p}.name`, 'required string');
+    if (!ACCOUNT_TYPES.includes(g.type)) err(`${p}.type`, `must be one of ${ACCOUNT_TYPES.join(', ')}`);
+    groups.set(g.code, g);
+  });
+
+  // ---- mappings ----
+  const mapped = new Set();
+  if (doc.chart_maps !== undefined && !Array.isArray(doc.chart_maps)) err('chart_maps', 'must be an array');
+  (Array.isArray(doc.chart_maps) ? doc.chart_maps : []).forEach((m, i) => {
+    const p = `chart_maps[${i}]`;
+    if (!m || typeof m !== 'object') return err(p, 'must be an object');
+    if (typeof m.scheme !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(m.scheme)) err(`${p}.scheme`, 'a lower-case scheme name');
+    if (typeof m.company !== 'string' || !companies.has(m.company)) return err(`${p}.company`, `company ${JSON.stringify(m.company)} is not declared`);
+    const acc = (accountsOf.get(m.company) || new Map()).get(m.account);
+    if (!acc) return err(`${p}.account`, `unknown account "${m.account}" in company "${m.company}"`);
+    const g = groups.get(m.group);
+    if (!g) return err(`${p}.group`, `unknown group account "${m.group}"`);
+    if (g.type !== acc.type) err(p, `a ${acc.type} account cannot map to the ${g.type} group account "${m.group}"`);
+    const slot = `${m.scheme}|${m.company}|${m.account}`;
+    if (mapped.has(slot)) err(p, `account "${m.account}" is mapped twice in scheme "${m.scheme}"`);
+    mapped.add(slot);
+  });
+
+  // ---- rates ----
+  if (doc.rates !== undefined && !Array.isArray(doc.rates)) err('rates', 'must be an array');
+  const rateSlots = new Set();
+  (Array.isArray(doc.rates) ? doc.rates : []).forEach((r, i) => {
+    const p = `rates[${i}]`;
+    if (!r || typeof r !== 'object') return err(p, 'must be an object');
+    for (const k of ['from', 'to']) if (typeof r[k] !== 'string' || !CODE.test(r[k])) err(`${p}.${k}`, 'must be a three-letter upper-case code');
+    if (r.from === r.to) err(p, 'a rate needs two different currencies');
+    if (!RATE_KINDS.includes(r.kind)) err(`${p}.kind`, `must be one of ${RATE_KINDS.join(', ')}`);
+    if (!validDate(r.date)) err(`${p}.date`, 'must be a real date, YYYY-MM-DD');
+    if (!isDecimal(r.rate) || parse(r.rate) <= 0n) err(`${p}.rate`, 'must be a positive decimal string');
+    const slot = `${r.from}${r.to}${r.kind}${r.date}`;
+    if (rateSlots.has(slot)) err(p, 'the same currencies, kind and date appear twice');
+    rateSlots.add(slot);
   });
 
   return { ok: errors.length === 0, errors, warnings };

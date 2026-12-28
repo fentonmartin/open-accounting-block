@@ -45,6 +45,15 @@ final class ChartMaps
         return $this->db->query('SELECT code, name, type FROM group_accounts ORDER BY code')->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** @return array<int,array{scheme:string,company:string,account:string,group:string}> */
+    public function all(): array
+    {
+        return array_map(
+            fn ($r) => ['scheme' => $r['scheme'], 'company' => $r['company_id'], 'account' => $r['account_id'], 'group' => $r['group_code']],
+            $this->db->query('SELECT m.scheme, a.company_id, m.account_id, m.group_code FROM chart_maps m JOIN accounts a ON a.id = m.account_id ORDER BY m.scheme, a.company_id, m.account_id')->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
     /** Map (or remap) one company account to a group account in a scheme. */
     public function map(string $scheme, string $company, string $accountId, string $groupCode): void
     {

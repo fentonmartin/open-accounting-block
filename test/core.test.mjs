@@ -101,3 +101,68 @@ test('cli: validate exits 0 on the fixture and 1 on a broken file; trial-balance
   const missing = spawnSync(process.execPath, [cli, 'validate', join(ROOT, 'nope.json')], { encoding: 'utf8' });
   assert.equal(missing.status, 2);
 });
+
+const multi = async () => JSON.parse(await readFile(join(ROOT, 'spec', 'fixtures', 'multi-company.json'), 'utf8'));
+
+test('multi-company: the worked example validates, with the same account code in two companies', async () => {
+  const doc = await multi();
+  const r = validate(doc);
+  assert.equal(r.ok, true, msgs(r));
+  assert.equal(doc.accounts.filter((a) => a.code === '1010').length, 2);
+  assert.equal(doc.journals.filter((j) => j.key === 'loan:1:1').length, 2);
+});
+
+test('multi-company: a single-company file still validates unchanged, and an old reader ignores the new keys', async () => {
+  const one = await fixture();
+  assert.equal(validate(one).ok, true);
+  const doc = await multi();
+  const stripped = { ...doc, companies: undefined, group_accounts: undefined, chart_maps: undefined, rates: undefined };
+  // an old reader sees one company: it ignores the unknown keys but does not know the company key either
+  const oldView = { format: doc.format, version: doc.version, currency: doc.currency, accounts: doc.accounts.filter((a) => a.company === 'co-a').map(({ company, ...a }) => a), journals: doc.journals.filter((j) => j.company === 'co-a').map(({ company, ...j }) => j) };
+  const r = validate(oldView);
+  assert.equal(r.ok, true, msgs(r));
+  assert.equal(stripped.accounts.length, 8);
+});
+
+test('multi-company: an entry cannot use an account of another company', async () => {
+  const doc = await multi();
+  doc.journals.find((j) => j.id === 'jb-2').lines[0].account = 'a-1010';
+  const r = validate(doc);
+  assert.equal(r.ok, false);
+  assert.match(msgs(r), /belongs to company "co-a"/);
+});
+
+test('multi-company: each company must balance and keys are unique per company only', async () => {
+  const doc = await multi();
+  doc.journals.find((j) => j.id === 'jb-1').lines[0].debit = '99999';
+  assert.match(msgs(validate(doc)), /does not balance/);
+  const dup = await multi();
+  dup.journals.find((j) => j.id === 'jb-2').key = 'sale:1:1';
+  assert.equal(validate(dup).ok, true);
+  dup.journals.find((j) => j.id === 'jb-2').key = 'loan:1:1';
+  assert.match(msgs(validate(dup)), /duplicate idempotency key/);
+});
+
+test('multi-company: mapping type rule, unknown company, unknown group account and rates', async () => {
+  let doc = await multi();
+  doc.chart_maps[0].group = 'G-2500';
+  assert.match(msgs(validate(doc)), /cannot map/);
+  doc = await multi();
+  doc.accounts[0].company = 'nope';
+  assert.match(msgs(validate(doc)), /not declared/);
+  doc = await multi();
+  doc.chart_maps[0].group = 'G-9999';
+  assert.match(msgs(validate(doc)), /unknown group account/);
+  doc = await multi();
+  doc.rates = [{ from: 'USD', to: 'IDR', kind: 'closing', date: '2026-01-31', rate: '15000.5' }, { from: 'USD', to: 'IDR', kind: 'weekly', date: '2026-01-31', rate: '0' }];
+  const r = validate(doc);
+  assert.match(msgs(r), /rates\[1\]\.kind/);
+  assert.match(msgs(r), /rates\[1\]\.rate/);
+  assert.doesNotMatch(msgs(r), /rates\[0\]/);
+});
+
+test('multi-company: an account id used by two companies is an error', async () => {
+  const doc = await multi();
+  doc.accounts.find((a) => a.company === 'co-b' && a.code === '1010').id = 'a-1010';
+  assert.match(msgs(validate(doc)), /used by two companies/);
+});

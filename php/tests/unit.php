@@ -154,6 +154,36 @@ t('fixture: the worked example imports and gives the same trial balance as the J
     eq($out['accounts'][0]['code'], '1000');
 });
 
+t('fixture: the multi-company example round-trips as a whole and company by company', function () {
+    $doc = json_decode(file_get_contents(__DIR__ . '/../../spec/fixtures/multi-company.json'), true, 512, JSON_THROW_ON_ERROR);
+    $l = new Ledger();
+    $l->setRate(['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '15000.50']);
+    $doc['rates'] = [['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '15000.50']];
+    $rep = $l->importAll($doc);
+    eq($rep['companies'], ['co-a' => 'created', 'co-b' => 'created', 'default' => 'unchanged']);
+    eq($rep['rates']['USD/IDR/closing/2026-01-31'], 'unchanged');
+    eq($l->company('co-a')->trialBalance()['debit'], '600000.00');
+    eq($l->company('co-b')->trialBalance()['debit'], '350000.00');
+    eq($l->intercompanyCheck(['co-a', 'co-b']), []);
+    $out = $l->exportAll('IDR', ['generator' => 'open-accounting-block/spec-fixture', 'note' => $doc['meta']['note']]);
+    eq($out, $doc);
+    // one company alone: a plain document, no company keys, imports into an empty ledger
+    $one = $l->company('co-a')->export('IDR');
+    eq(isset($one['companies']), false);
+    eq(isset($one['accounts'][0]['company']), false);
+    $solo = new Ledger();
+    $solo->import($one);
+    eq($solo->trialBalance()['debit'], '600000.00');
+    // a dry run into a fresh ledger reports what would happen and writes nothing
+    $old = new Ledger();
+    $dry = $old->importAll($doc, true);
+    eq(count($old->companies()), 1);
+    eq($dry['companies']['co-b'], 'created');
+    // a changed currency on a known company is refused, not applied
+    $doc['companies'][0]['currency'] = 'USD';
+    eq($l->importAll($doc)['companies']['co-a'], 'rejected: currency differs');
+});
+
 t('docs: the worked correction example in the API reference behaves as documented', function () {
     $ledger = new Ledger();
     $ledger->addAccount(['id' => 'a-1010', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
