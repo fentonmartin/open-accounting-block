@@ -112,7 +112,7 @@ What the books show for equipment and buildings.
 |---|---|---|---|---|
 | J1 | One ledger account per bank account | available | A bank or cash account, real or virtual, links to exactly one ledger account. | Two would split the journals from the reports. |
 | J2 | Balance adjustments and transfers | available | Recorded as entries, with the difference of a transfer shown. | Money should never appear or disappear. |
-| K1 | Bank reconciliation | planned | Import a statement, auto-match, match or unmatch by hand, ignore a line, finish. | The bank is the outside witness to the books. |
+| K1 | Bank reconciliation | available | Import a statement, auto-match, match or unmatch by hand, ignore a line, finish. | The bank is the outside witness to the books. |
 
 ## Data and sync
 

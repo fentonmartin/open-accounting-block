@@ -416,7 +416,8 @@
         "name": "Bank reconciliation",
         "what": "Import a statement, auto-match, match or unmatch by hand, ignore a line, finish.",
         "why": "The bank is the outside witness to the books.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/recon-finish-difference-report.json"
       }
     ]
   },

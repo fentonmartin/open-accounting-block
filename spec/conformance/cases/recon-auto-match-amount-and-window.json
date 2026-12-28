@@ -1,0 +1,204 @@
+{
+  "id": "recon-auto-match-amount-and-window",
+  "title": "Auto-match pairs a line with an entry of the same amount inside the date window",
+  "why": "The bank posts a day or two after the books; a different amount or a far date is not guessed.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "in:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "in:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "out:1",
+        "date": "2026-05-03",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "out:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "exp",
+            "debit": "40.00",
+            "credit": "0"
+          },
+          {
+            "account": "bank",
+            "debit": "0",
+            "credit": "40.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "far:1",
+        "date": "2026-05-20",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "far:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "25.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "25.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "odd:1",
+        "date": "2026-05-04",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "odd:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "exp",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "bank",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "74.50",
+        "lines": [
+          {
+            "date": "2026-05-02",
+            "amount": "100.00",
+            "description": "Deposit"
+          },
+          {
+            "date": "2026-05-04",
+            "amount": "-40.00",
+            "description": "Fee"
+          },
+          {
+            "date": "2026-05-05",
+            "amount": "25.00",
+            "description": "Late"
+          },
+          {
+            "date": "2026-05-06",
+            "amount": "-10.50",
+            "description": "Odd"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 2
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "counts": {
+          "matched": 2,
+          "unmatched": 2,
+          "ignored": 0
+        },
+        "matches": {
+          "1": "in:1",
+          "2": "out:1"
+        },
+        "outstanding": [
+          "odd:1",
+          "far:1"
+        ]
+      }
+    }
+  ]
+}

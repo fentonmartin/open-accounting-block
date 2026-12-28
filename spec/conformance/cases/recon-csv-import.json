@@ -1,0 +1,96 @@
+{
+  "id": "recon-csv-import",
+  "title": "A CSV statement is read with its quoting and its running balance",
+  "why": "Opening comes from the first balance, closing from the last; a broken running balance is refused.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s1",
+      "bank": "main",
+      "csv": "Date,Description,Amount,Balance\r\n2026-05-02,\"Deposit, cash\",100.00,100.00\r\n2026-05-04,\"Fee \"\"A\"\"\",-2.50,97.50\r\n"
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "counts": {
+          "matched": 0,
+          "unmatched": 2,
+          "ignored": 0
+        },
+        "difference": "97.50"
+      }
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s2",
+      "bank": "main",
+      "csv": "2026-05-02,x,10.00,10.00\n2026-05-03,y,5.00,99.00\n",
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s3",
+      "bank": "main",
+      "csv": "2026-05-02,x,10.00\n",
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s4",
+      "bank": "main",
+      "csv": "2026-05-02,\"x,10.00,10.00\n",
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s5",
+      "bank": "main",
+      "csv": "Date,Description,Amount,Balance\n",
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_import",
+      "statement_id": "s1",
+      "bank": "main",
+      "csv": "Date,Description,Amount,Balance\r\n2026-05-02,\"Deposit, cash\",100.00,100.00\r\n2026-05-04,\"Fee \"\"A\"\"\",-2.50,97.50\r\n",
+      "error": "bad_document"
+    }
+  ]
+}

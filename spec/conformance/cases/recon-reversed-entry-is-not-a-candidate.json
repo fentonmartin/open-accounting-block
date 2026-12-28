@@ -1,0 +1,137 @@
+{
+  "id": "recon-reversed-entry-is-not-a-candidate",
+  "title": "A reversed entry and its reversal are left out",
+  "why": "The books cancelled it, so the bank line has nothing to match.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created",
+      "save_as": "j1"
+    },
+    {
+      "op": "reverse",
+      "id": "$j1"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "100.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 0
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:2",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 1
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "matches": {
+          "1": "a:2"
+        },
+        "outstanding": []
+      }
+    }
+  ]
+}

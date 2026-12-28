@@ -50,6 +50,13 @@ A case has:
 | `bank_adjust` | Set the balance of bank account `bank` to `balance` on `date` with a `reason`; optional `options` (`counter`, `post`); `want` checks `before`, `after`, `delta`, `posted` | `company`, `error` |
 | `bank_transfer` | Transfer between two linked accounts (`transfer`: `id`, `from`, `to`, `amount`, `date`, optional `difference`) | `company`, `error` |
 | `check_bank` | Assert `balances` (bank id to balance), `history` (adjustments, compared on the keys given) and `virtual` flags | `company` |
+| `recon_import` | Store a statement (`statement`: `id`, `bank`, `period_start`, `period_end`, `opening`, `closing`, `lines`), or a CSV one (`statement_id`, `bank`, `csv`, optional `name`) | `company`, `error` |
+| `recon_auto` | Auto-match statement `statement_id` (optional `options.window`); optional `matched` count to assert | `company`, `error` |
+| `recon_match` | Match `line` of `statement_id` to the entry with key `entry` | `company`, `error` |
+| `recon_unmatch` | Free `line` of `statement_id` | `company`, `error` |
+| `recon_ignore` | Ignore `line` of `statement_id` | `company`, `error` |
+| `recon_finish` | Finish `statement_id` | `company`, `error` |
+| `check_recon` | Assert parts of the report in `expect`: `status`, `counts`, `difference`, `matched_total`, `ignored_total`, `outstanding` (entry keys), `matches` (line number to entry key) | `company` |
 | `sync_cash` | Run the cash adapter and sync the entry as document `id` at `revision`; kinds `expenses`, `deposits`, `openings` (the id is always the account, so it posts once) and `transfers` (float and transfer); `result` as for `sync_document` | `company`, `error` |
 | `check_cost` | Run the moving average cost arithmetic (`fn` `receive`: `on_hand`, `cost`, `quantity`, `price`, optional `service`; `revise`: `on_hand`, `cost`, `remove` and `add` lists of `{quantity, price, service?}`; `landed`: `unit_cost`, `line_total`, `quantity`, `grand_total`, `line_totals`) and assert the new cost as `expect`, a string with four decimals. Pure arithmetic: no company, no entries | `error` |
 | `set_cost_method` | Choose the cost method (`method`: off, manual, average, fifo) of the bound company | `error` |
@@ -89,7 +96,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`, `bad_link`, `unknown_bank_account`, `negative_balance`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`, `bad_link`, `unknown_bank_account`, `negative_balance`, `unknown_statement`, `already_matched`, `not_matched`, `bad_match`, `statement_finished`, `open_lines`.
 
 ## Running
 

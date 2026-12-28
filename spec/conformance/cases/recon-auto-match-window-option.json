@@ -1,0 +1,107 @@
+{
+  "id": "recon-auto-match-window-option",
+  "title": "The window is a number of days and can be changed",
+  "why": "A wider window finds a match the default misses; a bad window is refused.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "50.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "50.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "50.00",
+        "lines": [
+          {
+            "date": "2026-05-08",
+            "amount": "50.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 0
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "options": {
+        "window": -1
+      },
+      "error": "bad_option"
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "options": {
+        "window": 7
+      },
+      "matched": 1
+    }
+  ]
+}

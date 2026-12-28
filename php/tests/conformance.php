@@ -73,6 +73,9 @@ function run_case(array $c): void
                     if (($s['result'] ?? 'created') !== $r['result']) {
                         throw new RuntimeException("expected {$s['result']}, got {$r['result']}");
                     }
+                    if (isset($s['save_as'])) {
+                        $vars[$s['save_as']] = $r['id'];
+                    }
                     break;
                 case 'post_draft':
                     $sc->postDraft($resolve($s['id']));
@@ -364,6 +367,45 @@ function run_case(array $c): void
                         $v = array_column($b->accounts(), 'virtual', 'id');
                         if ($v !== $s['virtual']) {
                             throw new RuntimeException('virtual flags ' . json_encode($v));
+                        }
+                    }
+                    break;
+                case 'recon_import':
+                    if (isset($s['csv'])) {
+                        $sc->reconciliation()->importCsv($s['statement_id'], $s['bank'], $s['csv'], $s['name'] ?? null);
+                    } else {
+                        $sc->reconciliation()->import($s['statement']);
+                    }
+                    break;
+                case 'recon_auto':
+                    $got = $sc->reconciliation()->autoMatch($s['statement_id'], $s['options'] ?? []);
+                    if (isset($s['matched']) && $got !== $s['matched']) {
+                        throw new RuntimeException("auto-match matched $got, expected {$s['matched']}");
+                    }
+                    break;
+                case 'recon_match':
+                    $sc->reconciliation()->match($s['statement_id'], $s['line'], $s['entry']);
+                    break;
+                case 'recon_unmatch':
+                    $sc->reconciliation()->unmatch($s['statement_id'], $s['line']);
+                    break;
+                case 'recon_ignore':
+                    $sc->reconciliation()->ignore($s['statement_id'], $s['line']);
+                    break;
+                case 'recon_finish':
+                    $sc->reconciliation()->finish($s['statement_id']);
+                    break;
+                case 'check_recon':
+                    $r = $sc->reconciliation()->report($s['statement_id']);
+                    $got = ['status' => $r['status'], 'counts' => $r['counts'], 'difference' => $r['difference'], 'matched_total' => $r['matched_total'], 'ignored_total' => $r['ignored_total'],
+                        'outstanding' => array_column($r['outstanding'], 'key'), 'matches' => array_column($r['lines'], 'entry', 'n')];
+                    foreach ($s['expect'] as $k => $v) {
+                        $g = $k === 'matches' ? array_filter($got['matches'], fn ($e) => $e !== null) : $got[$k];
+                        if ($k === 'matches') {
+                            $v = array_combine(array_map('intval', array_keys($v)), array_values($v));
+                        }
+                        if ($g !== $v) {
+                            throw new RuntimeException("recon $k: expected " . json_encode($v) . ', got ' . json_encode($g));
                         }
                     }
                     break;

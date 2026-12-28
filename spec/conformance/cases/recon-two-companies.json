@@ -1,0 +1,229 @@
+{
+  "id": "recon-two-companies",
+  "title": "Statements, matches and entries belong to one company",
+  "why": "Both companies have a bank account main, a statement s1 and an entry with the same key and amount; a match in one does not touch the other, and one can finish while the other stays open.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "a",
+        "name": "A"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-bank",
+        "code": "1020",
+        "name": "Bank",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-rev",
+        "code": "4000",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-bank",
+        "code": "1020",
+        "name": "Bank",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rev",
+        "code": "4000",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "bank_link",
+      "company": "a",
+      "bank": {
+        "id": "main",
+        "account": "a-bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "company": "b",
+      "bank": {
+        "id": "main",
+        "account": "b-bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "in:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "in:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-bank",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      },
+      "result": "created",
+      "company": "a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "in:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "in:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "b-bank",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      },
+      "result": "created",
+      "company": "b"
+    },
+    {
+      "op": "recon_import",
+      "company": "a",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "10.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_import",
+      "company": "b",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "10.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "company": "a",
+      "statement_id": "s1",
+      "matched": 1
+    },
+    {
+      "op": "check_recon",
+      "company": "b",
+      "statement_id": "s1",
+      "expect": {
+        "counts": {
+          "matched": 0,
+          "unmatched": 1,
+          "ignored": 0
+        }
+      }
+    },
+    {
+      "op": "recon_finish",
+      "company": "a",
+      "statement_id": "s1"
+    },
+    {
+      "op": "recon_finish",
+      "company": "b",
+      "statement_id": "s1",
+      "error": "open_lines"
+    },
+    {
+      "op": "recon_match",
+      "company": "b",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "in:1"
+    },
+    {
+      "op": "recon_finish",
+      "company": "b",
+      "statement_id": "s1"
+    },
+    {
+      "op": "check_recon",
+      "company": "a",
+      "statement_id": "s1",
+      "expect": {
+        "status": "finished",
+        "difference": "0.00"
+      }
+    },
+    {
+      "op": "check_recon",
+      "company": "b",
+      "statement_id": "s1",
+      "expect": {
+        "status": "finished",
+        "difference": "0.00"
+      }
+    }
+  ]
+}

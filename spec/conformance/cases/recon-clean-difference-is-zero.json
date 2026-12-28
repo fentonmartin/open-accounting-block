@@ -1,0 +1,135 @@
+{
+  "id": "recon-clean-difference-is-zero",
+  "title": "A fully confirmed month ends with no difference",
+  "why": "Every line matched and every entry confirmed.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:2",
+        "date": "2026-05-10",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "exp",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "bank",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "70.00",
+        "lines": [
+          {
+            "date": "2026-05-02",
+            "amount": "100.00"
+          },
+          {
+            "date": "2026-05-10",
+            "amount": "-30.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 2
+    },
+    {
+      "op": "recon_finish",
+      "statement_id": "s1"
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "status": "finished",
+        "difference": "0.00",
+        "outstanding": [],
+        "matched_total": "70.00"
+      }
+    }
+  ]
+}

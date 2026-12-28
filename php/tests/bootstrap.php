@@ -31,6 +31,7 @@ require __DIR__ . '/../src/HealthAdvice.php';
 require __DIR__ . '/../src/HealthNightly.php';
 require __DIR__ . '/../src/Repair.php';
 require __DIR__ . '/../src/BankAccounts.php';
+require __DIR__ . '/../src/Reconciliation.php';
 require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';

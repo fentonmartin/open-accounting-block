@@ -1,0 +1,153 @@
+{
+  "id": "recon-import-refusals",
+  "title": "A statement is refused when it is malformed",
+  "why": "Unknown bank account, zero line, empty line list, bad date, period backwards.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "zzz",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "error": "unknown_bank_account"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "0"
+          }
+        ]
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": []
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": [
+          {
+            "date": "May 1",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "error": "bad_date"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-04-01",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "error": "bad_date"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "0.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "1.00"
+          }
+        ]
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "nope",
+      "line": 1,
+      "entry": "x",
+      "error": "unknown_statement"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "recon-auto-match-nearest-and-once",
+  "title": "Each entry is used once and the nearest date wins",
+  "why": "Two equal lines and two equal entries must pair one to one, nearest first.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-02",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:2",
+        "date": "2026-05-10",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "90.00",
+        "lines": [
+          {
+            "date": "2026-05-09",
+            "amount": "30.00"
+          },
+          {
+            "date": "2026-05-03",
+            "amount": "30.00"
+          },
+          {
+            "date": "2026-05-20",
+            "amount": "30.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 2
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "matches": {
+          "1": "a:2",
+          "2": "a:1"
+        },
+        "counts": {
+          "matched": 2,
+          "unmatched": 1,
+          "ignored": 0
+        }
+      }
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 0
+    }
+  ]
+}

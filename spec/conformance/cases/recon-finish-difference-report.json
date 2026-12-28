@@ -1,0 +1,192 @@
+{
+  "id": "recon-finish-difference-report",
+  "title": "Finishing closes the statement and reports the difference",
+  "why": "An entry the bank has not shown yet is outstanding; an ignored line makes the difference. A new statement over a finished period is refused.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:2",
+        "date": "2026-05-30",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "exp",
+            "debit": "20.00",
+            "credit": "0"
+          },
+          {
+            "account": "bank",
+            "debit": "0",
+            "credit": "20.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "98.00",
+        "lines": [
+          {
+            "date": "2026-05-01",
+            "amount": "100.00"
+          },
+          {
+            "date": "2026-05-31",
+            "amount": "-2.00",
+            "description": "Fee"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_finish",
+      "statement_id": "s1",
+      "error": "open_lines"
+    },
+    {
+      "op": "recon_auto",
+      "statement_id": "s1",
+      "matched": 1
+    },
+    {
+      "op": "recon_ignore",
+      "statement_id": "s1",
+      "line": 2
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "outstanding": [
+          "a:2"
+        ],
+        "matched_total": "100.00",
+        "difference": "-2.00",
+        "status": "open"
+      }
+    },
+    {
+      "op": "recon_finish",
+      "statement_id": "s1"
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "status": "finished",
+        "difference": "-2.00"
+      }
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "a:1",
+      "error": "statement_finished"
+    },
+    {
+      "op": "recon_unmatch",
+      "statement_id": "s1",
+      "line": 1,
+      "error": "statement_finished"
+    },
+    {
+      "op": "recon_finish",
+      "statement_id": "s1",
+      "error": "statement_finished"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s2",
+        "bank": "main",
+        "period_start": "2026-05-15",
+        "period_end": "2026-06-15",
+        "opening": "0.00",
+        "closing": "5.00",
+        "lines": [
+          {
+            "date": "2026-05-15",
+            "amount": "5.00"
+          }
+        ]
+      },
+      "error": "statement_finished"
+    }
+  ]
+}

@@ -810,6 +810,24 @@ t('bank accounts: link, pocket, adjustment history, transfer with difference', f
     refuses('reason_required', fn () => $b->adjust('main', '5.00', '2026-05-04', ''));
 });
 
+t('reconciliation: CSV import, auto-match, manual match, ignore, finish (the worked example of the reference)', function () {
+    $l = new Ledger();
+    foreach ([['bank', '1020', 'asset'], ['rev', '4000', 'income'], ['exp', '6900', 'expense']] as [$id, $code, $type]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $id, 'type' => $type]);
+    }
+    $line = fn ($a, $d, $c) => ['account' => $a, 'debit' => $d, 'credit' => $c];
+    $l->record(['key' => 'in:1', 'date' => '2026-05-01', 'lines' => [$line('bank', '100.00', '0'), $line('rev', '0', '100.00')]]);
+    $l->record(['key' => 'out:1', 'date' => '2026-05-03', 'lines' => [$line('exp', '40.00', '0'), $line('bank', '0', '40.00')]]);
+    $l->bankAccounts()->link(['id' => 'main', 'account' => 'bank']);
+    $r = $l->reconciliation();
+    $r->importCsv('may', 'main', "Date,Description,Amount,Balance\n2026-05-02,Deposit,100.00,100.00\n2026-05-04,\"Card fee, May\",-2.00,98.00\n");
+    eq($r->autoMatch('may'), 1);
+    $r->ignore('may', 2);
+    $rep = $r->finish('may');
+    eq([$rep['status'], $rep['counts']['matched'], $rep['difference'], array_column($rep['outstanding'], 'key')], ['finished', 1, '-2.00', ['out:1']]);
+    refuses('statement_finished', fn () => $r->unmatch('may', 1));
+});
+
 t('repair: preview, reclassify and repeat (the worked example of the reference)', function () {
     $l = new Ledger();
     foreach ([['cash', '1010', 'asset'], ['sales', '4010', 'income'], ['other', '4020', 'income']] as [$id, $code, $type]) {

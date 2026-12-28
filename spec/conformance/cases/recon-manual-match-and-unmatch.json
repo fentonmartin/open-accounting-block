@@ -1,0 +1,190 @@
+{
+  "id": "recon-manual-match-and-unmatch",
+  "title": "A line can be matched and unmatched by hand",
+  "why": "Same amount is needed; one line per entry.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4000",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "60.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "60.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a:2",
+        "date": "2026-05-01",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "a:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "bank",
+            "debit": "70.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "70.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "recon_import",
+      "statement": {
+        "id": "s1",
+        "bank": "main",
+        "period_start": "2026-05-01",
+        "period_end": "2026-05-31",
+        "opening": "0.00",
+        "closing": "120.00",
+        "lines": [
+          {
+            "date": "2026-05-28",
+            "amount": "60.00"
+          },
+          {
+            "date": "2026-05-28",
+            "amount": "60.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "a:2",
+      "error": "bad_match"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "nope",
+      "error": "bad_match"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "a:1"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 1,
+      "entry": "a:1",
+      "error": "already_matched"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 2,
+      "entry": "a:1",
+      "error": "already_matched"
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "matches": {
+          "1": "a:1"
+        },
+        "counts": {
+          "matched": 1,
+          "unmatched": 1,
+          "ignored": 0
+        }
+      }
+    },
+    {
+      "op": "recon_unmatch",
+      "statement_id": "s1",
+      "line": 1
+    },
+    {
+      "op": "recon_unmatch",
+      "statement_id": "s1",
+      "line": 1,
+      "error": "not_matched"
+    },
+    {
+      "op": "recon_match",
+      "statement_id": "s1",
+      "line": 2,
+      "entry": "a:1"
+    },
+    {
+      "op": "check_recon",
+      "statement_id": "s1",
+      "expect": {
+        "matches": {
+          "2": "a:1"
+        }
+      }
+    }
+  ]
+}

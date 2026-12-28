@@ -186,6 +186,12 @@ final class Ledger
         return new BankAccounts($this->db, $this->company, $this);
     }
 
+    /** Bank reconciliation of this company (see Reconciliation). */
+    public function reconciliation(): Reconciliation
+    {
+        return new Reconciliation($this->db, $this->company, $this);
+    }
+
     // ------------------------------------------------------------------ accounts
 
     /** @param array{id?:string,code:string,name:string,type:string,posting?:bool,parent?:?string,role?:?string,active?:bool,tax_code?:?string} $a */
