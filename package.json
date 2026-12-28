@@ -1,6 +1,6 @@
 {
   "name": "open-accounting-block",
-  "version": "26.0.4",
+  "version": "26.0.5",
   "description": "A small, exact double-entry ledger you can run anywhere, hand to an AI safely, and export in a standard format. This repository holds the specification, the exchange format, a reference checker, the AI pack and the documentation site.",
   "type": "module",
   "license": "MIT",
@@ -15,7 +15,8 @@
     "test": "node --test",
     "build:docs": "node scripts/build-docs.mjs",
     "serve:docs": "node scripts/serve-docs.mjs",
-    "validate": "node cli/oab.mjs validate"
+    "validate": "node cli/oab.mjs validate",
+    "test:php": "php php/tests/unit.php && php php/tests/conformance.php"
   },
   "repository": {
     "type": "git",

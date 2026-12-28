@@ -1,0 +1,132 @@
+{
+  "id": "header-account-refused",
+  "title": "A posted line on a header account is refused",
+  "why": "Posting on a header makes a report count it twice or lose it. A header is any account with children, or one marked as a header.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:5:1",
+        "date": "2026-01-02",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:5:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-1000",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "error": "header_account"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:5:2",
+        "date": "2026-01-02",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:5:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "a-sub",
+        "code": "1011",
+        "name": "Cash sub",
+        "type": "asset",
+        "parent": "a-cash"
+      },
+      "error": "has_postings"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "5.00",
+        "3100": "-5.00"
+      },
+      "balanced": true
+    }
+  }
+}

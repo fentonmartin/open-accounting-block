@@ -1,0 +1,158 @@
+{
+  "id": "round-trip",
+  "title": "Export, then import into an empty ledger, gives the same trial balance",
+  "why": "Migration must not depend on a vendor.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:6:1",
+        "date": "2026-01-10",
+        "status": "posted",
+        "source": {
+          "kind": "sale",
+          "id": "sale:6:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-ar",
+            "debit": "220.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "220.00"
+          }
+        ],
+        "id": "s1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:13:1",
+        "date": "2026-01-12",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:13:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ],
+        "id": "m1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "id": "m1"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:13:2",
+        "date": "2026-01-13",
+        "status": "draft",
+        "source": {
+          "kind": "manual",
+          "id": "manual:13:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "round_trip"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "0.00",
+        "1100": "220.00",
+        "4010": "-220.00",
+        "5200": "0.00"
+      },
+      "balanced": true
+    }
+  }
+}

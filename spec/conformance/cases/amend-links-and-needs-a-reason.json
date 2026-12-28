@@ -1,0 +1,189 @@
+{
+  "id": "amend-links-and-needs-a-reason",
+  "title": "Amending reverses the old entry, posts a new one, links both, and needs a reason",
+  "why": "A correction without a reason is a hole in the trail.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:10:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:10:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ],
+        "id": "m1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "amend",
+      "id": "m1",
+      "reason": "",
+      "entry": {
+        "key": "manual:10:2",
+        "date": "2026-01-06",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:10:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "90.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "90.00"
+          }
+        ]
+      },
+      "error": "reason_required"
+    },
+    {
+      "op": "amend",
+      "id": "m1",
+      "reason": "Wrong amount",
+      "entry": {
+        "key": "manual:10:2",
+        "date": "2026-01-06",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:10:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "90.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "90.00"
+          }
+        ]
+      },
+      "save_as": "m2",
+      "check": {
+        "amends": "m1",
+        "reason": "Wrong amount"
+      }
+    },
+    {
+      "op": "amend",
+      "id": "m1",
+      "reason": "Again",
+      "entry": {
+        "key": "manual:10:3",
+        "date": "2026-01-06",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:10:3",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "80.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "80.00"
+          }
+        ]
+      },
+      "error": "already_reversed"
+    },
+    {
+      "op": "reverse",
+      "id": "m1",
+      "error": "already_reversed"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "-90.00",
+        "5200": "90.00"
+      },
+      "balanced": true
+    }
+  }
+}

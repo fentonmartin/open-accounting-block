@@ -1,0 +1,41 @@
+# Conformance cases
+
+Each file in `cases/` is one behaviour of the ledger, written so that **any implementation** can run it: this repository's PHP engine, or a host application's own ledger behind a small adapter. If two systems pass the same cases, they post the same books.
+
+A case has:
+
+| Key | Meaning |
+|---|---|
+| `id`, `title`, `why` | Name, what is checked, and the reason the rule exists |
+| `accounts` | The chart to start from |
+| `steps` | Operations to perform, in order |
+| `expect.trial_balance` | The balance per account code after the last step, and whether it balances |
+
+## Operations
+
+| `op` | Does | Result keys |
+|---|---|---|
+| `record` | Record an entry by key. Idempotent | `result`: `created`, `unchanged` or `replaced`; or `error` |
+| `post_draft` | Post a draft by id | `error` |
+| `reverse` | Reverse a posted entry. `via_document: true` is the document's own correction | `save_as`, `check.reversal_date`, `error` |
+| `amend` | Reverse and replace a manual entry, with a reason | `save_as`, `check.amends`, `check.reason`, `error` |
+| `add_account`, `set_active`, `set_role` | Change the chart | `error` |
+| `check_trial_balance`, `check_role`, `count_entries` | Assert, mid-case | |
+| `round_trip` | Export, import into an empty ledger, compare, import again (must be all `unchanged`) | |
+
+`$name` in an `id` refers to an entry saved earlier with `save_as`.
+
+## Error codes
+
+A refusal is reported with a stable code, the same in every implementation:
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`.
+
+## Running
+
+```
+php php/tests/conformance.php
+```
+
+## Adding a case
+
+A change to a posting rule starts here. Write the case, watch it fail, change the engine, watch it pass. A host application that mirrors the rule must pass the same case before the change is released.

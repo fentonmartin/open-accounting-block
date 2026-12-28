@@ -1,0 +1,108 @@
+{
+  "id": "reverse-once",
+  "title": "A posted manual entry is reversed once, at its own date, and nets to zero",
+  "why": "The period the mistake was in nets to zero and the trail stays.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:8:1",
+        "date": "2026-01-20",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:8:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "1500.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "1500.00"
+          }
+        ],
+        "id": "m1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "id": "m1",
+      "check": {
+        "reversal_date": "2026-01-20"
+      }
+    },
+    {
+      "op": "reverse",
+      "id": "m1",
+      "error": "already_reversed"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "0.00",
+        "5200": "0.00"
+      },
+      "balanced": true
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "id": "document-entry-reversed-by-its-document",
+  "title": "An entry a document produced is corrected on the document",
+  "why": "A person reverses manual entries. A sale's entry is reversed when the sale is edited or deleted.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-01-10",
+        "status": "posted",
+        "source": {
+          "kind": "sale",
+          "id": "sale:1:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-ar",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ],
+        "id": "s1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "id": "s1",
+      "error": "document_entry"
+    },
+    {
+      "op": "reverse",
+      "id": "s1",
+      "via_document": true
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1100": "0.00",
+        "4010": "0.00"
+      },
+      "balanced": true
+    }
+  }
+}

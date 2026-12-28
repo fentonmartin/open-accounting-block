@@ -1,0 +1,582 @@
+<?php
+declare(strict_types=1);
+
+namespace OpenAccountingBlock;
+
+use PDO;
+
+/**
+ * The core ledger (stage 1): accounts, roles, journal entries, drafts, posting, reversal, amendment, idempotency by key,
+ * trial balance, and the exchange format in and out. One SQLite file, no dependencies beyond PHP's PDO.
+ *
+ * Rules are those of spec/concepts.md. A posted entry is never edited or deleted. Every refusal is a LedgerException
+ * whose errorCode is shared with the conformance cases in spec/conformance/.
+ */
+final class Ledger
+{
+    public const TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];
+    /** Which account type may carry each engine role. */
+    public const ROLE_TYPES = [
+        'cash' => 'asset', 'receivable' => 'asset', 'inventory' => 'asset',
+        'payable' => 'liability', 'tax_payable' => 'liability',
+        'equity' => 'equity',
+        'revenue' => 'income', 'returns' => 'income', 'shipping' => 'income',
+        'cogs' => 'expense', 'expense' => 'expense',
+    ];
+    private const MANUAL = 'manual';
+
+    private PDO $db;
+
+    public function __construct(string $dsn = 'sqlite::memory:')
+    {
+        $this->db = new PDO($dsn);
+        $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->db->exec('PRAGMA foreign_keys = ON');
+        $this->db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS accounts (
+  id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, type TEXT NOT NULL,
+  posting INTEGER NOT NULL, parent TEXT REFERENCES accounts(id), role TEXT UNIQUE,
+  active INTEGER NOT NULL DEFAULT 1, tax_code TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS journals (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, key TEXT NOT NULL UNIQUE, date TEXT NOT NULL,
+  status TEXT NOT NULL, memo TEXT, reference TEXT, source_kind TEXT, source_id TEXT, source_revision INTEGER,
+  reverses TEXT REFERENCES journals(id), amends TEXT REFERENCES journals(id), amend_reason TEXT, origin TEXT,
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS lines (
+  journal_id TEXT NOT NULL REFERENCES journals(id) ON DELETE CASCADE, n INTEGER NOT NULL,
+  account TEXT NOT NULL REFERENCES accounts(id), debit INTEGER NOT NULL, credit INTEGER NOT NULL, memo TEXT,
+  PRIMARY KEY (journal_id, n)
+);
+CREATE INDEX IF NOT EXISTS lines_account ON lines(account);
+SQL);
+    }
+
+    // ------------------------------------------------------------------ accounts
+
+    /** @param array{id?:string,code:string,name:string,type:string,posting?:bool,parent?:?string,role?:?string,active?:bool,tax_code?:?string} $a */
+    public function addAccount(array $a): string
+    {
+        $id = $a['id'] ?? self::newId('a');
+        foreach (['code', 'name', 'type'] as $k) {
+            if (!isset($a[$k]) || !is_string($a[$k]) || $a[$k] === '') {
+                throw new LedgerException('bad_account', "account needs a $k");
+            }
+        }
+        if (!in_array($a['type'], self::TYPES, true)) {
+            throw new LedgerException('bad_account', 'unknown account type ' . $a['type']);
+        }
+        if ($this->account($id) !== null) {
+            throw new LedgerException('duplicate_account', "account id $id already exists");
+        }
+        if ($this->scalar('SELECT 1 FROM accounts WHERE code = ?', [$a['code']])) {
+            throw new LedgerException('duplicate_account', "account code {$a['code']} already exists");
+        }
+        $parent = $a['parent'] ?? null;
+        if ($parent !== null) {
+            $p = $this->account($parent) ?? throw new LedgerException('unknown_account', "unknown parent $parent");
+            if ($p['type'] !== $a['type']) {
+                throw new LedgerException('type_mismatch', "a child must keep its parent's type ({$p['type']})");
+            }
+            if ($this->scalar('SELECT 1 FROM lines WHERE account = ?', [$parent])) {
+                throw new LedgerException('has_postings', 'the parent already has postings and cannot become a header');
+            }
+        }
+        $role = $a['role'] ?? null;
+        $this->db->prepare('INSERT INTO accounts (id, code, name, type, posting, parent, role, active, tax_code, updated_at) VALUES (?,?,?,?,?,?,NULL,?,?,?)')
+            ->execute([$id, $a['code'], $a['name'], $a['type'], ($a['posting'] ?? true) ? 1 : 0, $parent, ($a['active'] ?? true) ? 1 : 0, $a['tax_code'] ?? null, self::now()]);
+        if ($role !== null) {
+            $this->setRole($id, $role);
+        }
+        return $id;
+    }
+
+    /** Give a role to one account. The role moves if another account held it; history stays where it was posted. */
+    public function setRole(string $accountId, string $role): void
+    {
+        $acc = $this->account($accountId) ?? throw new LedgerException('unknown_account', "unknown account $accountId");
+        $need = self::ROLE_TYPES[$role] ?? throw new LedgerException('unknown_role', "unknown role $role");
+        if ($acc['type'] !== $need) {
+            throw new LedgerException('type_mismatch', "role $role needs an account of type $need");
+        }
+        if (!$acc['posting'] || $this->isHeader($accountId)) {
+            throw new LedgerException('header_account', 'a role needs a posting account');
+        }
+        $this->db->prepare('UPDATE accounts SET role = NULL WHERE role = ?')->execute([$role]);
+        $this->db->prepare('UPDATE accounts SET role = ?, updated_at = ? WHERE id = ?')->execute([$role, self::now(), $accountId]);
+    }
+
+    public function setActive(string $accountId, bool $active): void
+    {
+        $this->account($accountId) ?? throw new LedgerException('unknown_account', "unknown account $accountId");
+        $this->db->prepare('UPDATE accounts SET active = ?, updated_at = ? WHERE id = ?')->execute([$active ? 1 : 0, self::now(), $accountId]);
+    }
+
+    public function accountByRole(string $role): ?array
+    {
+        $r = $this->db->prepare('SELECT * FROM accounts WHERE role = ?');
+        $r->execute([$role]);
+        return $r->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    // ------------------------------------------------------------------ entries
+
+    /**
+     * Record an entry, idempotently by `key`.
+     *  - key unknown: created (a draft or posted entry, as asked).
+     *  - key known, same content: unchanged.
+     *  - key known, a draft: the draft is replaced (a document never leaves two drafts).
+     *  - key known, posted, different content: refused with key_conflict. A posted entry never changes.
+     *
+     * @param array $e keys: key, date, lines[{account,debit,credit,memo?}], and optional id, status (default posted), memo, reference, source{kind,id,revision}, origin
+     * @return array{result:string,id:string}
+     */
+    public function record(array $e): array
+    {
+        $e = $this->normalize($e);
+        $this->check($e);
+        return $this->tx(function () use ($e) {
+            $old = $this->journalByKey($e['key']);
+            if ($old === null) {
+                return ['result' => 'created', 'id' => $this->insert($e)];
+            }
+            if ($this->sameContent($old, $e)) {
+                return ['result' => 'unchanged', 'id' => $old['id']];
+            }
+            if ($old['status'] === 'posted') {
+                throw new LedgerException('key_conflict', "entry {$e['key']} is posted and differs; post a correction instead");
+            }
+            $this->db->prepare('DELETE FROM lines WHERE journal_id = ?')->execute([$old['id']]);
+            $this->db->prepare('DELETE FROM journals WHERE id = ?')->execute([$old['id']]);
+            $e['id'] = $old['id'];
+            return ['result' => 'replaced', 'id' => $this->insert($e)];
+        });
+    }
+
+    /** Post a draft. Accounts are checked again: one may have been switched off, or become a header, since. */
+    public function postDraft(string $id): void
+    {
+        $j = $this->journal($id) ?? throw new LedgerException('unknown_entry', "unknown entry $id");
+        if ($j['status'] === 'posted') {
+            return;
+        }
+        $this->check(array_merge($j, ['status' => 'posted']), true);
+        $this->db->prepare("UPDATE journals SET status = 'posted', updated_at = ? WHERE id = ?")->execute([self::now(), $id]);
+    }
+
+    /**
+     * Reverse a posted entry: every debit and credit swapped, at the original's own date, once.
+     * A person reverses manual entries; an entry a document produced is reversed only by its document ($viaDocument).
+     */
+    public function reverse(string $id, bool $viaDocument = false): string
+    {
+        return $this->tx(function () use ($id, $viaDocument) {
+            $j = $this->journal($id) ?? throw new LedgerException('unknown_entry', "unknown entry $id");
+            if ($j['status'] !== 'posted') {
+                throw new LedgerException('not_posted', 'only a posted entry can be reversed; delete or edit a draft instead');
+            }
+            if ($j['reverses'] !== null) {
+                throw new LedgerException('is_reversal', 'a reversal cannot be reversed; post a new entry instead');
+            }
+            if ($this->reversalOf($id) !== null) {
+                throw new LedgerException('already_reversed', "entry $id is already reversed");
+            }
+            $kind = $j['source']['kind'] ?? self::MANUAL;
+            if (!$viaDocument && $kind !== self::MANUAL) {
+                throw new LedgerException('document_entry', "an entry from a $kind is corrected on its document");
+            }
+            $lines = array_map(fn ($l) => ['account' => $l['account'], 'debit' => $l['credit'], 'credit' => $l['debit'], 'memo' => $l['memo']], $j['lines']);
+            return $this->insert([
+                'id' => self::newId('j'), 'key' => $j['key'] . ':reversal', 'date' => $j['date'], 'status' => 'posted',
+                'memo' => 'Reversal of ' . $id, 'reference' => $j['reference'], 'source' => $j['source'],
+                'reverses' => $id, 'amends' => null, 'amend_reason' => null, 'origin' => $j['origin'], 'lines' => $lines,
+            ]);
+        });
+    }
+
+    /** Amend a posted manual entry: reverse it, post the corrected one, link both, and keep the reason. Returns the new entry's id. */
+    public function amend(string $id, array $replacement, string $reason): string
+    {
+        if (trim($reason) === '') {
+            throw new LedgerException('reason_required', 'an amendment needs a reason');
+        }
+        return $this->tx(function () use ($id, $replacement, $reason) {
+            $old = $this->journal($id) ?? throw new LedgerException('unknown_entry', "unknown entry $id");
+            if (($old['source']['kind'] ?? self::MANUAL) !== self::MANUAL) {
+                throw new LedgerException('document_entry', 'an entry from a document is corrected on its document');
+            }
+            $this->reverse($id); // refuses a draft, a reversal, and an entry already reversed or amended
+            $replacement['status'] = 'posted';
+            $replacement['key'] = $replacement['key'] ?? ('manual:' . self::newId('x') . ':1');
+            $replacement['source'] = $replacement['source'] ?? ['kind' => self::MANUAL, 'id' => $replacement['key'], 'revision' => 1];
+            $replacement['amends'] = $id;
+            $replacement['amend_reason'] = $reason;
+            $e = $this->normalize($replacement);
+            $this->check($e);
+            return $this->insert($e);
+        });
+    }
+
+    // ------------------------------------------------------------------ reads
+
+    /** Trial balance of posted entries only, up to and including $asOf. Drafts never count. */
+    public function trialBalance(?string $asOf = null): array
+    {
+        $sql = "SELECT a.code, a.name, a.type, SUM(l.debit) AS d, SUM(l.credit) AS c
+                FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
+                WHERE j.status = 'posted'" . ($asOf ? ' AND j.date <= ?' : '') . ' GROUP BY a.id ORDER BY a.code';
+        $st = $this->db->prepare($sql);
+        $st->execute($asOf ? [$asOf] : []);
+        $rows = [];
+        $td = 0;
+        $tc = 0;
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $d = (int) $r['d'];
+            $c = (int) $r['c'];
+            $td = Money::add($td, $d);
+            $tc = Money::add($tc, $c);
+            $rows[] = ['code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'],
+                'debit' => Money::format($d), 'credit' => Money::format($c), 'balance' => Money::format($d - $c)];
+        }
+        return ['rows' => $rows, 'debit' => Money::format($td), 'credit' => Money::format($tc), 'balanced' => $td === $tc];
+    }
+
+    public function journal(string $id): ?array
+    {
+        $st = $this->db->prepare('SELECT * FROM journals WHERE id = ?');
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? $this->hydrate($r) : null;
+    }
+
+    public function journalByKey(string $key): ?array
+    {
+        $st = $this->db->prepare('SELECT * FROM journals WHERE key = ?');
+        $st->execute([$key]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? $this->hydrate($r) : null;
+    }
+
+    // ------------------------------------------------------------------ exchange format
+
+    /** The whole ledger as an exchange document (spec/exchange-format.md). */
+    public function export(string $currency, array $meta = []): array
+    {
+        $accounts = [];
+        foreach ($this->db->query('SELECT * FROM accounts ORDER BY code')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $a = ['id' => $r['id'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'posting' => (bool) $r['posting']];
+            if ($r['parent'] !== null) {
+                $a['parent'] = $r['parent'];
+            }
+            if ($r['role'] !== null) {
+                $a['role'] = $r['role'];
+            }
+            $a['active'] = (bool) $r['active'];
+            if ($r['tax_code'] !== null) {
+                $a['tax_code'] = $r['tax_code'];
+            }
+            $accounts[] = $a;
+        }
+        $journals = [];
+        foreach ($this->db->query('SELECT * FROM journals ORDER BY seq')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $j = $this->hydrate($r);
+            $o = ['id' => $j['id'], 'key' => $j['key'], 'date' => $j['date'], 'status' => $j['status']];
+            foreach (['memo', 'reference'] as $k) {
+                if ($j[$k] !== null) {
+                    $o[$k] = $j[$k];
+                }
+            }
+            if ($j['source'] !== null) {
+                $o['source'] = $j['source'];
+            }
+            foreach (['reverses', 'amends', 'amend_reason', 'origin'] as $k) {
+                if ($j[$k] !== null) {
+                    $o[$k] = $j[$k];
+                }
+            }
+            $o['lines'] = array_map(function ($l) {
+                $x = ['account' => $l['account'], 'debit' => Money::format($l['debit']), 'credit' => Money::format($l['credit'])];
+                if ($l['memo'] !== null) {
+                    $x['memo'] = $l['memo'];
+                }
+                return $x;
+            }, $j['lines']);
+            $journals[] = $o;
+        }
+        return ['format' => 'open-accounting-block', 'version' => 1, 'currency' => $currency,
+            'meta' => $meta + ['generator' => 'open-accounting-block/php'], 'accounts' => $accounts, 'journals' => $journals];
+    }
+
+    /**
+     * Import an exchange document. Accounts are matched by id, entries by key. With $dryRun nothing is written
+     * and the same report is returned. Returns ['accounts'=>[id=>result], 'journals'=>[key=>result|error]].
+     * A posted entry that differs from the one held under the same key is reported as a conflict, never merged.
+     */
+    public function import(array $doc, bool $dryRun = false): array
+    {
+        if (($doc['format'] ?? null) !== 'open-accounting-block' || ($doc['version'] ?? null) !== 1) {
+            throw new LedgerException('bad_document', 'not an open-accounting-block version 1 document');
+        }
+        $report = ['accounts' => [], 'journals' => []];
+        $run = function () use ($doc, &$report) {
+            // parents before children
+            $pending = $doc['accounts'] ?? [];
+            $guard = count($pending) + 1;
+            while ($pending && $guard-- > 0) {
+                $next = [];
+                foreach ($pending as $a) {
+                    $parent = $a['parent'] ?? null;
+                    if ($parent !== null && $this->account($parent) === null) {
+                        $next[] = $a;
+                        continue;
+                    }
+                    $report['accounts'][$a['id']] = $this->importAccount($a);
+                }
+                $pending = $next;
+            }
+            foreach ($pending as $a) {
+                $report['accounts'][$a['id']] = 'rejected: unknown parent ' . ($a['parent'] ?? '');
+            }
+            // entries that reverse another go second, so their target exists
+            $list = $doc['journals'] ?? [];
+            usort($list, fn ($x, $y) => (int) isset($x['reverses']) <=> (int) isset($y['reverses']));
+            foreach ($list as $j) {
+                try {
+                    if (isset($j['reverses'])) {
+                        $target = $this->journal($j['reverses']);
+                        $mirrorOk = $target !== null && $this->mirrors($target, $this->normalize($j));
+                        if (!$mirrorOk) {
+                            throw new LedgerException('bad_reversal', 'does not mirror ' . $j['reverses']);
+                        }
+                    }
+                    $report['journals'][$j['key']] = $this->record($j)['result'];
+                } catch (LedgerException $ex) {
+                    $report['journals'][$j['key'] ?? '?'] = 'rejected: ' . $ex->errorCode;
+                }
+            }
+        };
+        $this->db->beginTransaction();
+        try {
+            $run();
+            $dryRun ? $this->db->rollBack() : $this->db->commit();
+        } catch (\Throwable $t) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $t;
+        }
+        return $report;
+    }
+
+    // ------------------------------------------------------------------ internals
+
+    private function importAccount(array $a): string
+    {
+        $cur = $this->account($a['id']);
+        if ($cur === null) {
+            $this->addAccount($a);
+            return 'created';
+        }
+        $same = $cur['code'] === $a['code'] && $cur['name'] === $a['name'] && $cur['type'] === $a['type']
+            && $cur['posting'] === (bool) ($a['posting'] ?? true) && $cur['parent'] === ($a['parent'] ?? null)
+            && $cur['active'] === (bool) ($a['active'] ?? true) && $cur['role'] === ($a['role'] ?? null);
+        if ($same) {
+            return 'unchanged';
+        }
+        if ($cur['type'] !== $a['type'] && $this->scalar('SELECT 1 FROM lines WHERE account = ?', [$a['id']])) {
+            return 'rejected: type_mismatch';
+        }
+        $this->db->prepare('UPDATE accounts SET code = ?, name = ?, type = ?, posting = ?, parent = ?, active = ?, updated_at = ? WHERE id = ?')
+            ->execute([$a['code'], $a['name'], $a['type'], ($a['posting'] ?? true) ? 1 : 0, $a['parent'] ?? null, ($a['active'] ?? true) ? 1 : 0, self::now(), $a['id']]);
+        if (($a['role'] ?? null) !== null && $cur['role'] !== $a['role']) {
+            $this->setRole($a['id'], $a['role']);
+        }
+        return 'replaced';
+    }
+
+    /** Fill defaults and parse amounts to millionths. */
+    private function normalize(array $e): array
+    {
+        $e['id'] = $e['id'] ?? self::newId('j');
+        $e['status'] = $e['status'] ?? 'posted';
+        $e += ['memo' => null, 'reference' => null, 'source' => null, 'reverses' => null, 'amends' => null, 'amend_reason' => null, 'origin' => null];
+        if (!isset($e['lines']) || !is_array($e['lines'])) {
+            $e['lines'] = [];
+        }
+        $lines = [];
+        foreach ($e['lines'] as $l) {
+            if (isset($l['debit']) && is_int($l['debit']) && isset($l['credit']) && is_int($l['credit']) && !empty($l['_parsed'])) {
+                $lines[] = $l;
+                continue;
+            }
+            $lines[] = ['account' => $l['account'] ?? null, 'debit' => Money::parse($l['debit'] ?? null), 'credit' => Money::parse($l['credit'] ?? null), 'memo' => $l['memo'] ?? null, '_parsed' => true];
+        }
+        $e['lines'] = $lines;
+        return $e;
+    }
+
+    /** Refuse anything that would make the books wrong. $posting re-checks a draft being posted. */
+    private function check(array $e, bool $posting = false): void
+    {
+        if (!isset($e['key']) || !is_string($e['key']) || $e['key'] === '') {
+            throw new LedgerException('key_required', 'an entry needs an idempotency key');
+        }
+        if (!self::validDate($e['date'] ?? null)) {
+            throw new LedgerException('bad_date', 'date must be a real date, YYYY-MM-DD');
+        }
+        if (!in_array($e['status'], ['draft', 'posted'], true)) {
+            throw new LedgerException('bad_status', 'status must be draft or posted');
+        }
+        if (count($e['lines']) < 2) {
+            throw new LedgerException('too_few_lines', 'an entry needs at least two lines');
+        }
+        $d = 0;
+        $c = 0;
+        foreach ($e['lines'] as $l) {
+            $acc = is_string($l['account']) ? $this->account($l['account']) : null;
+            if ($acc === null) {
+                throw new LedgerException('unknown_account', 'unknown account ' . json_encode($l['account']));
+            }
+            if ($l['debit'] < 0 || $l['credit'] < 0) {
+                throw new LedgerException('bad_amount', 'amounts cannot be negative; use the other side');
+            }
+            if (($l['debit'] === 0) === ($l['credit'] === 0)) {
+                throw new LedgerException('two_sided', 'exactly one of debit and credit must be non-zero');
+            }
+            if ($e['status'] === 'posted') {
+                if (!$acc['posting'] || $this->isHeader($acc['id'])) {
+                    throw new LedgerException('header_account', "{$acc['code']} is a header account and cannot be posted to");
+                }
+                if (!$acc['active']) {
+                    throw new LedgerException('inactive_account', "{$acc['code']} is inactive");
+                }
+            }
+            $d = Money::add($d, $l['debit']);
+            $c = Money::add($c, $l['credit']);
+        }
+        if ($d !== $c) {
+            throw new LedgerException('unbalanced', 'entry does not balance: debit ' . Money::format($d) . ', credit ' . Money::format($c));
+        }
+    }
+
+    private function insert(array $e): string
+    {
+        $now = self::now();
+        $this->db->prepare('INSERT INTO journals (id, key, date, status, memo, reference, source_kind, source_id, source_revision, reverses, amends, amend_reason, origin, created_at, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
+            $e['id'], $e['key'], $e['date'], $e['status'], $e['memo'], $e['reference'],
+            $e['source']['kind'] ?? null, isset($e['source']['id']) ? (string) $e['source']['id'] : null, $e['source']['revision'] ?? null,
+            $e['reverses'], $e['amends'], $e['amend_reason'], $e['origin'], $now, $now,
+        ]);
+        $ins = $this->db->prepare('INSERT INTO lines (journal_id, n, account, debit, credit, memo) VALUES (?,?,?,?,?,?)');
+        foreach ($e['lines'] as $n => $l) {
+            $ins->execute([$e['id'], $n, $l['account'], $l['debit'], $l['credit'], $l['memo'] ?? null]);
+        }
+        return $e['id'];
+    }
+
+    private function hydrate(array $r): array
+    {
+        $st = $this->db->prepare('SELECT account, debit, credit, memo FROM lines WHERE journal_id = ? ORDER BY n');
+        $st->execute([$r['id']]);
+        $lines = array_map(fn ($l) => ['account' => $l['account'], 'debit' => (int) $l['debit'], 'credit' => (int) $l['credit'], 'memo' => $l['memo'], '_parsed' => true], $st->fetchAll(PDO::FETCH_ASSOC));
+        $source = $r['source_kind'] !== null ? ['kind' => $r['source_kind'], 'id' => $r['source_id'], 'revision' => $r['source_revision'] !== null ? (int) $r['source_revision'] : null] : null;
+        if ($source !== null && $source['revision'] === null) {
+            unset($source['revision']);
+        }
+        return ['id' => $r['id'], 'key' => $r['key'], 'date' => $r['date'], 'status' => $r['status'], 'memo' => $r['memo'], 'reference' => $r['reference'],
+            'source' => $source, 'reverses' => $r['reverses'], 'amends' => $r['amends'], 'amend_reason' => $r['amend_reason'], 'origin' => $r['origin'], 'lines' => $lines];
+    }
+
+    private function sameContent(array $old, array $new): bool
+    {
+        $strip = fn (array $e) => [
+            $e['date'], $e['status'], $e['memo'], $e['reverses'], $e['amends'],
+            array_map(fn ($l) => [$l['account'], $l['debit'], $l['credit']], $e['lines']),
+        ];
+        return $strip($old) === $strip($new);
+    }
+
+    private function mirrors(array $target, array $rev): bool
+    {
+        $net = function (array $e, int $sign) {
+            $m = [];
+            foreach ($e['lines'] as $l) {
+                $m[$l['account']] = ($m[$l['account']] ?? 0) + $sign * ($l['debit'] - $l['credit']);
+            }
+            return array_filter($m, fn ($v) => $v !== 0);
+        };
+        $a = $net($target, -1);
+        $b = $net($rev, 1);
+        ksort($a);
+        ksort($b);
+        return $a === $b;
+    }
+
+    private function reversalOf(string $id): ?string
+    {
+        $v = $this->scalar('SELECT id FROM journals WHERE reverses = ?', [$id]);
+        return $v === false || $v === null ? null : (string) $v;
+    }
+
+    private function isHeader(string $accountId): bool
+    {
+        return (bool) $this->scalar('SELECT 1 FROM accounts WHERE parent = ?', [$accountId]);
+    }
+
+    private function account(string $id): ?array
+    {
+        $st = $this->db->prepare('SELECT * FROM accounts WHERE id = ?');
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) {
+            return null;
+        }
+        $r['posting'] = (bool) $r['posting'];
+        $r['active'] = (bool) $r['active'];
+        return $r;
+    }
+
+    private function scalar(string $sql, array $args): mixed
+    {
+        $st = $this->db->prepare($sql);
+        $st->execute($args);
+        return $st->fetchColumn();
+    }
+
+    private function tx(callable $fn): mixed
+    {
+        if ($this->db->inTransaction()) {
+            return $fn();
+        }
+        $this->db->beginTransaction();
+        try {
+            $r = $fn();
+            $this->db->commit();
+            return $r;
+        } catch (\Throwable $t) {
+            $this->db->rollBack();
+            throw $t;
+        }
+    }
+
+    private static function validDate(mixed $s): bool
+    {
+        if (!is_string($s) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) !== 1) {
+            return false;
+        }
+        [$y, $m, $d] = array_map('intval', explode('-', $s));
+        return checkdate($m, $d, $y);
+    }
+
+    private static function newId(string $p): string
+    {
+        return $p . '-' . bin2hex(random_bytes(6));
+    }
+
+    private static function now(): string
+    {
+        return gmdate('Y-m-d\TH:i:s\Z');
+    }
+}

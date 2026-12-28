@@ -1,0 +1,135 @@
+{
+  "id": "reverse-refusals",
+  "title": "A draft, a reversal and an unknown entry cannot be reversed",
+  "why": "",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:9:1",
+        "date": "2026-01-20",
+        "status": "draft",
+        "source": {
+          "kind": "manual",
+          "id": "manual:9:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ],
+        "id": "d1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "id": "d1",
+      "error": "not_posted"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:9:2",
+        "date": "2026-01-20",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:9:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ],
+        "id": "m1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "id": "m1",
+      "save_as": "r1"
+    },
+    {
+      "op": "reverse",
+      "id": "$r1",
+      "error": "is_reversal"
+    },
+    {
+      "op": "reverse",
+      "id": "nope",
+      "error": "unknown_entry"
+    }
+  ],
+  "expect": {}
+}

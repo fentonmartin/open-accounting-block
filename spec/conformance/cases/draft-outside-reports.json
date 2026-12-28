@@ -1,0 +1,105 @@
+{
+  "id": "draft-outside-reports",
+  "title": "A draft is outside every report until it is posted",
+  "why": "Lets a document be recorded now and reviewed later without touching the numbers.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:7:1",
+        "date": "2026-01-02",
+        "status": "draft",
+        "source": {
+          "kind": "manual",
+          "id": "manual:7:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "1500.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "1500.00"
+          }
+        ],
+        "id": "d1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {},
+      "balanced": true
+    },
+    {
+      "op": "post_draft",
+      "id": "d1"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "-1500.00",
+        "5200": "1500.00"
+      },
+      "balanced": true
+    }
+  }
+}

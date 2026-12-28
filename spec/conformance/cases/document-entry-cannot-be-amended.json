@@ -1,0 +1,116 @@
+{
+  "id": "document-entry-cannot-be-amended",
+  "title": "An entry from a document is not amended by hand",
+  "why": "",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "purchase:1:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "purchase",
+          "id": "purchase:1:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ],
+        "id": "p1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "amend",
+      "id": "p1",
+      "reason": "x",
+      "entry": {
+        "key": "manual:11:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:11:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "90.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "90.00"
+          }
+        ]
+      },
+      "error": "document_entry"
+    }
+  ],
+  "expect": {}
+}

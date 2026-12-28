@@ -1,0 +1,156 @@
+<?php
+declare(strict_types=1);
+
+// Runs every case in spec/conformance/cases against the PHP engine. Any other implementation (a host application's own
+// ledger, behind an adapter) runs the same files and must produce the same results.
+//   php php/tests/conformance.php            all cases
+//   php php/tests/conformance.php reverse    only cases whose id contains the word
+
+require __DIR__ . '/bootstrap.php';
+
+use OpenAccountingBlock\Ledger;
+use OpenAccountingBlock\LedgerException;
+
+$dir = __DIR__ . '/../../spec/conformance/cases';
+$only = $argv[1] ?? '';
+$files = glob($dir . '/*.json');
+sort($files);
+$pass = 0;
+$fail = [];
+
+function run_case(array $c): void
+{
+    $l = new Ledger();
+    foreach ($c['accounts'] as $a) {
+        $l->addAccount($a);
+    }
+    $vars = [];
+    $resolve = function ($v) use (&$vars) {
+        return is_string($v) && str_starts_with($v, '$') ? ($vars[substr($v, 1)] ?? $v) : $v;
+    };
+    $tb = function (array $t) use ($l) {
+        $r = $l->trialBalance($t['as_of'] ?? null);
+        $got = [];
+        foreach ($r['rows'] as $row) {
+            $got[$row['code']] = $row['balance'];
+        }
+        $want = $t['balances'];
+        ksort($got);
+        ksort($want);
+        if ($got !== $want) {
+            throw new RuntimeException('trial balance ' . json_encode($got) . ' != ' . json_encode($want));
+        }
+        if (($t['balanced'] ?? true) !== $r['balanced']) {
+            throw new RuntimeException('balanced flag differs');
+        }
+    };
+    foreach ($c['steps'] as $i => $s) {
+        $label = "step $i ({$s['op']})";
+        $want = $s['error'] ?? null;
+        try {
+            switch ($s['op']) {
+                case 'record':
+                    $r = $l->record($s['entry']);
+                    if (($s['result'] ?? 'created') !== $r['result']) {
+                        throw new RuntimeException("expected {$s['result']}, got {$r['result']}");
+                    }
+                    break;
+                case 'post_draft':
+                    $l->postDraft($resolve($s['id']));
+                    break;
+                case 'reverse':
+                    $id = $l->reverse($resolve($s['id']), $s['via_document'] ?? false);
+                    if (isset($s['save_as'])) {
+                        $vars[$s['save_as']] = $id;
+                    }
+                    if (isset($s['check']['reversal_date']) && $l->journal($id)['date'] !== $s['check']['reversal_date']) {
+                        throw new RuntimeException('reversal is not at the original date');
+                    }
+                    break;
+                case 'amend':
+                    $id = $l->amend($resolve($s['id']), $s['entry'], $s['reason']);
+                    if (isset($s['save_as'])) {
+                        $vars[$s['save_as']] = $id;
+                    }
+                    if (isset($s['check'])) {
+                        $j = $l->journal($id);
+                        if ($j['amends'] !== $s['check']['amends'] || $j['amend_reason'] !== $s['check']['reason']) {
+                            throw new RuntimeException('amendment not linked or reason lost');
+                        }
+                    }
+                    break;
+                case 'set_active':
+                    $l->setActive($s['account'], $s['active']);
+                    break;
+                case 'set_role':
+                    $l->setRole($s['account'], $s['role']);
+                    break;
+                case 'add_account':
+                    $l->addAccount($s['account']);
+                    break;
+                case 'check_role':
+                    if (($l->accountByRole($s['role'])['id'] ?? null) !== $s['account']) {
+                        throw new RuntimeException('role not on ' . $s['account']);
+                    }
+                    break;
+                case 'check_trial_balance':
+                    $tb($s);
+                    break;
+                case 'count_entries':
+                    $n = count($l->export('XXX')['journals']);
+                    if ($n !== $s['count']) {
+                        throw new RuntimeException("expected {$s['count']} entries, found $n");
+                    }
+                    break;
+                case 'round_trip':
+                    $doc = $l->export('IDR');
+                    $copy = new Ledger();
+                    $rep = $copy->import($doc);
+                    foreach ($rep['journals'] as $k => $v) {
+                        if ($v !== 'created') {
+                            throw new RuntimeException("import of $k gave $v");
+                        }
+                    }
+                    if ($copy->trialBalance() !== $l->trialBalance()) {
+                        throw new RuntimeException('trial balance differs after import');
+                    }
+                    $again = $copy->import($doc);
+                    foreach (array_merge($again['accounts'], $again['journals']) as $k => $v) {
+                        if ($v !== 'unchanged') {
+                            throw new RuntimeException("second import of $k gave $v");
+                        }
+                    }
+                    break;
+                default:
+                    throw new RuntimeException('unknown op ' . $s['op']);
+            }
+            if ($want !== null) {
+                throw new RuntimeException("$label: expected error $want, but it succeeded");
+            }
+        } catch (LedgerException $e) {
+            if ($want !== $e->errorCode) {
+                throw new RuntimeException("$label: " . ($want === null ? 'unexpected error ' : "expected $want, got ") . $e->errorCode . ' (' . $e->getMessage() . ')');
+            }
+        }
+    }
+    if (isset($c['expect']['trial_balance'])) {
+        $tb($c['expect']['trial_balance']);
+    }
+}
+
+foreach ($files as $f) {
+    $c = json_decode(file_get_contents($f), true, 512, JSON_THROW_ON_ERROR);
+    if ($only !== '' && !str_contains($c['id'], $only)) {
+        continue;
+    }
+    try {
+        run_case($c);
+        $pass++;
+        echo "ok   {$c['id']}\n";
+    } catch (Throwable $e) {
+        $fail[] = $c['id'];
+        echo "FAIL {$c['id']}: {$e->getMessage()}\n";
+    }
+}
+echo "\nconformance: $pass passed, " . count($fail) . " failed\n";
+exit($fail ? 1 : 0);

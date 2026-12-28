@@ -1,0 +1,117 @@
+{
+  "id": "draft-is-replaced-by-key",
+  "title": "A draft is replaced by key, so a document never leaves two drafts",
+  "why": "",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:3:1",
+        "date": "2026-01-10",
+        "status": "draft",
+        "source": {
+          "kind": "sale",
+          "id": "sale:3:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-ar",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:3:1",
+        "date": "2026-01-10",
+        "status": "draft",
+        "source": {
+          "kind": "sale",
+          "id": "sale:3:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-ar",
+            "debit": "120.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "120.00"
+          }
+        ]
+      },
+      "result": "replaced"
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    }
+  ],
+  "expect": {}
+}

@@ -1,0 +1,130 @@
+{
+  "id": "trial-balance-as-of",
+  "title": "The trial balance can be read to a date",
+  "why": "",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:12:1",
+        "date": "2026-01-02",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:12:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "manual:12:2",
+        "date": "2026-02-02",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:12:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "50.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "50.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-01-31",
+      "balances": {
+        "1010": "100.00",
+        "3100": "-100.00"
+      },
+      "balanced": true
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "150.00",
+        "3100": "-150.00"
+      },
+      "balanced": true
+    }
+  }
+}

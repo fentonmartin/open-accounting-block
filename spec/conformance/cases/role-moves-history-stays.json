@@ -1,0 +1,132 @@
+{
+  "id": "role-moves-history-stays",
+  "title": "A role moves to another account; entries already posted stay where they were posted",
+  "why": "Renaming or replacing an account must never split history.",
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "cash"
+    },
+    {
+      "id": "a-ar",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "a-1000",
+      "role": "receivable"
+    },
+    {
+      "id": "a-cash2",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset",
+      "parent": "a-1000"
+    },
+    {
+      "id": "a-cap",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-exp",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:5:1",
+        "date": "2026-01-10",
+        "status": "posted",
+        "source": {
+          "kind": "sale",
+          "id": "sale:5:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "50.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "50.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "set_role",
+      "account": "a-cash2",
+      "role": "cash"
+    },
+    {
+      "op": "check_role",
+      "role": "cash",
+      "account": "a-cash2"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:5:2",
+        "date": "2026-01-11",
+        "status": "posted",
+        "source": {
+          "kind": "sale",
+          "id": "sale:5:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash2",
+            "debit": "70.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "70.00"
+          }
+        ]
+      },
+      "result": "created"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "50.00",
+        "1020": "70.00",
+        "4010": "-120.00"
+      },
+      "balanced": true
+    }
+  }
+}
