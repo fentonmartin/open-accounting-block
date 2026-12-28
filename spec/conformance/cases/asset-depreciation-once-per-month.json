@@ -1,0 +1,212 @@
+{
+  "id": "asset-depreciation-once-per-month",
+  "title": "Depreciation is one charge per asset and month",
+  "why": "A 12,000.00 machine over 12 months loses 1,000.00 a month. Running the same month twice does nothing. No scrap value, so 12 months write it off completely and a 13th run charges nothing.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "2100",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "3010",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "fa",
+      "code": "1521",
+      "name": "1521",
+      "type": "asset",
+      "role": "fixed_asset"
+    },
+    {
+      "id": "cip",
+      "code": "1535",
+      "name": "1535",
+      "type": "asset",
+      "role": "construction_in_progress"
+    },
+    {
+      "id": "acd",
+      "code": "1522",
+      "name": "1522",
+      "type": "asset",
+      "role": "accumulated_depreciation"
+    },
+    {
+      "id": "dep",
+      "code": "5314",
+      "name": "5314",
+      "type": "expense",
+      "role": "depreciation_expense"
+    },
+    {
+      "id": "gain",
+      "code": "4900",
+      "name": "4900",
+      "type": "income",
+      "role": "asset_gain"
+    },
+    {
+      "id": "loss",
+      "code": "5900",
+      "name": "5900",
+      "type": "expense",
+      "role": "asset_loss"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_asset",
+      "step": "acquire",
+      "id": "m1",
+      "document": {
+        "date": "2026-01-01",
+        "amount": "12000.00"
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-01",
+      "expect": {
+        "charged": 0,
+        "total": "0.00"
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-02",
+      "expect": {
+        "charged": 1,
+        "total": "1000.00"
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-02",
+      "expect": {
+        "charged": 0,
+        "skipped": 1
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-03",
+      "expect": {
+        "charged": 1,
+        "total": "1000.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1521": "12000.00",
+        "1522": "-2000.00",
+        "2100": "-12000.00",
+        "5314": "2000.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "none",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-04",
+      "expect": {
+        "charged": 0
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-04",
+      "expect": {
+        "charged": 1
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "20260",
+      "error": "bad_date"
+    }
+  ]
+}

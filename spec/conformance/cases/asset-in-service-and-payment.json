@@ -1,0 +1,162 @@
+{
+  "id": "asset-in-service-and-payment",
+  "title": "A bought asset is owed first, then paid",
+  "why": "Buying an asset on credit debits the fixed asset and credits payable. A payment clears the payable from the paying account. Both post once.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "2100",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "3010",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "fa",
+      "code": "1521",
+      "name": "1521",
+      "type": "asset",
+      "role": "fixed_asset"
+    },
+    {
+      "id": "cip",
+      "code": "1535",
+      "name": "1535",
+      "type": "asset",
+      "role": "construction_in_progress"
+    },
+    {
+      "id": "acd",
+      "code": "1522",
+      "name": "1522",
+      "type": "asset",
+      "role": "accumulated_depreciation"
+    },
+    {
+      "id": "dep",
+      "code": "5314",
+      "name": "5314",
+      "type": "expense",
+      "role": "depreciation_expense"
+    },
+    {
+      "id": "gain",
+      "code": "4900",
+      "name": "4900",
+      "type": "income",
+      "role": "asset_gain"
+    },
+    {
+      "id": "loss",
+      "code": "5900",
+      "name": "5900",
+      "type": "expense",
+      "role": "asset_loss"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_asset",
+      "step": "acquire",
+      "id": "m1",
+      "document": {
+        "date": "2026-01-01",
+        "amount": "12000.00"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_asset",
+      "step": "acquire",
+      "id": "m1",
+      "document": {
+        "date": "2026-01-01",
+        "amount": "12000.00"
+      },
+      "result": {
+        "unchanged": 1
+      }
+    },
+    {
+      "op": "sync_asset",
+      "step": "payment",
+      "id": "p1",
+      "document": {
+        "date": "2026-01-10",
+        "amount": "5000.00",
+        "account": "cash"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "check_asset_entries",
+      "step": "payment",
+      "document": {
+        "date": "2026-01-10",
+        "amount": "5000.00",
+        "account": "cash"
+      },
+      "expect": [
+        [
+          [
+            "ap",
+            "5000.00",
+            "0"
+          ],
+          [
+            "cash",
+            "0",
+            "5000.00"
+          ]
+        ]
+      ]
+    },
+    {
+      "op": "sync_asset",
+      "step": "payment",
+      "id": "p2",
+      "document": {
+        "date": "2026-01-11",
+        "amount": "5000.00"
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "sync_asset",
+      "step": "acquire",
+      "id": "x",
+      "document": {
+        "date": "2026-01-01",
+        "amount": "-1.00"
+      },
+      "error": "bad_amount"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "-5000.00",
+        "1521": "12000.00",
+        "2100": "-7000.00"
+      },
+      "balanced": true
+    }
+  }
+}

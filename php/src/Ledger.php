@@ -24,6 +24,8 @@ final class Ledger
         'cogs' => 'expense', 'expense' => 'expense',
         'ic_receivable' => 'asset', 'ic_payable' => 'liability',
         'transfer_gain' => 'income', 'transfer_loss' => 'expense',
+        'fixed_asset' => 'asset', 'construction_in_progress' => 'asset', 'accumulated_depreciation' => 'asset',
+        'depreciation_expense' => 'expense', 'asset_gain' => 'income', 'asset_loss' => 'expense',
     ];
     private const MANUAL = 'manual';
 

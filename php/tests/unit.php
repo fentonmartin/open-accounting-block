@@ -18,6 +18,7 @@ use OpenAccountingBlock\Reports;
 use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\YearClose;
+use OpenAccountingBlock\Assets;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -719,6 +720,29 @@ t('year close: once, balanced, and out of profit and loss', function () {
     eq([$bs['equity']['3200'], $bs['current_year_profit'], $bs['balanced']], ['2200.00', '0.00', true]);
     eq(YearClose::close($l, 2027)['status'], 'nothing');
     refuses('bad_option', fn () => YearClose::close($l, 0));
+});
+
+t('assets: a machine is bought, depreciated, caught up and sold', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset', 'cash'], ['ap', '2100', 'liability', 'payable'], ['fa', '1521', 'asset', 'fixed_asset'], ['acd', '1522', 'asset', 'accumulated_depreciation'],
+        ['dep', '5314', 'expense', 'depreciation_expense'], ['gain', '4900', 'income', 'asset_gain'], ['loss', '5900', 'expense', 'asset_loss']] as [$id, $code, $type, $role]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $code, 'type' => $type, 'role' => $role]);
+    }
+    $m = ['id' => 'm1', 'cost' => '12000.00', 'salvage' => '0', 'life_months' => 12, 'method' => 'straight_line', 'start' => '2026-01-01'];
+    eq(Assets::accumulatedAt($m, '2026-06-01'), '5000.00');
+    $l->documents()->sync(Assets::documentKind('acquire'), 'm1', 1, Assets::entries($l, 'acquire', $m + ['date' => '2026-01-01']));
+    eq(Assets::depreciate($l, [$m], '2026-01')['charged'], 0);
+    $r = Assets::depreciate($l, [$m], '2026-06');
+    eq([$r['charged'], $r['total']], [1, '5000.00']);
+    eq(Assets::depreciate($l, [$m], '2026-06')['skipped'], 1);
+    $l->documents()->sync(Assets::documentKind('dispose'), 'm1', 1, Assets::entries($l, 'dispose', $m + ['date' => '2026-06-30', 'proceeds' => '9000.00']));
+    $tb = [];
+    foreach ($l->trialBalance()['rows'] as $row) {
+        $tb[$row['code']] = $row['balance'];
+    }
+    eq([$tb['1521'], $tb['1522'], $tb['4900'], $tb['1010']], ['0.00', '0.00', '-2000.00', '9000.00']);
+    refuses('bad_date', fn () => Assets::depreciate($l, [$m], '2026-13'));
+    refuses('bad_option', fn () => Assets::entries($l, 'dispose', ['id' => 'nope', 'cost' => '1.00', 'date' => '2026-07-01']));
 });
 
 t('health: finds planted damage, quiet on a clean ledger', function () {

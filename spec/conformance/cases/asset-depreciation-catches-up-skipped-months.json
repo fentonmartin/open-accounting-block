@@ -1,0 +1,145 @@
+{
+  "id": "asset-depreciation-catches-up-skipped-months",
+  "title": "A skipped month is caught up by the next run",
+  "why": "Nobody ran January to March. The April run charges four months at once. A month that comes before one already charged is left alone, so the total never passes what is due.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "2100",
+      "type": "liability",
+      "role": "payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "3010",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "fa",
+      "code": "1521",
+      "name": "1521",
+      "type": "asset",
+      "role": "fixed_asset"
+    },
+    {
+      "id": "cip",
+      "code": "1535",
+      "name": "1535",
+      "type": "asset",
+      "role": "construction_in_progress"
+    },
+    {
+      "id": "acd",
+      "code": "1522",
+      "name": "1522",
+      "type": "asset",
+      "role": "accumulated_depreciation"
+    },
+    {
+      "id": "dep",
+      "code": "5314",
+      "name": "5314",
+      "type": "expense",
+      "role": "depreciation_expense"
+    },
+    {
+      "id": "gain",
+      "code": "4900",
+      "name": "4900",
+      "type": "income",
+      "role": "asset_gain"
+    },
+    {
+      "id": "loss",
+      "code": "5900",
+      "name": "5900",
+      "type": "expense",
+      "role": "asset_loss"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_asset",
+      "step": "acquire",
+      "id": "m1",
+      "document": {
+        "date": "2026-01-01",
+        "amount": "12000.00"
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-05",
+      "expect": {
+        "charged": 1,
+        "total": "4000.00"
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-03",
+      "expect": {
+        "charged": 0
+      }
+    },
+    {
+      "op": "depreciate_assets",
+      "assets": [
+        {
+          "id": "m1",
+          "cost": "12000.00",
+          "salvage": "0",
+          "life_months": 12,
+          "method": "straight_line",
+          "start": "2026-01-01"
+        }
+      ],
+      "month": "2026-06",
+      "expect": {
+        "charged": 1,
+        "total": "1000.00"
+      }
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1521": "12000.00",
+        "1522": "-5000.00",
+        "2100": "-12000.00",
+        "5314": "5000.00"
+      },
+      "balanced": true
+    }
+  }
+}

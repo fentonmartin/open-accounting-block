@@ -26,6 +26,7 @@ use OpenAccountingBlock\Reports;
 use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\YearClose;
+use OpenAccountingBlock\Assets;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -332,6 +333,28 @@ function run_case(array $c): void
                     $got = array_map(fn ($f) => [$f['check'], $f['subject'], $f['fix']], $sc->health(isset($s['documents']) ? ['documents' => $s['documents']] : [])['findings']);
                     if ($got !== $s['expect']) {
                         throw new RuntimeException('health gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'sync_asset':
+                    $got = $sc->documents()->sync(Assets::documentKind($s['step']), (string) $s['id'], $s['revision'] ?? 1, Assets::entries($sc, $s['step'], $s['document'] + ['id' => $s['id']]));
+                    foreach ($s['result'] ?? [] as $k => $n) {
+                        if (($got[$k] ?? null) !== $n) {
+                            throw new RuntimeException("asset result $k: expected $n, got " . json_encode($got));
+                        }
+                    }
+                    break;
+                case 'depreciate_assets':
+                    $got = Assets::depreciate($sc, $s['assets'], $s['month']);
+                    foreach ($s['expect'] ?? [] as $k => $v) {
+                        if ($got[$k] !== $v) {
+                            throw new RuntimeException("depreciate $k: expected " . json_encode($v) . ', got ' . json_encode($got));
+                        }
+                    }
+                    break;
+                case 'check_asset_entries':
+                    $got = array_map(fn ($e) => array_map(fn ($ln) => [$ln['account'], $ln['debit'], $ln['credit']], $e['lines']), Assets::entries($sc, $s['step'], $s['document']));
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('asset entries ' . json_encode($got) . ' != ' . json_encode($s['expect']));
                     }
                     break;
                 case 'close_year':

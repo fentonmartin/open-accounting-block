@@ -102,9 +102,9 @@ What the books show for equipment and buildings.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| I1 | Asset lifecycle | planned | Cost in service, construction in progress, transfer into service, payments, monthly depreciation, disposal with gain or loss. | Each step has one defined entry. |
-| I2 | Idempotent depreciation | planned | One charge per asset and month; a skipped month is caught up; posting twice does nothing. | Depreciation is run on a schedule and must survive reruns. |
-| I3 | Bring existing assets in | planned | An asset that predates the ledger is added once, against opening balance equity, with depreciation so far. | Adoption midway is the normal case. |
+| I1 | Asset lifecycle | available | Cost in service, construction in progress, transfer into service, payments, monthly depreciation, disposal with gain or loss. | Each step has one defined entry. |
+| I2 | Idempotent depreciation | available | One charge per asset and month; a skipped month is caught up; posting twice does nothing. | Depreciation is run on a schedule and must survive reruns. |
+| I3 | Bring existing assets in | available | An asset that predates the ledger is added once, against opening balance equity, with depreciation so far. | Adoption midway is the normal case. |
 
 ## Cash and bank
 

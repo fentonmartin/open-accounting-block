@@ -363,21 +363,24 @@
         "name": "Asset lifecycle",
         "what": "Cost in service, construction in progress, transfer into service, payments, monthly depreciation, disposal with gain or loss.",
         "why": "Each step has one defined entry.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/asset-disposal-with-gain.json"
       },
       {
         "id": "I2",
         "name": "Idempotent depreciation",
         "what": "One charge per asset and month; a skipped month is caught up; posting twice does nothing.",
         "why": "Depreciation is run on a schedule and must survive reruns.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/asset-depreciation-catches-up-skipped-months.json"
       },
       {
         "id": "I3",
         "name": "Bring existing assets in",
         "what": "An asset that predates the ledger is added once, against opening balance equity, with depreciation so far.",
         "why": "Adoption midway is the normal case.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/asset-existing-brought-in-once.json"
       }
     ]
   },
