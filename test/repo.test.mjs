@@ -93,10 +93,13 @@ test('features: ids are unique, statuses are valid, the available ones exist in 
     assert.ok(['available', 'planned'].includes(f.status), `${f.id}: status`);
     assert.ok(f.name && f.what, `${f.id}: name and what`);
   }
-  const proofs = { A1: 'php/src/Ledger.php', A2: 'php/src/Ledger.php', B1: 'php/src/Ledger.php', B2: 'php/src/Ledger.php', B3: 'php/src/Ledger.php', B4: 'php/src/Ledger.php', B6: 'php/src/Ledger.php', F1: 'src/report.js', L1: 'spec/schema/exchange-1.schema.json', L2: 'cli/oab.mjs', N1: 'ai/agent-contract.md', N2: 'ai/prompts', N3: 'ai/hermes-skill/SKILL.md' };
-  const available = groups.flatMap((g) => g.features).filter((f) => f.status === 'available').map((f) => f.id).sort();
-  assert.deepEqual(available, Object.keys(proofs).sort(), 'every available feature needs a proof path in this test');
-  for (const p of Object.values(proofs)) assert.ok(await exists(p), `${p} missing`);
+  // An available feature must name a proof: a path that exists. A planned feature must not claim one.
+  for (const g of groups) for (const f of g.features) {
+    if (f.status === 'available') {
+      assert.ok(f.proof, `${f.id} is available but names no proof`);
+      assert.ok(await exists(f.proof), `${f.id}: proof ${f.proof} is missing`);
+    } else assert.ok(!f.proof, `${f.id} is planned but names a proof`);
+  }
 });
 
 test('ai: every prompt has front matter and no leftover placeholder; the skill carries every rule of the contract', async () => {
