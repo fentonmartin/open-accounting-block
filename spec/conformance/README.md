@@ -61,6 +61,9 @@ A case has:
 | `check_csv_header` | `files`: the expected header row of `accounts`, `entries` and `lines`. |
 | `check_csv_rows` | `counts`: the expected number of data rows of `accounts`, `entries` and `lines`. |
 | `import_csv` | Import `files` (`accounts`, `entries`, `lines` as CSV text). `result` asserts every account and entry outcome. Errors: `bad_document`. |
+| `sync_act` | Act on one side of a two-ledger case: `side` (`a` default, `b`), optional `add_company`, `account`, `entry`, `company`. |
+| `sync_run` | Pull changes `from` one side `to` the other (or apply a literal `batch`) and assert `result` (entry key to outcome), `accounts_result`, `reported` (count), `pending`, `resolved`, `stopped`. Options: `since`/`save_cursor` (variable names), `limit`, `dry_run`, `only`, `reverse_order`, `sender_is_host`, `company`. |
+| `check_sync` | Assert `counts` and `pending` per side, `same_entries` (same keys and trial balance), and `origin` (side, then key, to origin). |
 | `check_text_export` | Export the plain-text ledger in `currency` and assert every string in `contains` is a whole line of it. |
 | `sync_cash` | Run the cash adapter and sync the entry as document `id` at `revision`; kinds `expenses`, `deposits`, `openings` (the id is always the account, so it posts once) and `transfers` (float and transfer); `result` as for `sync_document` | `company`, `error` |
 | `check_cost` | Run the moving average cost arithmetic (`fn` `receive`: `on_hand`, `cost`, `quantity`, `price`, optional `service`; `revise`: `on_hand`, `cost`, `remove` and `add` lists of `{quantity, price, service?}`; `landed`: `unit_cost`, `line_total`, `quantity`, `grand_total`, `line_totals`) and assert the new cost as `expect`, a string with four decimals. Pure arithmetic: no company, no entries | `error` |

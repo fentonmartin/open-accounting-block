@@ -123,7 +123,7 @@ Leave any time, in a standard format.
 | L1 | Exchange format v1 | available | One JSON document for the whole ledger, with a schema, a worked example, a reference checker, and import and export (with a dry run) in the PHP engine. | Migration should never depend on a vendor. |
 | L2 | Reference checker and trial balance | available | `node cli/oab.mjs validate` and `trial-balance`. | A file is checked before it is trusted. |
 | L3 | CSV and plain-text ledger export | available | Accounts, entries and lines as CSV, and a plain-text ledger file. | Spreadsheets and plain-text accounting tools read them. |
-| L4 | Two-way sync contract | planned | Changes since a cursor, apply with a dry run, snapshot, health. Append-only data, so no merge of posted entries. | A host application and the engine keep one ledger. |
+| L4 | Two-way sync contract | available | Changes since a cursor, apply with a dry run, snapshot, health. Append-only data, so no merge of posted entries. | A host application and the engine keep one ledger. |
 | L5 | Conformance fixtures | planned | Source document in, exact entries out, shared by every implementation. | Two codebases stay one behaviour. |
 
 ## AI

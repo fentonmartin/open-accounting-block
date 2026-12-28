@@ -767,29 +767,7 @@ final class Ledger
         }
         $journals = [];
         foreach ($this->rows('SELECT * FROM journals WHERE company_id = ? ORDER BY seq') as $r) {
-            $j = $this->hydrate($r);
-            $o = ['id' => $j['id'], 'key' => $j['key'], 'date' => $j['date'], 'status' => $j['status']];
-            foreach (['memo', 'reference'] as $k) {
-                if ($j[$k] !== null) {
-                    $o[$k] = $j[$k];
-                }
-            }
-            if ($j['source'] !== null) {
-                $o['source'] = $j['source'];
-            }
-            foreach (['reverses', 'amends', 'amend_reason', 'origin', 'link'] as $k) {
-                if (($j[$k] ?? null) !== null) {
-                    $o[$k] = $j[$k];
-                }
-            }
-            $o['lines'] = array_map(function ($l) {
-                $x = ['account' => $l['account'], 'debit' => Money::format($l['debit']), 'credit' => Money::format($l['credit'])];
-                if ($l['memo'] !== null) {
-                    $x['memo'] = $l['memo'];
-                }
-                return $x;
-            }, $j['lines']);
-            $journals[] = $o;
+            $journals[] = $this->exportJournal($this->hydrate($r));
         }
         return ['format' => 'open-accounting-block', 'version' => 1, 'currency' => $currency,
             'meta' => $meta + ['generator' => 'open-accounting-block/php'], 'accounts' => $accounts, 'journals' => $journals];
@@ -908,6 +886,99 @@ final class Ledger
         return Tables::text($this->export($currency), $currency);
     }
 
+    // ------------------------------------------------------------------ sync
+
+    /** Two-way sync of the bound company's books (see Sync). */
+    public function sync(): Sync
+    {
+        return new Sync($this, $this->db, $this->company);
+    }
+
+    /**
+     * Entries after a cursor (a sequence number), oldest first, in exchange shape plus `seq`, `updated_at`.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function journalsAfter(int $after, ?int $limit = null): array
+    {
+        $st = $this->db->prepare('SELECT * FROM journals WHERE company_id = ? AND seq > ? ORDER BY seq' . ($limit !== null ? ' LIMIT ' . max(1, $limit) : ''));
+        $st->execute([$this->company, $after]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[] = $this->exportJournal($this->hydrate($r)) + ['seq' => (int) $r['seq'], 'updated_at' => $r['updated_at']];
+        }
+        return $out;
+    }
+
+    /** Accounts in exchange shape plus `updated_at`. */
+    public function accountsForSync(): array
+    {
+        $out = [];
+        $times = [];
+        foreach ($this->rows('SELECT id, updated_at FROM accounts WHERE company_id = ?') as $r) {
+            $times[$r['id']] = $r['updated_at'];
+        }
+        foreach ($this->export('XXX')['accounts'] as $a) {
+            $out[] = $a + ['updated_at' => $times[$a['id']] ?? null];
+        }
+        return $out;
+    }
+
+    /**
+     * Apply one received account: created when new, unchanged when equal, otherwise the newer updated_at wins and a tie goes
+     * to the sender when $senderWins. A type change on an account with postings is rejected.
+     */
+    public function syncAccount(array $a, bool $senderWins): string
+    {
+        $cur = $this->account($a['id'] ?? '');
+        if ($cur !== null) {
+            $mine = $this->scalar('SELECT updated_at FROM accounts WHERE id = ?', [$a['id']]);
+            $theirs = $a['updated_at'] ?? null;
+            $wins = $theirs !== null && $mine !== null ? ($theirs > $mine || ($theirs === $mine && $senderWins)) : $senderWins;
+            if (!$wins) {
+                return 'unchanged';
+            }
+        }
+        unset($a['updated_at']);
+        return $this->importAccount($a);
+    }
+
+    /**
+     * Apply one received entry. Returns the record() result, or 'pending' when an account, or the entry it reverses or amends,
+     * has not arrived. A draft older than the one held is left alone. A posted entry that differs under its key is key_conflict.
+     */
+    public function syncEntry(array $e, ?string $origin): string
+    {
+        unset($e['seq']);
+        $theirs = $e['updated_at'] ?? null;
+        unset($e['updated_at']);
+        $e['origin'] = $e['origin'] ?? $origin;
+        foreach (['reverses', 'amends'] as $k) {
+            if (isset($e[$k]) && $this->journal($e[$k]) === null) {
+                return 'pending';
+            }
+        }
+        foreach ($e['lines'] ?? [] as $l) {
+            if (!is_string($l['account'] ?? null) || $this->accountAny($l['account']) === null) {
+                return 'pending';
+            }
+        }
+        $held = isset($e['key']) && is_string($e['key']) ? $this->journalByKey($e['key']) : null;
+        if ($held !== null && $held['status'] === 'draft' && ($e['status'] ?? 'posted') === 'draft' && $theirs !== null) {
+            $mine = $this->scalar('SELECT updated_at FROM journals WHERE id = ?', [$held['id']]);
+            if ($mine !== null && $theirs < $mine) {
+                return 'unchanged';
+            }
+        }
+        if (isset($e['reverses'])) {
+            $target = $this->journal($e['reverses']);
+            if (!$this->mirrors($target, $this->normalize($e))) {
+                throw new LedgerException('bad_document', 'does not mirror ' . $e['reverses']);
+            }
+        }
+        return $this->record($e)['result'];
+    }
+
     // ------------------------------------------------------------------ internals
 
     private function importAccount(array $a): string
@@ -932,6 +1003,32 @@ final class Ledger
             $this->setRole($a['id'], $a['role']);
         }
         return 'replaced';
+    }
+
+    private function exportJournal(array $j): array
+    {
+        $o = ['id' => $j['id'], 'key' => $j['key'], 'date' => $j['date'], 'status' => $j['status']];
+        foreach (['memo', 'reference'] as $k) {
+            if ($j[$k] !== null) {
+                $o[$k] = $j[$k];
+            }
+        }
+        if ($j['source'] !== null) {
+            $o['source'] = $j['source'];
+        }
+        foreach (['reverses', 'amends', 'amend_reason', 'origin', 'link'] as $k) {
+            if (($j[$k] ?? null) !== null) {
+                $o[$k] = $j[$k];
+            }
+        }
+        $o['lines'] = array_map(function ($l) {
+            $x = ['account' => $l['account'], 'debit' => Money::format($l['debit']), 'credit' => Money::format($l['credit'])];
+            if ($l['memo'] !== null) {
+                $x['memo'] = $l['memo'];
+            }
+            return $x;
+        }, $j['lines']);
+        return $o;
     }
 
     /** Fill defaults and parse amounts to millionths. */

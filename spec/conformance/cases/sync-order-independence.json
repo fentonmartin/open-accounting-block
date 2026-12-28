@@ -1,0 +1,129 @@
+{
+  "id": "sync-order-independence",
+  "title": "An entry that arrives before its account waits and is applied when the account arrives",
+  "why": "Batches can arrive in any order. The entry sits in a pending list, nothing is lost, and the next batch with the account resolves it.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "batch": {
+        "origin": "a",
+        "journals": [
+          {
+            "key": "a:1",
+            "date": "2026-03-01",
+            "lines": [
+              {
+                "account": "cash",
+                "debit": "10.00",
+                "credit": "0"
+              },
+              {
+                "account": "rev",
+                "debit": "0",
+                "credit": "10.00"
+              }
+            ]
+          }
+        ]
+      },
+      "result": {
+        "a:1": "pending"
+      },
+      "pending": [
+        "a:1"
+      ]
+    },
+    {
+      "op": "check_sync",
+      "counts": {
+        "b": 0
+      },
+      "pending": {
+        "b": 1
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "batch": {
+        "origin": "a",
+        "accounts": [
+          {
+            "id": "cash",
+            "code": "1010",
+            "name": "Cash",
+            "type": "asset"
+          },
+          {
+            "id": "rev",
+            "code": "4010",
+            "name": "Sales",
+            "type": "income"
+          }
+        ],
+        "journals": []
+      },
+      "resolved": [
+        "a:1"
+      ],
+      "accounts_result": {
+        "cash": "created"
+      }
+    },
+    {
+      "op": "check_sync",
+      "counts": {
+        "b": 1
+      },
+      "pending": {
+        "b": 0
+      },
+      "same_entries": true
+    }
+  ]
+}

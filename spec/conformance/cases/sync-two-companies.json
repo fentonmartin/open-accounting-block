@@ -1,0 +1,211 @@
+{
+  "id": "sync-two-companies",
+  "title": "Each company syncs on its own cursor and keys",
+  "why": "Same key and same account ids in two companies are independent; syncing one company leaves the other alone.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "sync_act",
+      "side": "a",
+      "add_company": {
+        "id": "x",
+        "name": "X"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "add_company": {
+        "id": "y",
+        "name": "Y"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "add_company": {
+        "id": "x",
+        "name": "X"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "add_company": {
+        "id": "y",
+        "name": "Y"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "x-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      },
+      "company": "x"
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "x-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      },
+      "company": "x"
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "x-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      },
+      "company": "x"
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "x-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      },
+      "company": "x"
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "y-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      },
+      "company": "y"
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "y-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      },
+      "company": "y"
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "y-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      },
+      "company": "y"
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "y-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      },
+      "company": "y"
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "entry": {
+        "key": "k:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "x-cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "x-rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      },
+      "company": "x"
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "entry": {
+        "key": "k:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "y-cash",
+            "debit": "77.00",
+            "credit": "0"
+          },
+          {
+            "account": "y-rev",
+            "debit": "0",
+            "credit": "77.00"
+          }
+        ]
+      },
+      "company": "y"
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "company": "x",
+      "result": {
+        "k:1": "created"
+      }
+    },
+    {
+      "op": "check_sync",
+      "company": "x",
+      "counts": {
+        "b": 1
+      },
+      "same_entries": true
+    },
+    {
+      "op": "check_sync",
+      "company": "y",
+      "counts": {
+        "b": 0
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "company": "y",
+      "result": {
+        "k:1": "created"
+      }
+    },
+    {
+      "op": "check_sync",
+      "company": "y",
+      "counts": {
+        "b": 1
+      },
+      "same_entries": true
+    }
+  ]
+}

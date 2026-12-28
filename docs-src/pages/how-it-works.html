@@ -121,3 +121,7 @@ r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   re
 </ul>
 <p>Next: the <a href="reference.html">API reference</a> shows each of these as code, and <a href="features.html">Features</a> lists what is built and what is planned.</p>
 </div></section>
+
+<h2>Syncing with a host application</h2>
+<p>Posted entries never change, so two sides only need to send each other what the other has not seen. Say your shop software made a sale and the engine has not heard of it. The shop asks <code>changes()</code> for everything after the last cursor and sends it with <code>apply()</code>. The engine files it under the sale's key. Sending it again changes nothing.</p>
+<p>Each entry remembers which side it came from, so it is never sent back. If an entry arrives before its account, it waits and is filed when the account arrives. If a posted entry with the same key says something different, that is a conflict: sync stops and tells you, and nothing is merged. A dry run shows all of this first without writing.</p>

@@ -1,0 +1,116 @@
+{
+  "id": "sync-account-rules",
+  "title": "A newer account wins, an older one is ignored, a type change with postings is refused",
+  "why": "Accounts are matched by id and the newer updated_at wins.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "entry": {
+        "key": "b:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "batch": {
+        "origin": "a",
+        "accounts": [
+          {
+            "id": "rev",
+            "code": "4010",
+            "name": "Sales 2",
+            "type": "income",
+            "updated_at": "2099-01-01T00:00:00Z"
+          },
+          {
+            "id": "cash",
+            "code": "1010",
+            "name": "Old name",
+            "type": "asset",
+            "updated_at": "2000-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "accounts_result": {
+        "rev": "replaced",
+        "cash": "unchanged"
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "batch": {
+        "origin": "a",
+        "accounts": [
+          {
+            "id": "rev",
+            "code": "4010",
+            "name": "Sales 2",
+            "type": "expense",
+            "updated_at": "2099-02-01T00:00:00Z"
+          }
+        ]
+      },
+      "accounts_result": {
+        "rev": "rejected: type_mismatch"
+      }
+    }
+  ]
+}

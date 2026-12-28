@@ -39,6 +39,14 @@ $fail = [];
 function run_case(array $c): void
 {
     $l = new Ledger();
+    $other = null;
+    $books = function (string $side, ?string $company) use ($l, &$other) {
+        if ($side === 'b' && $other === null) {
+            $other = new Ledger();
+        }
+        $x = $side === 'b' ? $other : $l;
+        return $company !== null ? $x->company($company) : $x;
+    };
     foreach ($c['accounts'] as $a) {
         $l->addAccount($a);
     }
@@ -925,6 +933,106 @@ function run_case(array $c): void
                     foreach ($s['contains'] as $want_line) {
                         if (!in_array($want_line, $have, true)) {
                             throw new RuntimeException('plain text lacks the line: ' . $want_line);
+                        }
+                    }
+                    break;
+                case 'sync_act':
+                    if (isset($s['add_company'])) {
+                        $books($s['side'] ?? 'a', null)->addCompany($s['add_company']);
+                    }
+                    $side = $books($s['side'] ?? 'a', $s['company'] ?? null);
+                    if (isset($s['account'])) {
+                        $side->addAccount($s['account']);
+                    }
+                    if (isset($s['entry'])) {
+                        $side->record($s['entry']);
+                    }
+                    break;
+                case 'sync_run':
+                    $from = $s['from'];
+                    $to = $s['to'];
+                    $src = $books($from, $s['company'] ?? null);
+                    $dst = $books($to, $s['company'] ?? null);
+                    if (isset($s['batch'])) {
+                        $batch = $s['batch'];
+                    } else {
+                        $since = isset($s['since']) ? ($vars[$s['since']] ?? null) : null;
+                        $ch = $src->sync()->changes($since, $to, $s['limit'] ?? null);
+                        $batch = ['origin' => $from, 'accounts' => $ch['accounts'], 'journals' => $ch['journals']];
+                        if (isset($s['save_cursor'])) {
+                            $vars[$s['save_cursor']] = $ch['cursor'];
+                        }
+                    }
+                    if (isset($s['only'])) {
+                        $batch['journals'] = array_values(array_filter($batch['journals'], fn ($j) => in_array($j['key'], $s['only'], true)));
+                    }
+                    if (isset($s['reverse_order'])) {
+                        $batch['journals'] = array_reverse($batch['journals']);
+                    }
+                    if (isset($s['sender_is_host'])) {
+                        $batch['sender_is_host'] = $s['sender_is_host'];
+                    }
+                    $rep = $dst->sync()->apply($batch, $s['dry_run'] ?? false);
+                    foreach ($s['result'] ?? [] as $k => $v) {
+                        if (($rep['journals'][$k] ?? null) !== $v) {
+                            throw new RuntimeException("entry $k gave " . json_encode($rep['journals'][$k] ?? null) . ", expected $v");
+                        }
+                    }
+                    foreach ($s['accounts_result'] ?? [] as $k => $v) {
+                        if (($rep['accounts'][$k] ?? null) !== $v) {
+                            throw new RuntimeException("account $k gave " . json_encode($rep['accounts'][$k] ?? null) . ", expected $v");
+                        }
+                    }
+                    if (isset($s['reported']) && count($rep['journals']) !== $s['reported']) {
+                        throw new RuntimeException('reported ' . count($rep['journals']) . ' entries: ' . json_encode($rep['journals']));
+                    }
+                    if (isset($s['pending']) && $rep['pending'] !== $s['pending']) {
+                        throw new RuntimeException('pending ' . json_encode($rep['pending']));
+                    }
+                    if (isset($s['resolved']) && $rep['resolved'] !== $s['resolved']) {
+                        throw new RuntimeException('resolved ' . json_encode($rep['resolved']));
+                    }
+                    if (array_key_exists('stopped', $s) && $rep['stopped'] !== $s['stopped']) {
+                        throw new RuntimeException('stopped at ' . json_encode($rep['stopped']));
+                    }
+                    break;
+                case 'check_sync':
+                    $a = $books('a', $s['company'] ?? null);
+                    $b = $books('b', $s['company'] ?? null);
+                    $keys = fn ($x) => array_map(fn ($j) => $j['key'], $x->export('XXX')['journals']);
+                    foreach ($s['counts'] ?? [] as $side => $n) {
+                        $have = count($keys($side === 'a' ? $a : $b));
+                        if ($have !== $n) {
+                            throw new RuntimeException("side $side holds $have entries, expected $n");
+                        }
+                    }
+                    foreach ($s['pending'] ?? [] as $side => $n) {
+                        $have = count(($side === 'a' ? $a : $b)->sync()->pending());
+                        if ($have !== $n) {
+                            throw new RuntimeException("side $side has $have pending, expected $n");
+                        }
+                    }
+                    if (($s['same_entries'] ?? false) === true) {
+                        $ka = $keys($a);
+                        $kb = $keys($b);
+                        sort($ka);
+                        sort($kb);
+                        if ($ka !== $kb || $a->trialBalance() !== $b->trialBalance()) {
+                            throw new RuntimeException('the two sides differ: ' . json_encode([$ka, $kb]));
+                        }
+                    }
+                    foreach ($s['origin'] ?? [] as $side => $map) {
+                        foreach ($map as $key => $want_origin) {
+                            $have = 'missing';
+                            foreach (($side === 'a' ? $a : $b)->export('XXX')['journals'] as $j) {
+                                if ($j['key'] === $key) {
+                                    $have = $j['origin'] ?? null;
+                                    break;
+                                }
+                            }
+                            if ($have !== $want_origin) {
+                                throw new RuntimeException("entry $key on side $side has origin " . json_encode($have));
+                            }
                         }
                     }
                     break;

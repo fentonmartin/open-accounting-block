@@ -2,7 +2,7 @@
 
 How a host application (a point of sale, a billing tool, a store) and open-accounting-block keep one ledger, in either direction, without a shared database.
 
-Status: design. Nothing here is released.
+Status: built in the PHP engine (`php/src/Sync.php`, `Ledger::sync()`), proven by the `sync-*` conformance cases. The HTTP handler is `php/public/sync.php`.
 
 ## Why this is simpler than usual sync
 
@@ -41,3 +41,17 @@ Both sides run the same conformance fixtures. For each fixture, a source documen
 ## Not in scope
 
 No two-way sync of host documents. No merging of posted entries. No sync of attachments in the first release.
+
+## The PHP engine
+
+```php
+$feed = $host->sync()->changes($cursor, 'engine');            // entries after the cursor, minus those the engine sent
+$report = $engine->sync()->apply(['origin' => 'host'] + $feed); // created, unchanged, replaced, pending, conflict, skipped
+```
+
+- The cursor is the sequence number of the last entry scanned, as a string. It only grows. `limit` cuts a batch short; ask again with the returned cursor.
+- `origin` is the sender's name. It is stored on each entry it creates, and `changes(since, for)` leaves out entries whose origin is `for`.
+- A posted entry that differs under the same key is reported as `conflict`; the batch stops there and the rest is `skipped`. Entries before it stay.
+- An entry whose account, or whose reversed entry, has not arrived is `pending`. It is kept and retried at the start of every later `apply`.
+- `dry_run` returns the same report and writes nothing.
+- The handler answers 403 until the environment variable `OAB_SYNC_SECRET` is set, and then only to requests with the same value in the `X-Sync-Secret` header.

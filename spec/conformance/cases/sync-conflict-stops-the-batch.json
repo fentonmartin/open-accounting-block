@@ -1,0 +1,158 @@
+{
+  "id": "sync-conflict-stops-the-batch",
+  "title": "A posted entry that differs under the same key stops the batch",
+  "why": "Posted entries never change. The conflict is reported, entries before it are kept, entries after it are skipped.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "entry": {
+        "key": "k:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "entry": {
+        "key": "k:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "99.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "99.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "batch": {
+        "origin": "a",
+        "journals": [
+          {
+            "key": "x:1",
+            "date": "2026-03-01",
+            "lines": [
+              {
+                "account": "cash",
+                "debit": "1.00",
+                "credit": "0"
+              },
+              {
+                "account": "rev",
+                "debit": "0",
+                "credit": "1.00"
+              }
+            ]
+          },
+          {
+            "key": "k:1",
+            "date": "2026-03-01",
+            "lines": [
+              {
+                "account": "cash",
+                "debit": "10.00",
+                "credit": "0"
+              },
+              {
+                "account": "rev",
+                "debit": "0",
+                "credit": "10.00"
+              }
+            ]
+          },
+          {
+            "key": "z:1",
+            "date": "2026-03-01",
+            "lines": [
+              {
+                "account": "cash",
+                "debit": "2.00",
+                "credit": "0"
+              },
+              {
+                "account": "rev",
+                "debit": "0",
+                "credit": "2.00"
+              }
+            ]
+          }
+        ]
+      },
+      "result": {
+        "x:1": "created",
+        "k:1": "conflict",
+        "z:1": "skipped"
+      },
+      "stopped": "k:1"
+    },
+    {
+      "op": "check_sync",
+      "counts": {
+        "b": 2
+      }
+    }
+  ]
+}

@@ -12,6 +12,7 @@ use OpenAccountingBlock\Costing\Oversold;
 use OpenAccountingBlock\Costing\Trace;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
+use OpenAccountingBlock\Sync;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
 use OpenAccountingBlock\Reports;
@@ -930,6 +931,42 @@ t('csv and plain text: the documented example runs, text survives, bad sets are 
     eq($copy->importCsv($f, true)['journals'], ['sale:1:1' => 'unchanged']);
     ok(str_contains($l->exportText('USD'), "2026-03-01 * (sale:1:1) Coffee, 2 \"cups\"\n    ; id: e1\n    Assets:Cash  10.50 USD\n    Income:Sales  -10.50 USD\n"));
     refuses('bad_document', fn () => (new Ledger())->importCsv(['accounts' => "id,code\r\n", 'entries' => '', 'lines' => '']));
+});
+
+t('sync: the documented example runs, the HTTP handler is off by default and guarded by a secret', function () {
+    $mk = function () {
+        $l = new Ledger();
+        $l->addAccount(['id' => 'cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+        $l->addAccount(['id' => 'sales', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+        return $l;
+    };
+    $host = $mk();
+    $engine = $mk();
+    $host->record(['key' => 'sale:1:1', 'date' => '2026-03-01', 'lines' => [
+        ['account' => 'cash', 'debit' => '10.00', 'credit' => '0'], ['account' => 'sales', 'debit' => '0', 'credit' => '10.00']]]);
+    $feed = $host->sync()->changes(null, 'engine');
+    eq($feed['cursor'], '1');
+    $report = $engine->sync()->apply(['origin' => 'host'] + $feed);
+    eq($report['journals'], ['sale:1:1' => 'created']);
+    eq($engine->sync()->changes('1', 'host')['journals'], []);
+    eq($engine->sync()->changes(null, 'host')['journals'], []);
+    eq($engine->sync()->snapshot('USD')['journals'][0]['origin'], 'host');
+    eq($engine->sync()->health()['ok'], true);
+    refuses('bad_option', fn () => $host->sync()->changes('abc'));
+    refuses('bad_option', fn () => $host->sync()->changes(null, null, 0));
+
+    eq(Sync::handle($host, null, 'GET', [], ['op' => 'health'], '')['status'], 403);
+    eq(Sync::handle($host, '', 'GET', ['x-sync-secret' => ''], ['op' => 'health'], '')['body'], ['error' => 'sync_off']);
+    eq(Sync::handle($host, 's3cret', 'GET', ['x-sync-secret' => 'wrong'], ['op' => 'health'], '')['body'], ['error' => 'bad_secret']);
+    eq(Sync::handle($host, 's3cret', 'GET', [], ['op' => 'health'], '')['status'], 403);
+    $h = ['x-sync-secret' => 's3cret'];
+    eq(Sync::handle($host, 's3cret', 'GET', $h, ['op' => 'changes', 'since' => '0'], '')['body']['cursor'], '1');
+    eq(Sync::handle($host, 's3cret', 'GET', $h, ['op' => 'apply'], '{}')['status'], 405);
+    eq(Sync::handle($host, 's3cret', 'POST', $h, ['op' => 'apply'], 'nope')['status'], 400);
+    $res = Sync::handle($engine, 's3cret', 'POST', $h, ['op' => 'apply', 'dry_run' => '1'], json_encode(['origin' => 'host'] + $feed));
+    eq($res['body']['journals'], ['sale:1:1' => 'unchanged']);
+    eq(Sync::handle($host, 's3cret', 'GET', $h, ['op' => 'changes', 'since' => 'x'], '')['body']['error'], 'bad_option');
+    eq(Sync::handle($host, 's3cret', 'GET', $h, ['op' => 'nope'], '')['status'], 404);
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

@@ -455,7 +455,8 @@
         "name": "Two-way sync contract",
         "what": "Changes since a cursor, apply with a dry run, snapshot, health. Append-only data, so no merge of posted entries.",
         "why": "A host application and the engine keep one ledger.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/sync-both-ways.json"
       },
       {
         "id": "L5",

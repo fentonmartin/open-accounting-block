@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Sync service: `Ledger::sync()` gives `changes(since, for)`, `apply(batch, dryRun)`, `snapshot()` and `health()`. The cursor only grows, entries keep their `origin` and are never echoed back, a repeat is a no-op, an entry that arrives before its account waits in a pending list, a differing posted entry is a conflict that stops the batch, and a dry run writes nothing. `php/public/sync.php` is a small HTTP handler, off until a shared secret is set. Feature L4 is available.
+
 - CSV and plain-text export: `Ledger::exportCsv()` writes accounts, entries and lines as three RFC 4180 files, `importCsv()` reads them back (the round trip is proven, a second import changes nothing, a broken set is refused whole), and `exportText()` writes a plain-text ledger readable by plain-text accounting tools (dialect documented in the reference). New `Tables` class; feature L3 is available.
 - Bank reconciliation: `Ledger::reconciliation()` (`Reconciliation`) imports a statement as rows or CSV, auto-matches lines to entries on the bank account by amount and a date window (one line per entry, reversed entries left out), matches, unmatches or ignores by hand, and finishes with a difference report (bank movement less matched entries, outstanding entries). New codes `unknown_statement`, `already_matched`, `not_matched`, `bad_match`, `statement_finished`, `open_lines`; ops `recon_import`, `recon_auto`, `recon_match`, `recon_unmatch`, `recon_ignore`, `recon_finish`, `check_recon`. Eleven conformance cases (one with two companies), a unit test. Feature K1 is available.
 

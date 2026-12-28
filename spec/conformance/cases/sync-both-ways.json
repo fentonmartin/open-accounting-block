@@ -1,0 +1,122 @@
+{
+  "id": "sync-both-ways",
+  "title": "Two ledgers exchange entries in both directions and end up equal",
+  "why": "Each side made one entry. After one pull each way both hold both, and nothing is sent back to the side it came from.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "a",
+      "entry": {
+        "key": "a:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_act",
+      "side": "b",
+      "entry": {
+        "key": "b:1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_run",
+      "from": "a",
+      "to": "b",
+      "result": {
+        "a:1": "created"
+      },
+      "reported": 1
+    },
+    {
+      "op": "sync_run",
+      "from": "b",
+      "to": "a",
+      "result": {
+        "b:1": "created"
+      },
+      "reported": 1
+    },
+    {
+      "op": "check_sync",
+      "counts": {
+        "a": 2,
+        "b": 2
+      },
+      "same_entries": true,
+      "origin": {
+        "b": {
+          "a:1": "a"
+        },
+        "a": {
+          "b:1": "b"
+        }
+      }
+    }
+  ]
+}
