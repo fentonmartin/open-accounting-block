@@ -27,32 +27,41 @@ final class Ledger
 
     private PDO $db;
     private PostingPolicy $policy;
+    private string $company = Companies::DEFAULT_ID;
 
     public function __construct(string $dsn = 'sqlite::memory:')
     {
         $this->db = new PDO($dsn);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $this->db->exec('PRAGMA foreign_keys = ON');
-        $this->db->exec(<<<'SQL'
-CREATE TABLE IF NOT EXISTS accounts (
-  id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, type TEXT NOT NULL,
-  posting INTEGER NOT NULL, parent TEXT REFERENCES accounts(id), role TEXT UNIQUE,
-  active INTEGER NOT NULL DEFAULT 1, tax_code TEXT, updated_at TEXT
-);
-CREATE TABLE IF NOT EXISTS journals (
-  seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, key TEXT NOT NULL UNIQUE, date TEXT NOT NULL,
-  status TEXT NOT NULL, memo TEXT, reference TEXT, source_kind TEXT, source_id TEXT, source_revision INTEGER,
-  reverses TEXT REFERENCES journals(id), amends TEXT REFERENCES journals(id), amend_reason TEXT, origin TEXT,
-  created_at TEXT, updated_at TEXT
-);
-CREATE TABLE IF NOT EXISTS lines (
-  journal_id TEXT NOT NULL REFERENCES journals(id) ON DELETE CASCADE, n INTEGER NOT NULL,
-  account TEXT NOT NULL REFERENCES accounts(id), debit INTEGER NOT NULL, credit INTEGER NOT NULL, memo TEXT,
-  PRIMARY KEY (journal_id, n)
-);
-CREATE INDEX IF NOT EXISTS lines_account ON lines(account);
-SQL);
+        Companies::install($this->db);
         $this->policy = new PostingPolicy($this->db);
+    }
+
+    // ------------------------------------------------------------------ companies
+
+    /** Add a company: ['id' => ..., 'name' => ..., 'currency' => 'IDR' (optional)]. A new ledger already has the company 'default'. */
+    public function addCompany(array $company): string
+    {
+        return Companies::add($this->db, $company);
+    }
+
+    /** @return array<int,array{id:string,name:string,currency:?string,active:bool}> */
+    public function companies(): array
+    {
+        return Companies::all($this->db);
+    }
+
+    /** The books of one company, with the same methods as this ledger. The methods on this object itself mean the company it is bound to ('default' unless made by company()). */
+    public function company(string $id): CompanyBooks
+    {
+        if (!Companies::exists($this->db, $id)) {
+            throw new LedgerException('unknown_company', "unknown company $id");
+        }
+        $scoped = clone $this;
+        $scoped->company = $id;
+        $scoped->policy = new PostingPolicy($this->db, $id);
+        return new CompanyBooks($scoped, $id);
     }
 
     // ------------------------------------------------------------------ posting modes
@@ -89,10 +98,10 @@ SQL);
         if (!in_array($a['type'], self::TYPES, true)) {
             throw new LedgerException('bad_account', 'unknown account type ' . $a['type']);
         }
-        if ($this->account($id) !== null) {
+        if ($this->accountAny($id) !== null) {
             throw new LedgerException('duplicate_account', "account id $id already exists");
         }
-        if ($this->scalar('SELECT 1 FROM accounts WHERE code = ?', [$a['code']])) {
+        if ($this->scalar('SELECT 1 FROM accounts WHERE company_id = ? AND code = ?', [$this->company, $a['code']])) {
             throw new LedgerException('duplicate_account', "account code {$a['code']} already exists");
         }
         $parent = $a['parent'] ?? null;
@@ -106,8 +115,8 @@ SQL);
             }
         }
         $role = $a['role'] ?? null;
-        $this->db->prepare('INSERT INTO accounts (id, code, name, type, posting, parent, role, active, tax_code, updated_at) VALUES (?,?,?,?,?,?,NULL,?,?,?)')
-            ->execute([$id, $a['code'], $a['name'], $a['type'], ($a['posting'] ?? true) ? 1 : 0, $parent, ($a['active'] ?? true) ? 1 : 0, $a['tax_code'] ?? null, self::now()]);
+        $this->db->prepare('INSERT INTO accounts (id, company_id, code, name, type, posting, parent, role, active, tax_code, updated_at) VALUES (?,?,?,?,?,?,?,NULL,?,?,?)')
+            ->execute([$id, $this->company, $a['code'], $a['name'], $a['type'], ($a['posting'] ?? true) ? 1 : 0, $parent, ($a['active'] ?? true) ? 1 : 0, $a['tax_code'] ?? null, self::now()]);
         if ($role !== null) {
             $this->setRole($id, $role);
         }
@@ -125,7 +134,7 @@ SQL);
         if (!$acc['posting'] || $this->isHeader($accountId)) {
             throw new LedgerException('header_account', 'a role needs a posting account');
         }
-        $this->db->prepare('UPDATE accounts SET role = NULL WHERE role = ?')->execute([$role]);
+        $this->db->prepare('UPDATE accounts SET role = NULL WHERE company_id = ? AND role = ?')->execute([$this->company, $role]);
         $this->db->prepare('UPDATE accounts SET role = ?, updated_at = ? WHERE id = ?')->execute([$role, self::now(), $accountId]);
     }
 
@@ -192,7 +201,7 @@ SQL);
                 if (!is_string($code) || $code === '') {
                     throw new LedgerException('bad_chart', 'every chart account needs a code');
                 }
-                $existing = $this->scalar('SELECT id FROM accounts WHERE code = ?', [$code]);
+                $existing = $this->scalar('SELECT id FROM accounts WHERE company_id = ? AND code = ?', [$this->company, $code]);
                 if ($existing !== false && $existing !== null) {
                     $idByCode[$code] = (string) $existing;
                     $report[$code] = 'unchanged';
@@ -204,7 +213,7 @@ SQL);
                 }
                 $role = $a['role'] ?? null;
                 $add = ['code' => $code, 'name' => $a['name'] ?? '', 'type' => $a['type'] ?? '', 'posting' => $a['posting'] ?? true,
-                    'parent' => $parentCode !== null ? $idByCode[$parentCode] : null, 'id' => 'std-' . $code];
+                    'parent' => $parentCode !== null ? $idByCode[$parentCode] : null, 'id' => ($this->company === Companies::DEFAULT_ID ? 'std-' : 'std-' . $this->company . '-') . $code];
                 if ($role !== null && $this->accountByRole($role) === null) {
                     $add['role'] = $role;
                 }
@@ -231,8 +240,8 @@ SQL);
                 if (!is_string($tax) || $tax === '') {
                     throw new LedgerException('bad_pack', "pack entry $code needs a tax code");
                 }
-                $st = $this->db->prepare('SELECT id, tax_code FROM accounts WHERE code = ?');
-                $st->execute([$code]);
+                $st = $this->db->prepare('SELECT id, tax_code FROM accounts WHERE company_id = ? AND code = ?');
+                $st->execute([$this->company, $code]);
                 $row = $st->fetch(PDO::FETCH_ASSOC);
                 if (!$row) {
                     $report[$code] = 'missing';
@@ -273,8 +282,8 @@ SQL);
 
     public function accountByRole(string $role): ?array
     {
-        $r = $this->db->prepare('SELECT * FROM accounts WHERE role = ?');
-        $r->execute([$role]);
+        $r = $this->db->prepare('SELECT * FROM accounts WHERE company_id = ? AND role = ?');
+        $r->execute([$this->company, $role]);
         return $r->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
@@ -383,9 +392,9 @@ SQL);
     {
         $sql = "SELECT a.code, a.name, a.type, SUM(l.debit) AS d, SUM(l.credit) AS c
                 FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
-                WHERE j.status = 'posted'" . ($asOf ? ' AND j.date <= ?' : '') . ' GROUP BY a.id ORDER BY a.code';
+                WHERE j.status = 'posted' AND j.company_id = ?" . ($asOf ? ' AND j.date <= ?' : '') . ' GROUP BY a.id ORDER BY a.code';
         $st = $this->db->prepare($sql);
-        $st->execute($asOf ? [$asOf] : []);
+        $st->execute($asOf ? [$this->company, $asOf] : [$this->company]);
         $rows = [];
         $td = 0;
         $tc = 0;
@@ -402,16 +411,16 @@ SQL);
 
     public function journal(string $id): ?array
     {
-        $st = $this->db->prepare('SELECT * FROM journals WHERE id = ?');
-        $st->execute([$id]);
+        $st = $this->db->prepare('SELECT * FROM journals WHERE company_id = ? AND id = ?');
+        $st->execute([$this->company, $id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         return $r ? $this->hydrate($r) : null;
     }
 
     public function journalByKey(string $key): ?array
     {
-        $st = $this->db->prepare('SELECT * FROM journals WHERE key = ?');
-        $st->execute([$key]);
+        $st = $this->db->prepare('SELECT * FROM journals WHERE company_id = ? AND key = ?');
+        $st->execute([$this->company, $key]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         return $r ? $this->hydrate($r) : null;
     }
@@ -422,7 +431,7 @@ SQL);
     public function export(string $currency, array $meta = []): array
     {
         $accounts = [];
-        foreach ($this->db->query('SELECT * FROM accounts ORDER BY code')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        foreach ($this->rows('SELECT * FROM accounts WHERE company_id = ? ORDER BY code') as $r) {
             $a = ['id' => $r['id'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'posting' => (bool) $r['posting']];
             if ($r['parent'] !== null) {
                 $a['parent'] = $r['parent'];
@@ -437,7 +446,7 @@ SQL);
             $accounts[] = $a;
         }
         $journals = [];
-        foreach ($this->db->query('SELECT * FROM journals ORDER BY seq')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        foreach ($this->rows('SELECT * FROM journals WHERE company_id = ? ORDER BY seq') as $r) {
             $j = $this->hydrate($r);
             $o = ['id' => $j['id'], 'key' => $j['key'], 'date' => $j['date'], 'status' => $j['status']];
             foreach (['memo', 'reference'] as $k) {
@@ -592,9 +601,12 @@ SQL);
         $d = 0;
         $c = 0;
         foreach ($e['lines'] as $l) {
-            $acc = is_string($l['account']) ? $this->account($l['account']) : null;
+            $acc = is_string($l['account']) ? $this->accountAny($l['account']) : null;
             if ($acc === null) {
                 throw new LedgerException('unknown_account', 'unknown account ' . json_encode($l['account']));
+            }
+            if ($acc['company_id'] !== $this->company) {
+                throw new LedgerException('cross_company', 'account ' . $acc['code'] . ' belongs to another company; an entry stays inside one company');
             }
             if ($l['debit'] < 0 || $l['credit'] < 0) {
                 throw new LedgerException('bad_amount', 'amounts cannot be negative; use the other side');
@@ -621,9 +633,9 @@ SQL);
     private function insert(array $e): string
     {
         $now = self::now();
-        $this->db->prepare('INSERT INTO journals (id, key, date, status, memo, reference, source_kind, source_id, source_revision, reverses, amends, amend_reason, origin, created_at, updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
-            $e['id'], $e['key'], $e['date'], $e['status'], $e['memo'], $e['reference'],
+        $this->db->prepare('INSERT INTO journals (company_id, id, key, date, status, memo, reference, source_kind, source_id, source_revision, reverses, amends, amend_reason, origin, created_at, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
+            $this->company, $e['id'], $e['key'], $e['date'], $e['status'], $e['memo'], $e['reference'],
             $e['source']['kind'] ?? null, isset($e['source']['id']) ? (string) $e['source']['id'] : null, $e['source']['revision'] ?? null,
             $e['reverses'], $e['amends'], $e['amend_reason'], $e['origin'], $now, $now,
         ]);
@@ -683,7 +695,15 @@ SQL);
         return (bool) $this->scalar('SELECT 1 FROM accounts WHERE parent = ?', [$accountId]);
     }
 
+    /** An account of the bound company, or null (an account of another company counts as unknown). */
     private function account(string $id): ?array
+    {
+        $r = $this->accountAny($id);
+        return $r !== null && $r['company_id'] === $this->company ? $r : null;
+    }
+
+    /** An account of any company, or null. */
+    private function accountAny(string $id): ?array
     {
         $st = $this->db->prepare('SELECT * FROM accounts WHERE id = ?');
         $st->execute([$id]);
@@ -694,6 +714,13 @@ SQL);
         $r['posting'] = (bool) $r['posting'];
         $r['active'] = (bool) $r['active'];
         return $r;
+    }
+
+    private function rows(string $sql): array
+    {
+        $st = $this->db->prepare($sql);
+        $st->execute([$this->company]);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function scalar(string $sql, array $args): mixed

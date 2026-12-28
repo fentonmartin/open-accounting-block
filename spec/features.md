@@ -144,7 +144,7 @@ Optional. Several companies in one installation, each with its own books, viewab
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| M1 | Companies in one ledger | planned | Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged. | Legal entities need separate books that balance on their own, and one installation to run them. |
+| M1 | Companies in one ledger | available | Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged. | Legal entities need separate books that balance on their own, and one installation to run them. |
 | M2 | Group chart and chart mapping | planned | A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping. | Companies keep their own charts. The owner still gets one combined language. |
 | M3 | Consolidated and filtered views | planned | Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry. | The group figure is only useful if every number can be traced. |
 | M4 | Intercompany and elimination | planned | Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree. | Otherwise the group counts internal sales and loans as real. |

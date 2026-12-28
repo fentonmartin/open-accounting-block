@@ -1,6 +1,6 @@
 # Multi-company
 
-Status: design. Nothing here is built yet. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
+Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade) is built; the rest is design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
 
 ## What it is for
 

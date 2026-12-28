@@ -488,7 +488,8 @@
         "name": "Companies in one ledger",
         "what": "Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged.",
         "why": "Legal entities need separate books that balance on their own, and one installation to run them.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/company-same-key-is-independent.json"
       },
       {
         "id": "M2",

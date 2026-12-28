@@ -4,6 +4,7 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Multi-company core: `addCompany()`, `company($id)` (books scoped to one company, new file `php/src/CompanyBooks.php`), `companies()`. Account codes, roles, entry keys and posting modes are unique per company; an entry naming another company's account is refused (`cross_company`). Old methods on `Ledger` mean the `default` company. A database made by the previous version is upgraded in place on open (`php/src/Companies.php`). Six conformance cases; codes `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`.
 - Posting modes and the automation switch: `setPostingMode()`, `setAutomation()` with a baseline date, and `policyFor()` (`posted`, `draft` or `skipped`). A reversal always posts. New file `php/src/PostingPolicy.php`; five conformance cases; codes `unknown_kind`, `bad_mode`.
 - Protected accounts: `deleteAccount()` and `changeType()` refuse a role account (`role_protected`), an account with postings (`has_postings`) and a header with children (`has_children`).
 - Starter chart (`php/data/charts/starter.json`) with `Ledger::importChart()`, idempotent by account code.

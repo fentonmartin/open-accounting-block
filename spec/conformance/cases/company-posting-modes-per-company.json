@@ -1,0 +1,50 @@
+{
+  "id": "company-posting-modes-per-company",
+  "title": "Posting modes are per company",
+  "why": "One company may keep sales as drafts while another posts them.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "set_mode",
+      "company": "co-a",
+      "kind": "sales",
+      "mode": "draft"
+    },
+    {
+      "op": "check_policy",
+      "company": "co-a",
+      "kind": "sales",
+      "date": "2026-02-01",
+      "policy": "draft"
+    },
+    {
+      "op": "check_policy",
+      "company": "co-b",
+      "kind": "sales",
+      "date": "2026-02-01",
+      "policy": "posted"
+    },
+    {
+      "op": "check_policy",
+      "kind": "sales",
+      "date": "2026-02-01",
+      "policy": "posted"
+    }
+  ]
+}

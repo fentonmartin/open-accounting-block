@@ -1,0 +1,50 @@
+{
+  "id": "company-unknown-and-duplicate",
+  "title": "Unknown and duplicate companies are refused",
+  "why": "A scope that does not exist, or a second company with the same id, is an error.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Again"
+      },
+      "error": "duplicate_company"
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "default",
+        "name": "Again"
+      },
+      "error": "duplicate_company"
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "name": "No id"
+      },
+      "error": "bad_company"
+    },
+    {
+      "op": "add_account",
+      "company": "nope",
+      "account": {
+        "id": "x",
+        "code": "1",
+        "name": "x",
+        "type": "asset"
+      },
+      "error": "unknown_company"
+    }
+  ]
+}

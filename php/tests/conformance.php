@@ -28,8 +28,8 @@ function run_case(array $c): void
     $resolve = function ($v) use (&$vars) {
         return is_string($v) && str_starts_with($v, '$') ? ($vars[substr($v, 1)] ?? $v) : $v;
     };
-    $tb = function (array $t) use ($l) {
-        $r = $l->trialBalance($t['as_of'] ?? null);
+    $tb = function (array $t, $view = null) use ($l) {
+        $r = ($view ?? $l)->trialBalance($t['as_of'] ?? null);
         $got = [];
         foreach ($r['rows'] as $row) {
             $got[$row['code']] = $row['balance'];
@@ -48,60 +48,64 @@ function run_case(array $c): void
         $label = "step $i ({$s['op']})";
         $want = $s['error'] ?? null;
         try {
+            $sc = isset($s['company']) ? $l->company($s['company']) : $l;
             switch ($s['op']) {
                 case 'record':
-                    $r = $l->record($s['entry']);
+                    $r = $sc->record($s['entry']);
                     if (($s['result'] ?? 'created') !== $r['result']) {
                         throw new RuntimeException("expected {$s['result']}, got {$r['result']}");
                     }
                     break;
                 case 'post_draft':
-                    $l->postDraft($resolve($s['id']));
+                    $sc->postDraft($resolve($s['id']));
                     break;
                 case 'reverse':
-                    $id = $l->reverse($resolve($s['id']), $s['via_document'] ?? false);
+                    $id = $sc->reverse($resolve($s['id']), $s['via_document'] ?? false);
                     if (isset($s['save_as'])) {
                         $vars[$s['save_as']] = $id;
                     }
-                    if (isset($s['check']['status']) && $l->journal($id)['status'] !== $s['check']['status']) {
+                    if (isset($s['check']['status']) && $sc->journal($id)['status'] !== $s['check']['status']) {
                         throw new RuntimeException('reversal status differs');
                     }
-                    if (isset($s['check']['reversal_date']) && $l->journal($id)['date'] !== $s['check']['reversal_date']) {
+                    if (isset($s['check']['reversal_date']) && $sc->journal($id)['date'] !== $s['check']['reversal_date']) {
                         throw new RuntimeException('reversal is not at the original date');
                     }
                     break;
                 case 'amend':
-                    $id = $l->amend($resolve($s['id']), $s['entry'], $s['reason']);
+                    $id = $sc->amend($resolve($s['id']), $s['entry'], $s['reason']);
                     if (isset($s['save_as'])) {
                         $vars[$s['save_as']] = $id;
                     }
                     if (isset($s['check'])) {
-                        $j = $l->journal($id);
+                        $j = $sc->journal($id);
                         if ($j['amends'] !== $s['check']['amends'] || $j['amend_reason'] !== $s['check']['reason']) {
                             throw new RuntimeException('amendment not linked or reason lost');
                         }
                     }
                     break;
+                case 'add_company':
+                    $l->addCompany($s['company_def']);
+                    break;
                 case 'set_mode':
-                    $l->setPostingMode($s['kind'], $s['mode']);
+                    $sc->setPostingMode($s['kind'], $s['mode']);
                     break;
                 case 'set_automation':
-                    $l->setAutomation($s['enabled'], $s['baseline'] ?? null);
+                    $sc->setAutomation($s['enabled'], $s['baseline'] ?? null);
                     break;
                 case 'check_policy':
-                    if ($l->policyFor($s['kind'], $s['date']) !== $s['policy']) {
+                    if ($sc->policyFor($s['kind'], $s['date']) !== $s['policy']) {
                         throw new RuntimeException('policy differs for ' . $s['kind']);
                     }
                     break;
                 case 'record_document':
-                    $policy = $l->policyFor($s['kind'], $s['entry']['date']);
+                    $policy = $sc->policyFor($s['kind'], $s['entry']['date']);
                     if ($policy === 'skipped') {
                         $got = 'skipped';
                     } else {
-                        $r = $l->record(array_merge($s['entry'], ['status' => $policy]));
+                        $r = $sc->record(array_merge($s['entry'], ['status' => $policy]));
                         $got = $r['result'];
-                        if (isset($s['status']) && $l->journal($r['id'])['status'] !== $s['status']) {
-                            throw new RuntimeException('entry status is ' . $l->journal($r['id'])['status'] . ', expected ' . $s['status']);
+                        if (isset($s['status']) && $sc->journal($r['id'])['status'] !== $s['status']) {
+                            throw new RuntimeException('entry status is ' . $sc->journal($r['id'])['status'] . ', expected ' . $s['status']);
                         }
                         if (isset($s['save_as'])) {
                             $vars[$s['save_as']] = $r['id'];
@@ -112,29 +116,29 @@ function run_case(array $c): void
                     }
                     break;
                 case 'set_active':
-                    $l->setActive($s['account'], $s['active']);
+                    $sc->setActive($s['account'], $s['active']);
                     break;
                 case 'set_role':
-                    $l->setRole($s['account'], $s['role']);
+                    $sc->setRole($s['account'], $s['role']);
                     break;
                 case 'add_account':
-                    $l->addAccount($s['account']);
+                    $sc->addAccount($s['account']);
                     break;
                 case 'delete_account':
-                    $l->deleteAccount($s['account']);
+                    $sc->deleteAccount($s['account']);
                     break;
                 case 'change_type':
-                    $l->changeType($s['account'], $s['type']);
+                    $sc->changeType($s['account'], $s['type']);
                     break;
                 case 'import_chart':
-                    $rep = $l->importChart(Ledger::dataFile('charts', $s['chart']));
+                    $rep = $sc->importChart(Ledger::dataFile('charts', $s['chart']));
                     $set = array_unique(array_values($rep));
                     if ($set !== [$s['result']]) {
                         throw new RuntimeException('chart import gave ' . json_encode($set) . ", expected all {$s['result']}");
                     }
                     break;
                 case 'apply_pack':
-                    $rep = $l->applyPack(Ledger::dataFile('packs', $s['pack']));
+                    $rep = $sc->applyPack(Ledger::dataFile('packs', $s['pack']));
                     $count = array_count_values($rep);
                     foreach ($s['result'] as $k => $n) {
                         if (($count[$k] ?? 0) !== $n) {
@@ -143,31 +147,31 @@ function run_case(array $c): void
                     }
                     break;
                 case 'check_tax_code':
-                    if ($l->taxCode($s['account']) !== $s['tax_code']) {
+                    if ($sc->taxCode($s['account']) !== $s['tax_code']) {
                         throw new RuntimeException('tax code differs on ' . $s['account']);
                     }
                     break;
                 case 'check_account_exists':
-                    if ($l->hasAccount($s['account']) !== $s['exists']) {
+                    if ($sc->hasAccount($s['account']) !== $s['exists']) {
                         throw new RuntimeException('account existence differs: ' . $s['account']);
                     }
                     break;
                 case 'check_role':
-                    if (($l->accountByRole($s['role'])['id'] ?? null) !== $s['account']) {
+                    if (($sc->accountByRole($s['role'])['id'] ?? null) !== $s['account']) {
                         throw new RuntimeException('role not on ' . $s['account']);
                     }
                     break;
                 case 'check_trial_balance':
-                    $tb($s);
+                    $tb($s, $sc);
                     break;
                 case 'count_entries':
-                    $n = count($l->export('XXX')['journals']);
+                    $n = count($sc->export('XXX')['journals']);
                     if ($n !== $s['count']) {
                         throw new RuntimeException("expected {$s['count']} entries, found $n");
                     }
                     break;
                 case 'round_trip':
-                    $doc = $l->export('IDR');
+                    $doc = $sc->export('IDR');
                     $copy = new Ledger();
                     $rep = $copy->import($doc);
                     foreach ($rep['journals'] as $k => $v) {
@@ -175,7 +179,7 @@ function run_case(array $c): void
                             throw new RuntimeException("import of $k gave $v");
                         }
                     }
-                    if ($copy->trialBalance() !== $l->trialBalance()) {
+                    if ($copy->trialBalance() !== $sc->trialBalance()) {
                         throw new RuntimeException('trial balance differs after import');
                     }
                     $again = $copy->import($doc);
@@ -198,7 +202,7 @@ function run_case(array $c): void
         }
     }
     if (isset($c['expect']['trial_balance'])) {
-        $tb($c['expect']['trial_balance']);
+        $tb($c['expect']['trial_balance'], $l);
     }
 }
 

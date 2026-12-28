@@ -27,8 +27,8 @@ test('php engine: every conformance case passes', { skip }, async () => {
 
 test('conformance cases: every case file is well formed and uses known operations and codes', async () => {
   const dir = join(ROOT, 'spec', 'conformance', 'cases');
-  const ops = new Set(['record', 'post_draft', 'reverse', 'amend', 'add_account', 'set_active', 'set_role', 'check_trial_balance', 'check_role', 'count_entries', 'round_trip', 'delete_account', 'change_type', 'import_chart', 'apply_pack', 'check_tax_code', 'check_account_exists', 'set_mode', 'set_automation', 'check_policy', 'record_document']);
-  const codes = new Set(['unbalanced', 'bad_amount', 'two_sided', 'unknown_account', 'header_account', 'inactive_account', 'has_postings', 'not_posted', 'is_reversal', 'already_reversed', 'document_entry', 'reason_required', 'key_conflict', 'key_required', 'type_mismatch', 'unknown_role', 'duplicate_account', 'unknown_entry', 'bad_date', 'bad_document', 'role_protected', 'has_children', 'bad_chart', 'bad_pack', 'unknown_kind', 'bad_mode']);
+  const ops = new Set(['record', 'post_draft', 'reverse', 'amend', 'add_account', 'set_active', 'set_role', 'check_trial_balance', 'check_role', 'count_entries', 'round_trip', 'delete_account', 'change_type', 'import_chart', 'apply_pack', 'check_tax_code', 'check_account_exists', 'set_mode', 'set_automation', 'check_policy', 'record_document', 'add_company']);
+  const codes = new Set(['unbalanced', 'bad_amount', 'two_sided', 'unknown_account', 'header_account', 'inactive_account', 'has_postings', 'not_posted', 'is_reversal', 'already_reversed', 'document_entry', 'reason_required', 'key_conflict', 'key_required', 'type_mismatch', 'unknown_role', 'duplicate_account', 'unknown_entry', 'bad_date', 'bad_document', 'role_protected', 'has_children', 'bad_chart', 'bad_pack', 'unknown_kind', 'bad_mode', 'cross_company', 'unknown_company', 'duplicate_company', 'bad_company']);
   const { readFile } = await import('node:fs/promises');
   const seen = new Set();
   for (const f of (await readdir(dir)).filter((x) => x.endsWith('.json'))) {

@@ -18,9 +18,9 @@ final class PostingPolicy
     public const KINDS = ['sales', 'sale_returns', 'purchases', 'purchase_returns', 'payments', 'expenses', 'deposits', 'transfers'];
     public const MODES = ['auto', 'draft'];
 
-    public function __construct(private PDO $db)
+    /** The settings table is created by Companies::install(); every setting belongs to one company. */
+    public function __construct(private PDO $db, private string $company = Companies::DEFAULT_ID)
     {
-        $this->db->exec('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT)');
     }
 
     public function setMode(string $kind, string $mode): void
@@ -67,13 +67,13 @@ final class PostingPolicy
 
     private function put(string $name, ?string $value): void
     {
-        $this->db->prepare('INSERT INTO settings (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value')->execute([$name, $value]);
+        $this->db->prepare('INSERT INTO settings (company_id, name, value) VALUES (?, ?, ?) ON CONFLICT(company_id, name) DO UPDATE SET value = excluded.value')->execute([$this->company, $name, $value]);
     }
 
     private function get(string $name): ?string
     {
-        $s = $this->db->prepare('SELECT value FROM settings WHERE name = ?');
-        $s->execute([$name]);
+        $s = $this->db->prepare('SELECT value FROM settings WHERE company_id = ? AND name = ?');
+        $s->execute([$this->company, $name]);
         $v = $s->fetchColumn();
         return $v === false ? null : $v;
     }

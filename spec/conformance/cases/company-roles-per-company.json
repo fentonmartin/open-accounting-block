@@ -1,0 +1,95 @@
+{
+  "id": "company-roles-per-company",
+  "title": "Each company has its own roles",
+  "why": "The cash account of one company is not the cash account of another.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "set_role",
+      "company": "co-a",
+      "account": "a-cash",
+      "role": "cash"
+    },
+    {
+      "op": "set_role",
+      "company": "co-b",
+      "account": "b-cash",
+      "role": "cash"
+    },
+    {
+      "op": "check_role",
+      "company": "co-a",
+      "role": "cash",
+      "account": "a-cash"
+    },
+    {
+      "op": "check_role",
+      "company": "co-b",
+      "role": "cash",
+      "account": "b-cash"
+    },
+    {
+      "op": "set_role",
+      "company": "co-b",
+      "account": "a-cash",
+      "role": "cash",
+      "error": "unknown_account"
+    }
+  ]
+}

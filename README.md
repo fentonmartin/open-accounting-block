@@ -60,7 +60,9 @@ Use the engine from your own PHP code. One file is the whole database; leave the
 ```php
 require 'php/src/LedgerException.php';
 require 'php/src/Money.php';
+require 'php/src/Companies.php';
 require 'php/src/PostingPolicy.php';
+require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 
 $ledger = new OpenAccountingBlock\Ledger('sqlite:books.sqlite');
@@ -124,7 +126,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 ## How it is organised
 
 ```
-php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), LedgerException.php
+php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), LedgerException.php
 php/tests/             unit.php, conformance.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)

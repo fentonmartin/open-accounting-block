@@ -208,5 +208,67 @@ t('docs: posting modes, the switch and the baseline behave as documented', funct
     refuses('bad_mode', fn () => $ledger->setPostingMode('sales', 'x'));
 });
 
+t('companies: a database made before companies existed opens in place and keeps its data', function () {
+    $file = sys_get_temp_dir() . '/oab-old-' . bin2hex(random_bytes(4)) . '.sqlite';
+    $old = new PDO('sqlite:' . $file);
+    $old->exec(<<<'SQL'
+CREATE TABLE accounts (
+  id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, type TEXT NOT NULL,
+  posting INTEGER NOT NULL, parent TEXT REFERENCES accounts(id), role TEXT UNIQUE,
+  active INTEGER NOT NULL DEFAULT 1, tax_code TEXT, updated_at TEXT
+);
+CREATE TABLE journals (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, key TEXT NOT NULL UNIQUE, date TEXT NOT NULL,
+  status TEXT NOT NULL, memo TEXT, reference TEXT, source_kind TEXT, source_id TEXT, source_revision INTEGER,
+  reverses TEXT REFERENCES journals(id), amends TEXT REFERENCES journals(id), amend_reason TEXT, origin TEXT,
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE lines (
+  journal_id TEXT NOT NULL REFERENCES journals(id) ON DELETE CASCADE, n INTEGER NOT NULL,
+  account TEXT NOT NULL REFERENCES accounts(id), debit INTEGER NOT NULL, credit INTEGER NOT NULL, memo TEXT,
+  PRIMARY KEY (journal_id, n)
+);
+CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT);
+INSERT INTO accounts VALUES ('a-cash','1010','Cash','asset',1,NULL,'cash',1,NULL,NULL);
+INSERT INTO accounts VALUES ('a-rev','4010','Revenue','income',1,NULL,'revenue',1,NULL,NULL);
+INSERT INTO journals (id,key,date,status,created_at,updated_at) VALUES ('j1','sale:1:1','2026-01-05','posted','x','x');
+INSERT INTO lines VALUES ('j1',0,'a-cash',5000000,0,NULL),('j1',1,'a-rev',0,5000000,NULL);
+INSERT INTO settings VALUES ('mode:sales','draft');
+SQL);
+    $old = null;
+    $ledger = new Ledger('sqlite:' . $file);
+    eq($ledger->trialBalance()['rows'][0]['balance'], '5.00');
+    eq($ledger->accountByRole('cash')['id'], 'a-cash');
+    eq($ledger->journalByKey('sale:1:1')['id'], 'j1');
+    eq($ledger->policyFor('sales', '2026-02-01'), 'draft');
+    $ledger->addCompany(['id' => 'co-b', 'name' => 'Company B']);
+    $b = $ledger->company('co-b');
+    $b->addAccount(['id' => 'b-cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
+    eq($b->trialBalance()['rows'], []);
+    eq($ledger->trialBalance()['balanced'], true);
+    $again = new Ledger('sqlite:' . $file);
+    eq(count($again->companies()), 2);
+    eq($again->accountByRole('cash')['id'], 'a-cash');
+    unset($ledger, $again, $b);
+    gc_collect_cycles();
+    @unlink($file);
+});
+
+t('docs: companies keep separate books in one ledger', function () {
+    $ledger = new Ledger();
+    $ledger->addCompany(['id' => 'co-a', 'name' => 'Company A', 'currency' => 'IDR']);
+    $a = $ledger->company('co-a');
+    $a->addAccount(['id' => 'a-cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+    $a->addAccount(['id' => 'a-rev', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $a->record(['key' => 'sale:1:1', 'date' => '2026-02-01', 'lines' => [['account' => 'a-cash', 'debit' => '10.00', 'credit' => '0'], ['account' => 'a-rev', 'debit' => '0', 'credit' => '10.00']]]);
+    eq($a->trialBalance()['debit'], '10.00');
+    eq($ledger->trialBalance()['rows'], []);
+    eq(count($ledger->companies()), 2);
+    refuses('cross_company', fn () => $ledger->record(['key' => 'x:1:1', 'date' => '2026-02-01', 'lines' => [['account' => 'a-cash', 'debit' => '1.00', 'credit' => '0'], ['account' => 'a-rev', 'debit' => '0', 'credit' => '1.00']]]));
+    refuses('unknown_company', fn () => $ledger->company('nope'));
+    refuses('duplicate_company', fn () => $ledger->addCompany(['id' => 'co-a', 'name' => 'Again']));
+    refuses('bad_company', fn () => $ledger->addCompany(['name' => 'No id']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

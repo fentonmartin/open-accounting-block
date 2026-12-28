@@ -53,10 +53,12 @@
 
 <section class="sec wrap"><div class="prose">
 <h2>Setup</h2>
-<p>PHP 8.1 or newer with <code>pdo_sqlite</code>. Four files, no autoloader needed.</p>
+<p>PHP 8.1 or newer with <code>pdo_sqlite</code>. Six files, no autoloader needed.</p>
 <pre><code>require 'php/src/LedgerException.php';
 require 'php/src/Money.php';
+require 'php/src/Companies.php';
 require 'php/src/PostingPolicy.php';
+require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 
 use OpenAccountingBlock\Ledger;
@@ -108,6 +110,9 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
     <tr><td><code>postDraft(string $id): void</code></td><td>Post a draft. Accounts are checked again at this moment: one may have been switched off, or become a header, since.</td></tr>
     <tr><td><code>reverse(string $id, bool $viaDocument = false): string</code></td><td>Write the mirror entry at the original's date and return its id. Posted entries only, once. A manual entry can be reversed by a person; an entry from a document only by its document (<code>$viaDocument = true</code>).</td></tr>
     <tr><td><code>amend(string $id, array $replacement, string $reason): string</code></td><td>Reverse a posted manual entry and post the replacement, linked, with the reason. Returns the new entry's id. A blank reason is refused.</td></tr>
+    <tr><td><code>addCompany(array $company): string</code></td><td>Add a company: <code>id</code>, <code>name</code> and an optional three-letter <code>currency</code>. A new ledger already has the company <code>default</code>. Refused with <code>bad_company</code> or <code>duplicate_company</code>.</td></tr>
+    <tr><td><code>company(string $id): CompanyBooks</code></td><td>The books of one company, with the same methods as the ledger. Accounts, codes, roles, entry keys, reports and posting modes are that company's alone. An unknown company is refused with <code>unknown_company</code>. Methods called on <code>$ledger</code> itself mean the <code>default</code> company.</td></tr>
+    <tr><td><code>companies(): array</code></td><td>Every company: id, name, currency, active.</td></tr>
     <tr><td><code>setPostingMode(string $kind, string $mode): void</code></td><td>For one kind of document (<code>sales</code>, <code>sale_returns</code>, <code>purchases</code>, <code>purchase_returns</code>, <code>payments</code>, <code>expenses</code>, <code>deposits</code>, <code>transfers</code>) choose <code>auto</code> (post by itself) or <code>draft</code> (wait for a person). Refused with <code>unknown_kind</code> or <code>bad_mode</code>.</td></tr>
     <tr><td><code>setAutomation(bool $enabled, ?string $baselineDate = null): void</code></td><td>The one switch for all automatic posting, and an optional baseline: documents dated before it are not recorded. The baseline day itself is recorded. A bad date is refused (<code>bad_date</code>).</td></tr>
     <tr><td><code>policyFor(string $kind, string $date): string</code></td><td>What the document layer should do with a new entry: <code>posted</code>, <code>draft</code> or <code>skipped</code>. Pass the answer as the entry's <code>status</code>; on <code>skipped</code> record nothing. Reversals ignore this: a reversal of a posted entry always posts.</td></tr>
@@ -175,6 +180,10 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
     <tr><td><code>bad_pack</code></td><td>A pack without a codes map, an empty tax code, or an unknown bundled file name</td><td>Fix the pack file</td></tr>
     <tr><td><code>unknown_kind</code></td><td>A posting mode or policy asked for a kind of document that is not listed</td><td>Use one of the eight kinds</td></tr>
     <tr><td><code>bad_mode</code></td><td>A posting mode other than <code>auto</code> or <code>draft</code></td><td>Use <code>auto</code> or <code>draft</code></td></tr>
+    <tr><td><code>cross_company</code></td><td>An entry names an account that belongs to another company</td><td>Post to the entry's own company accounts; link two companies with two entries</td></tr>
+    <tr><td><code>unknown_company</code></td><td>A company scope that does not exist</td><td>Add the company first with <code>addCompany()</code></td></tr>
+    <tr><td><code>duplicate_company</code></td><td>Adding a company whose id is taken</td><td>Choose another id</td></tr>
+    <tr><td><code>bad_company</code></td><td>A company without a valid id or name, or a currency that is not three capital letters</td><td>Fix the company data</td></tr>
     <tr><td><code>bad_document</code></td><td>Import of a file that is not format <code>open-accounting-block</code> version 1</td><td>Run <code>oab validate</code> on it</td></tr>
   </tbody>
 </table></div>

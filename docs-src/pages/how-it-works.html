@@ -49,6 +49,9 @@ r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   re
 <h2>Roles instead of codes</h2>
 <p>The engine needs to know which account is &ldquo;cash&rdquo; or &ldquo;revenue&rdquo;. It looks them up by <b>role</b>, not by account number. You can rename or renumber an account, or move the role to a different account, and nothing is split: entries already posted stay where they were posted, and only new entries use the new account.</p>
 
+<h2>Several companies in one ledger</h2>
+<p>Say two shops share one installation. Both have an account <code>1010 Cash</code>, and both post a sale called <code>sale:1:1</code>. That is fine: each company has its own accounts, its own roles and its own keys, and each balances by itself. An entry never mixes two companies; naming another company's account is refused. A ledger that never adds a company has one, called <code>default</code>, and works as before. Combined reports across companies are planned.</p>
+
 <h2>The same entry never posts twice</h2>
 <p>Every entry carries a <b>key</b> built from where it came from, such as <code>sale:1042:1</code>. Recording the same key again with the same content does nothing. A draft with that key is replaced. A <em>posted</em> entry with that key and different content is a conflict: it is refused and reported, never merged. This makes retries, imports and sync safe to repeat.</p>
 

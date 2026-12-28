@@ -1,0 +1,177 @@
+{
+  "id": "company-same-key-is-independent",
+  "title": "The same entry key in two companies is two independent entries",
+  "why": "Keys are unique per company, so two companies can post their own sale number 1.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-02-01",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-02-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "250.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "250.00"
+          }
+        ]
+      },
+      "result": "created"
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-02-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "250.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "250.00"
+          }
+        ]
+      },
+      "result": "unchanged"
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-02-01",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "999.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "999.00"
+          }
+        ]
+      },
+      "result": "created",
+      "error": "key_conflict"
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-a",
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1010": "250.00",
+        "4010": "-250.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "count_entries",
+      "company": "co-a",
+      "count": 1
+    },
+    {
+      "op": "count_entries",
+      "company": "co-b",
+      "count": 1
+    }
+  ]
+}
