@@ -3,13 +3,13 @@
 > A small, exact double-entry ledger you can run anywhere, hand to an AI safely, and export in a standard format.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-specification-orange)](#status)
+[![Status](https://img.shields.io/badge/status-early-orange)](#status)
 [![Tests](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml/badge.svg)](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml)
 [![Last commit](https://img.shields.io/github/last-commit/fentonmartin/open-accounting-block)](https://github.com/fentonmartin/open-accounting-block/commits/main)
 
 ## Status
 
-Specification phase. The ledger engine is not released. What exists and works today is the exchange format, a reference checker, the AI pack and the documentation site. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md).
+Early. The core engine works and is tested: accounts and roles, drafts and posted entries, reversal and amendment, idempotent keys, trial balance, and import and export of the exchange format. Around it are the exchange format, a reference checker, the AI pack and the documentation site. Cost of goods, tax, document adapters, full reports, the health checker, assets, reconciliation and sync are not built. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md).
 
 ## Purpose
 
@@ -24,14 +24,16 @@ The rules come from running a live ledger: a posted entry is never edited or del
 | Path | Holds |
 |---|---|
 | [spec/](spec/) | Concepts, the exchange format, sync, the feature list, the JSON schema, a worked example |
-| [src/](src/), [cli/](cli/) | Reference checker and trial balance. Plain JavaScript, no dependencies |
+| [php/](php/) | The core engine: PHP 8.1 or newer, PDO with SQLite, no other dependency |
+| [src/](src/), [cli/](cli/) | Reference checker and trial balance for exchange files. Plain JavaScript, no dependencies |
+| [spec/conformance/](spec/conformance/) | Cases any implementation can run to prove it posts the same books |
 | [ai/](ai/) | Agent contract, Hermes skill, nine ready prompts |
 | [docs-src/](docs-src/), [docs/](docs/) | Source and built output of the documentation site (GitHub Pages) |
 | [test/](test/) | Tests for the checker, the fixture, the docs and the repository rules |
 
 ## Quick start
 
-Needs Node 18 or newer.
+Needs Node 18 or newer for the checker, and PHP 8.1 or newer with `pdo_sqlite` for the engine.
 
 ```
 git clone https://github.com/fentonmartin/open-accounting-block.git
@@ -39,6 +41,7 @@ cd open-accounting-block
 npm test
 node cli/oab.mjs validate spec/fixtures/minimal-shop.json
 node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json
+php php/tests/conformance.php
 ```
 
 ## Documentation
@@ -54,7 +57,7 @@ Paste [ai/agent-contract.md](ai/agent-contract.md) into any assistant, attach an
 | Step | Scope | Status |
 |---|---|---|
 | 0 | Specification, exchange format, checker, AI pack, docs | Done |
-| 1 | Core engine: accounts, entries, reversal, idempotency, trial balance, conformance fixtures | Planned |
+| 1 | Core engine: accounts, entries, reversal, idempotency, trial balance, import and export, conformance cases | Done |
 | 2 | Document adapters, cost of goods, tax | Planned |
 | 3 | Reports, ledger health, year close | Planned |
 | 4 | Fixed assets, cash and bank, reconciliation | Planned |

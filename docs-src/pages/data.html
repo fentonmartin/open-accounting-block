@@ -24,6 +24,7 @@
   ]
 }</code></pre>
 <p>Amounts are decimal strings. Every entry carries an idempotency <code>key</code> made from its source, so importing the same entry twice never doubles it.</p>
+<p>The PHP engine exports and imports this format, with a dry run that reports what would happen without writing. Importing is by key: an entry already held is left unchanged, a draft is replaced, and a posted entry that differs is a conflict that is reported and never merged.</p>
 <p>Download: <a href="downloads/exchange-1.schema.json">JSON schema</a> &middot; <a href="downloads/minimal-shop.json">worked example</a> &middot; <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/exchange-format.md" target="_blank" rel="noopener">full specification</a></p>
 
 <h2>Export and migrate</h2>
@@ -47,4 +48,5 @@
 <li>A dry run shows what would happen first.</li>
 </ul>
 <p>Four operations make the contract: <code>changes(since)</code>, <code>apply(batch)</code>, <code>snapshot()</code>, <code>health()</code>. Both sides run the same fixtures: a source document goes in, exactly the same entries must come out. That is how two codebases stay one behaviour.</p>
+<p>The first twenty cases are written and run today (<a href="https://github.com/fentonmartin/open-accounting-block/tree/main/spec/conformance" target="_blank" rel="noopener">spec/conformance</a>): a balanced entry posts, an unbalanced one is refused, a reversal nets to zero once, a role moves without splitting history, and so on. They cover the ledger itself. Cases for documents (a sale, a purchase) come with the adapters.</p>
 </div></section>

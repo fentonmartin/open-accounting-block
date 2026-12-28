@@ -56,13 +56,13 @@
   <p class="group-intro">The map every report is read from.</p>
   <div class="feat-list">
     <div class="feat" id="f-A1">
-      <div class="feat-top"><h3><span class="id">A1</span>Account tree</h3><span class="pill">planned</span></div>
+      <div class="feat-top"><h3><span class="id">A1</span>Account tree</h3><span class="pill available">available</span></div>
       <p>Five account types, header and posting accounts, children that keep their parent's type.</p>
       <p class="why"><b>Why.</b> Posting on a header makes a report count it twice or lose it. A child of another type moves money between statements.</p>
     </div>
     <div class="feat" id="f-A2">
-      <div class="feat-top"><h3><span class="id">A2</span>Roles, not codes</h3><span class="pill">planned</span></div>
-      <p>The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role.</p>
+      <div class="feat-top"><h3><span class="id">A2</span>Roles, not codes</h3><span class="pill available">available</span></div>
+      <p>The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role. A role moves to another account without touching history.</p>
       <p class="why"><b>Why.</b> A business renames and recodes accounts. Following codes would split history; following roles does not.</p>
     </div>
     <div class="feat" id="f-A3">
@@ -83,22 +83,22 @@
   <p class="group-intro">The ledger itself.</p>
   <div class="feat-list">
     <div class="feat" id="f-B1">
-      <div class="feat-top"><h3><span class="id">B1</span>Manual entries with a balance check</h3><span class="pill">planned</span></div>
+      <div class="feat-top"><h3><span class="id">B1</span>Manual entries with a balance check</h3><span class="pill available">available</span></div>
       <p>Debits equal credits or the entry is refused, drafts included.</p>
       <p class="why"><b>Why.</b> An unbalanced entry is the root of most wrong reports.</p>
     </div>
     <div class="feat" id="f-B2">
-      <div class="feat-top"><h3><span class="id">B2</span>Draft and posted</h3><span class="pill">planned</span></div>
+      <div class="feat-top"><h3><span class="id">B2</span>Draft and posted</h3><span class="pill available">available</span></div>
       <p>A draft sits outside every report until a person posts it.</p>
       <p class="why"><b>Why.</b> Lets a document be recorded now and reviewed later without touching the numbers.</p>
     </div>
     <div class="feat" id="f-B3">
-      <div class="feat-top"><h3><span class="id">B3</span>Never edit, never delete</h3><span class="pill">planned</span></div>
-      <p>A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once.</p>
+      <div class="feat-top"><h3><span class="id">B3</span>Never edit, never delete</h3><span class="pill available">available</span></div>
+      <p>A posted entry is corrected by reversing it: every debit and credit swapped, at the original's own date, once. A reversal is never reversed. An entry from a document is reversed only by its document.</p>
       <p class="why"><b>Why.</b> The period the mistake was in nets to zero, the trail stays, and an auditor can follow it.</p>
     </div>
     <div class="feat" id="f-B4">
-      <div class="feat-top"><h3><span class="id">B4</span>Amend with a reason</h3><span class="pill">planned</span></div>
+      <div class="feat-top"><h3><span class="id">B4</span>Amend with a reason</h3><span class="pill available">available</span></div>
       <p>Reverse the old entry, post the corrected one, link them, and record why.</p>
       <p class="why"><b>Why.</b> A correction without a reason is a hole in the trail.</p>
     </div>
@@ -108,7 +108,7 @@
       <p class="why"><b>Why.</b> Reports never show a half-updated document, and a delete nets the books to zero.</p>
     </div>
     <div class="feat" id="f-B6">
-      <div class="feat-top"><h3><span class="id">B6</span>Idempotency keys</h3><span class="pill">planned</span></div>
+      <div class="feat-top"><h3><span class="id">B6</span>Idempotency keys</h3><span class="pill available">available</span></div>
       <p>Every entry carries a key made from its source. The same source never posts twice.</p>
       <p class="why"><b>Why.</b> Retries, imports and sync must be safe to repeat.</p>
     </div>
@@ -345,7 +345,7 @@
   <div class="feat-list">
     <div class="feat" id="f-L1">
       <div class="feat-top"><h3><span class="id">L1</span>Exchange format v1</h3><span class="pill available">available</span></div>
-      <p>One JSON document for the whole ledger, with a schema, a worked example and a reference checker.</p>
+      <p>One JSON document for the whole ledger, with a schema, a worked example, a reference checker, and import and export (with a dry run) in the PHP engine.</p>
       <p class="why"><b>Why.</b> Migration should never depend on a vendor.</p>
     </div>
     <div class="feat" id="f-L2">
@@ -423,7 +423,7 @@
 <footer class="oss-foot">
   <p class="oss-title">Open source</p>
   <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
-  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.5</p>
 </footer>
 </div></div>
 <script src="assets/docs.js"></script>

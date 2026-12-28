@@ -49,7 +49,7 @@
   <p class="hero-sub">What runs today, where the engine is meant to run, and how to keep your data safe.</p>
 </div></section>
 
-<section class="wrap narrow"><p class="notice"><strong>Status.</strong> The ledger engine is not released. The install targets below are design goals, not downloads. The checker, the exchange format and the AI pack work now.</p></section>
+<section class="wrap narrow"><p class="notice"><strong>Status.</strong> The core engine runs from a cloned folder today. There is no packaged release and no web interface yet; the install targets below that need one are design goals.</p></section>
 
 <section class="sec wrap"><div class="prose">
 <h2>Available today</h2>
@@ -59,11 +59,34 @@ cd open-accounting-block
 npm test
 node cli/oab.mjs validate spec/fixtures/minimal-shop.json
 node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json --as-of 2026-01-31</code></pre>
+<p>The PHP engine needs PHP 8.1 or newer with the SQLite extension (<code>pdo_sqlite</code>). Check that it passes on your machine:</p>
+<pre><code>php php/tests/unit.php
+php php/tests/conformance.php</code></pre>
+<p>Use it from your own PHP code. One file is the whole database; leave the argument out for a throwaway in-memory ledger.</p>
+<pre><code>require 'php/src/LedgerException.php';
+require 'php/src/Money.php';
+require 'php/src/Ledger.php';
+
+$ledger = new OpenAccountingBlock\Ledger('sqlite:/path/outside/the/web/root/books.sqlite');
+$ledger-&gt;addAccount(['id' =&gt; 'a-1010', 'code' =&gt; '1010', 'name' =&gt; 'Cash', 'type' =&gt; 'asset', 'role' =&gt; 'cash']);
+$ledger-&gt;addAccount(['id' =&gt; 'a-3100', 'code' =&gt; '3100', 'name' =&gt; 'Owner Capital', 'type' =&gt; 'equity', 'role' =&gt; 'equity']);
+$ledger-&gt;record([
+    'key' =&gt; 'manual:1:1', 'date' =&gt; '2026-01-02',
+    'lines' =&gt; [
+        ['account' =&gt; 'a-1010', 'debit' =&gt; '1000.00', 'credit' =&gt; '0'],
+        ['account' =&gt; 'a-3100', 'debit' =&gt; '0', 'credit' =&gt; '1000.00'],
+    ],
+]);
+print_r($ledger-&gt;trialBalance());
+
+// To bring in a file instead: a dry run first, then for real.
+// $report = $ledger-&gt;import(json_decode(file_get_contents('export.json'), true), true);</code></pre>
+<p>Running <code>record</code> twice with the same key does nothing the second time. A posted entry is corrected with <code>reverse()</code> or <code>amend()</code>; it is never edited. The refusals and their codes are listed in the <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/conformance/README.md" target="_blank" rel="noopener">conformance guide</a>.</p>
 <p><code>validate</code> exits 0 when a file is safe to import and 1 when it is not, and prints the path of each problem. <code>trial-balance</code> counts posted entries only.</p>
 <p>To read these docs offline: <code>npm run serve:docs</code>, then open <code>http://localhost:8080</code>.</p>
 
-<h2>Where the engine is meant to run</h2>
-<p>Design targets. All of them mean one folder, one data file, and nothing else to operate: no queue worker, no build step, no external service. A scheduled task is optional and only runs the nightly check.</p>
+<h2>Where it is meant to run</h2>
+<p>The engine is one PHP folder and one SQLite file, so every target below is the same thing in a different place. Only the engine runs today; a web page on top of it and the other targets are design goals. All of them mean one folder, one data file, and nothing else to operate: no queue worker, no build step, no external service. A scheduled task is optional and only runs the nightly check.</p>
 </div>
 <div class="tbl-wrap"><table class="tbl">
   <thead><tr><th>Target</th><th>How</th><th>Needs</th></tr></thead>
@@ -98,7 +121,7 @@ node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json --as-of 2026-01-3
 <footer class="oss-foot">
   <p class="oss-title">Open source</p>
   <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
-  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.5</p>
 </footer>
 </div></div>
 <script src="assets/docs.js"></script>
