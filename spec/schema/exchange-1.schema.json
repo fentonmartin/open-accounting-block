@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fentonmartin.github.io/open-accounting-block/downloads/exchange-1.schema.json",
+  "$id": "https://fen.my.id/open-accounting-block/downloads/exchange-1.schema.json",
   "title": "open-accounting-block exchange format, version 1",
   "description": "Structural contract. Balance, reversal and header-account rules cannot be expressed here; run `node cli/oab.mjs validate` for those.",
   "type": "object",

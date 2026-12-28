@@ -43,7 +43,7 @@ node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json
 
 ## Documentation
 
-The site is static and lives in `docs/`: features and why each exists, use cases, install, data and sync, AI, and how to report an issue. Read it at https://fentonmartin.github.io/open-accounting-block/ once GitHub Pages is enabled for the `docs/` folder, or locally with `npm run serve:docs`. After changing `docs-src/`, `spec/features.json` or `ai/`, run `npm run build:docs`.
+The site is static and lives in `docs/`: features and why each exists, use cases, install, data and sync, AI, and how to report an issue. Read it at https://fen.my.id/open-accounting-block/ or locally with `npm run serve:docs`. After changing `docs-src/`, `spec/features.json` or `ai/`, run `npm run build:docs`.
 
 ## Use it with an AI
 
