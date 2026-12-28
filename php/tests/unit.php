@@ -487,5 +487,23 @@ t('sale cost: the three-entry sale of the worked example, then a return and a de
     refuses('bad_amount', fn () => \OpenAccountingBlock\Sale::entries($ledger, ['date' => '2026-01-10', 'total' => '1.00', 'cost' => '-1']));
 });
 
+t('purchase: received posts, ordered does not, a return credits inventory', function () {
+    $ledger = new Ledger();
+    $ledger->addAccount(['id' => 'inv', 'code' => '1200', 'name' => 'Inventory', 'type' => 'asset', 'role' => 'inventory']);
+    $ledger->addAccount(['id' => 'ap', 'code' => '2100', 'name' => 'Payable', 'type' => 'liability', 'role' => 'payable']);
+    $p = ['date' => '2026-02-01', 'total' => '1110000.00', 'tax' => '110000.00', 'status' => 'received'];
+    $docs = $ledger->documents();
+    eq(\OpenAccountingBlock\Purchase::entries($ledger, ['status' => 'ordered'] + $p), []);
+    eq($docs->sync('purchases', '1', 1, \OpenAccountingBlock\Purchase::entries($ledger, $p))['created'], 1);
+    eq($docs->sync('purchases', '1', 2, \OpenAccountingBlock\Purchase::entries($ledger, ['status' => 'ordered'] + $p))['reversed'], 1);
+    eq($docs->sync('purchases', '1', 3, \OpenAccountingBlock\Purchase::entries($ledger, $p))['created'], 1);
+    $r = ['date' => '2026-02-05', 'total' => '222000.00', 'status' => 'completed'];
+    eq($docs->sync('purchase_returns', '1', 1, \OpenAccountingBlock\Purchase::returnEntries($ledger, $r))['created'], 1);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['1200'], '888000.00');
+    eq($tb['2100'], '-888000.00');
+    refuses('role_missing', fn () => \OpenAccountingBlock\Purchase::entries(new Ledger(), $p));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

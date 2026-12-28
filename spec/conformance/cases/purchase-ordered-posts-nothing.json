@@ -1,0 +1,42 @@
+{
+  "id": "purchase-ordered-posts-nothing",
+  "title": "An ordered purchase posts nothing",
+  "why": "An order is a promise, not stock. Only a received purchase posts.",
+  "accounts": [
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "1110000.00",
+        "status": "ordered"
+      },
+      "expect": []
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "5.00"
+      },
+      "expect": []
+    }
+  ]
+}

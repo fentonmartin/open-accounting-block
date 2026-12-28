@@ -1,0 +1,58 @@
+{
+  "id": "purchase-return-credits-inventory",
+  "title": "A purchase return credits inventory",
+  "why": "Dr payable / Cr inventory, only when the return is completed.",
+  "accounts": [
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase_return",
+      "document": {
+        "date": "2026-02-05",
+        "total": "222000.00",
+        "status": "completed"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "payable",
+              "222000.00",
+              "0"
+            ],
+            [
+              "inventory",
+              "0",
+              "222000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase_return",
+      "document": {
+        "date": "2026-02-05",
+        "total": "222000.00",
+        "status": "pending"
+      },
+      "expect": []
+    }
+  ]
+}

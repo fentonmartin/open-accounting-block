@@ -1,0 +1,66 @@
+{
+  "id": "purchase-edit-reposts-at-document-date",
+  "title": "An edit reposts at the document date",
+  "why": "Changing the total reverses the old entry and posts the new one on the date given.",
+  "accounts": [
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_purchase",
+      "kind": "purchase",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-02-01",
+        "total": "1110000.00",
+        "status": "received"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_purchase",
+      "kind": "purchase",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-02-03",
+        "total": "1000000.00",
+        "status": "received"
+      },
+      "result": {
+        "reposted": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-02-02",
+      "balances": {
+        "1200": "0.00",
+        "2100": "0.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1200": "1000000.00",
+        "2100": "-1000000.00"
+      }
+    }
+  ]
+}

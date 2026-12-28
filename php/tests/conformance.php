@@ -10,6 +10,7 @@ require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
+use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
@@ -291,6 +292,36 @@ function run_case(array $c): void
                         if (($got[$k] ?? null) !== $n) {
                             throw new RuntimeException("sale result $k: expected $n, got " . json_encode($got));
                         }
+                    }
+                    break;
+                case 'check_purchase_entries':
+                case 'sync_purchase':
+                    $made = $s['kind'] === 'purchase' ? Purchase::entries($sc, $s['document']) : Purchase::returnEntries($sc, $s['document']);
+                    if ($s['op'] === 'sync_purchase') {
+                        $got = $sc->documents()->sync($s['kind'] === 'purchase' ? 'purchases' : 'purchase_returns', (string) $s['id'], $s['revision'], $made);
+                        foreach ($s['result'] ?? [] as $k => $n) {
+                            if (($got[$k] ?? null) !== $n) {
+                                throw new RuntimeException("purchase result $k: expected $n, got " . json_encode($got));
+                            }
+                        }
+                        break;
+                    }
+                    $got = [];
+                    foreach ($made as $e) {
+                        $lines = [];
+                        foreach ($e['lines'] as $ln) {
+                            $role = null;
+                            foreach (['inventory', 'payable'] as $r) {
+                                if (($sc->accountByRole($r)['id'] ?? null) === $ln['account']) {
+                                    $role = $r;
+                                }
+                            }
+                            $lines[] = [$role, $ln['debit'], $ln['credit']];
+                        }
+                        $got[] = ['lines' => $lines];
+                    }
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('purchase entries ' . json_encode($got) . ' != ' . json_encode($s['expect']));
                     }
                     break;
                 case 'check_intercompany':

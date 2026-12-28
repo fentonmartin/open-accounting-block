@@ -127,7 +127,8 @@
         "name": "Purchases and purchase returns",
         "what": "A purchase posts when it is received, not when it is ordered. A return credits inventory.",
         "why": "An order is a promise, not stock. Inventory should show what is on the shelf.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/purchase-status-change-reverses.json"
       },
       {
         "id": "C3",

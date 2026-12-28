@@ -1,0 +1,118 @@
+{
+  "id": "purchase-refusals-and-two-companies",
+  "title": "Purchase refusals, with roles per company",
+  "why": "A bad date, a bad or negative total, a company without the roles. Another company with the roles is not affected.",
+  "accounts": [
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "ap",
+      "code": "2100",
+      "name": "Payable",
+      "type": "liability",
+      "role": "payable"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "total": "1.00",
+        "status": "received"
+      },
+      "error": "bad_date"
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "x",
+        "status": "received"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "-1.00",
+        "status": "received"
+      },
+      "error": "bad_amount"
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "b-inv",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "1110000.00",
+        "status": "received"
+      },
+      "error": "role_missing",
+      "company": "co-b"
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "1110000.00",
+        "status": "received"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "inventory",
+              "1110000.00",
+              "0"
+            ],
+            [
+              "payable",
+              "0",
+              "1110000.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_purchase_entries",
+      "kind": "purchase",
+      "document": {
+        "date": "2026-02-01",
+        "total": "1110000.00",
+        "status": "ordered"
+      },
+      "expect": [],
+      "company": "co-b"
+    }
+  ]
+}
