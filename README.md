@@ -1,63 +1,145 @@
-# open-accounting-block
+# Open Accounting Block
 
-> A small, exact double-entry ledger you can run anywhere, hand to an AI safely, and export in a standard format.
+[![Release](https://img.shields.io/github/v/release/fentonmartin/open-accounting-block?style=flat-square&color=111111)](https://github.com/fentonmartin/open-accounting-block/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](LICENSE)
+[![CI](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml/badge.svg)](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml)
+![PHP](https://img.shields.io/badge/php-%3E%3D8.1-777BB4?style=flat-square&logo=php&logoColor=white)
+![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/runtime-no%20dependencies-brightgreen?style=flat-square)
+![Status](https://img.shields.io/badge/status-early-orange?style=flat-square)
+[![Docs](https://img.shields.io/badge/docs-fen.my.id%2Fopen--accounting--block-111111?style=flat-square)](https://fen.my.id/open-accounting-block/)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-early-orange)](#status)
-[![Tests](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml/badge.svg)](https://github.com/fentonmartin/open-accounting-block/actions/workflows/test.yml)
-[![Last commit](https://img.shields.io/github/last-commit/fentonmartin/open-accounting-block)](https://github.com/fentonmartin/open-accounting-block/commits/main)
+A small, exact double-entry ledger designed for **small businesses and the developers behind them**: run it on your own computer or on ordinary hosting, hand it to an AI assistant safely, and take your books with you in one standard file. No account, no cloud, no lock-in.
+
+**Docs:** https://fen.my.id/open-accounting-block/
+
+![Open Accounting Block](docs/screenshot.png)
+
+Part of **open-\***, a collection of free, open source tools by Fenton Martin. Use, modify and share them under the [MIT License](LICENSE).
+
+> A posted entry is never edited or deleted, only reversed. Money is an exact decimal string. The same source never posts twice. An assistant proposes; a person posts.
 
 ## Status
 
-Early. The core engine works and is tested: accounts and roles, drafts and posted entries, reversal and amendment, idempotent keys, trial balance, and import and export of the exchange format. Around it are the exchange format, a reference checker, the AI pack and the documentation site. Cost of goods, tax, document adapters, full reports, the health checker, assets, reconciliation and sync are not built. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md).
+Early. The core engine works and is tested. Cost of goods, tax, document adapters, full reports, the health checker, fixed assets, bank reconciliation and sync are specified and **not built yet**. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md) and on the [features page](https://fen.my.id/open-accounting-block/features.html). A feature is marked available only when a test in this repository proves it.
 
-## Purpose
+## What it does
 
-Small businesses need books they can trust, and they need to be able to leave. This project defines a double-entry ledger with the parts a small business uses (chart of accounts, journal entries, entries from sales, purchases and payments, cost of goods, tax, reports, fixed assets, bank reconciliation, and a checker that explains problems in plain words) and one standard file to move it anywhere.
+1. **Keeps the books.** A chart of accounts, journal entries in draft or posted state, and a trial balance that counts posted entries only.
+2. **Corrects without erasing.** A mistake is answered by a reversal at the original date, or an amendment that records why. Nothing is edited in place, so the trail is complete.
+3. **Moves anywhere.** The whole ledger leaves as one JSON file, with a schema and a checker, and comes back in with a dry run first.
 
-It is built to sit behind another application, for example a point of sale, or to run alone. It stays small: one folder, one data file, no build step, no external service.
+## Features
 
-The rules come from running a live ledger: a posted entry is never edited or deleted, only reversed; money is an exact decimal string; the same source never posts twice; an assistant proposes and a person posts.
+- **Accounts and roles.** Five account types, header and posting accounts, children that keep their parent's type. The engine finds *cash*, *receivable*, *revenue* and the others by role, not by code, so renaming an account never splits history.
+- **Drafts and posting.** A draft is outside every report until a person posts it. Every entry must balance, drafts included.
+- **Reversal and amendment.** Reverse once, at the entry's own date. Amend with a required reason. An entry a document produced is corrected on its document.
+- **Idempotent keys.** Every entry has a key made from its source. The same key and content is `unchanged`, a draft is `replaced`, a posted entry that differs is a conflict, never a merge.
+- **Exact money.** Decimal strings in, integers of millionths inside. No floats, ever. Amounts beyond 64-bit are refused.
+- **Exchange format v1.** A JSON schema, a worked example, a reference checker (`oab validate`) and import and export with a dry run.
+- **Conformance cases.** Twenty behaviours written as data that any implementation can run, so two systems that pass them post the same books.
+- **AI pack.** A ten-rule agent contract, a Hermes skill and nine prompts that work today against an exchange file.
+- **One folder, one data file.** PHP and SQLite, no queue, no service, no build step.
 
-## What is in this repository
-
-| Path | Holds |
-|---|---|
-| [spec/](spec/) | Concepts, the exchange format, sync, the feature list, the JSON schema, a worked example |
-| [php/](php/) | The core engine: PHP 8.1 or newer, PDO with SQLite, no other dependency |
-| [src/](src/), [cli/](cli/) | Reference checker and trial balance for exchange files. Plain JavaScript, no dependencies |
-| [spec/conformance/](spec/conformance/) | Cases any implementation can run to prove it posts the same books |
-| [ai/](ai/) | Agent contract, Hermes skill, nine ready prompts |
-| [docs-src/](docs-src/), [docs/](docs/) | Source and built output of the documentation site (GitHub Pages) |
-| [test/](test/) | Tests for the checker, the fixture, the docs and the repository rules |
+Planned and not built: document adapters (sale, purchase, payment), cost methods, tax split, full reports, the ledger health checker, year close, fixed assets, bank reconciliation, CSV and plain-text export, sync service, agent tools and approval queue. Details in [spec/features.md](spec/features.md).
 
 ## Quick start
 
-Needs Node 18 or newer for the checker, and PHP 8.1 or newer with `pdo_sqlite` for the engine.
+Needs PHP 8.1 or newer with `pdo_sqlite` for the engine, and Node 18 or newer for the checker.
 
-```
+```bash
 git clone https://github.com/fentonmartin/open-accounting-block.git
 cd open-accounting-block
-npm test
+php php/tests/conformance.php      # 20 behaviours, all must pass
 node cli/oab.mjs validate spec/fixtures/minimal-shop.json
 node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json
-php php/tests/conformance.php
 ```
 
-## Documentation
+Use the engine from your own PHP code. One file is the whole database; leave the argument out for a throwaway in-memory ledger.
 
-The site is static and lives in `docs/`: features and why each exists, use cases, install, data and sync, AI, and how to report an issue. Read it at https://fen.my.id/open-accounting-block/ or locally with `npm run serve:docs`. After changing `docs-src/`, `spec/features.json` or `ai/`, run `npm run build:docs`.
+```php
+require 'php/src/LedgerException.php';
+require 'php/src/Money.php';
+require 'php/src/Ledger.php';
+
+$ledger = new OpenAccountingBlock\Ledger('sqlite:books.sqlite');
+$ledger->addAccount(['id' => 'a-1010', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
+$ledger->addAccount(['id' => 'a-3100', 'code' => '3100', 'name' => 'Owner Capital', 'type' => 'equity', 'role' => 'equity']);
+
+$ledger->record([
+    'key' => 'manual:1:1', 'date' => '2026-01-02',
+    'lines' => [
+        ['account' => 'a-1010', 'debit' => '1000.00', 'credit' => '0'],
+        ['account' => 'a-3100', 'debit' => '0', 'credit' => '1000.00'],
+    ],
+]);   // run it twice: the second time says "unchanged"
+
+print_r($ledger->trialBalance());
+```
+
+Every method, every refusal code and a worked correction are in the [API reference](https://fen.my.id/open-accounting-block/reference.html).
+
+## Command line
+
+The checker works on any exchange file, whichever system made it. Node 18 or newer, no install step.
+
+```bash
+node cli/oab.mjs validate file.json                              # exit 0 = safe to import, 1 = errors listed
+node cli/oab.mjs trial-balance file.json --as-of 2026-01-31      # posted entries only
+```
 
 ## Use it with an AI
 
-Paste [ai/agent-contract.md](ai/agent-contract.md) into any assistant, attach an exchange file, pick a prompt from [ai/prompts/](ai/prompts/). For Hermes, copy [ai/hermes-skill/SKILL.md](ai/hermes-skill/SKILL.md) into your skills folder. The assistant writes drafts only; a person posts.
+Paste [ai/agent-contract.md](ai/agent-contract.md) into any assistant, attach an exchange file, and pick a prompt from [ai/prompts/](ai/prompts/): set up a chart, draft entries from a bank statement, explain a health report, close a month, reconcile, migrate, verify an export, report an issue. For Hermes, copy [ai/hermes-skill/SKILL.md](ai/hermes-skill/SKILL.md) into your skills folder. The assistant writes drafts only; check its file with `oab validate`, then a person posts. Copy-ready versions are on the [AI page](https://fen.my.id/open-accounting-block/ai.html).
+
+## Documentation
+
+| Document | Covers |
+|---|---|
+| [Overview](https://fen.my.id/open-accounting-block/) | What it is, why, and what works today |
+| [How it works](https://fen.my.id/open-accounting-block/how-it-works.html) | Double entry in plain words, drafts, reversal, roles, keys |
+| [Features](https://fen.my.id/open-accounting-block/features.html) | Every feature, why it exists, available or planned |
+| [Use cases](https://fen.my.id/open-accounting-block/use-cases.html) | A shop, a bookkeeper, a bank statement, a migration, a sync, an audit |
+| [Install](https://fen.my.id/open-accounting-block/install.html) | What runs today, planned targets, backup and update |
+| [API reference](https://fen.my.id/open-accounting-block/reference.html) | Every method and refusal code of the PHP engine |
+| [Data and sync](https://fen.my.id/open-accounting-block/data.html) | Exchange format, export, migration, sync contract |
+| [AI](https://fen.my.id/open-accounting-block/ai.html) | Agent contract, Hermes skill, prompts |
+| [Support](https://fen.my.id/open-accounting-block/support.html) | How to report an issue, FAQ |
+| [spec/](spec/) | Concepts, exchange format, sync, conformance cases, JSON schema |
+
+## Development
+
+Plain PHP, plain JavaScript modules, plain HTML and CSS. No framework, no bundler, no runtime dependencies. The docs site is built by one script with no packages.
+
+```bash
+npm test               # node:test, Node 18+: checker, docs, repository rules, and the PHP engine when PHP is installed
+npm run test:php       # the PHP unit tests and the conformance cases only
+npm run build:docs     # rebuild docs/ from docs-src/, spec/features.json and ai/
+npm run serve:docs     # the site on http://localhost:8080
+```
+
+A change to a posting rule starts as a conformance case, watched failing, then the code. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+
+## How it is organised
+
+```
+php/src/               Money.php (exact money), Ledger.php (the engine), LedgerException.php
+php/tests/             unit.php, conformance.php
+spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
+src/, cli/             reference checker and trial balance for exchange files (JavaScript)
+ai/                    agent contract, Hermes skill, prompts
+docs-src/, docs/       the documentation site: sources and the built output served by GitHub Pages
+scripts/               build-docs.mjs, serve-docs.mjs
+test/                  node:test suites
+fonts/                 Plus Jakarta Sans and Inter (SIL OFL 1.1, from Fontsource), under docs/fonts
+```
 
 ## Roadmap
 
 | Step | Scope | Status |
 |---|---|---|
 | 0 | Specification, exchange format, checker, AI pack, docs | Done |
-| 1 | Core engine: accounts, entries, reversal, idempotency, trial balance, import and export, conformance cases | Done |
+| 1 | Core engine, import and export, conformance cases | Done |
 | 2 | Document adapters, cost of goods, tax | Planned |
 | 3 | Reports, ledger health, year close | Planned |
 | 4 | Fixed assets, cash and bank, reconciliation | Planned |
@@ -70,7 +152,7 @@ No tax or legal advice. No payroll. No invoicing front end in the first releases
 
 ## Safety
 
-No credentials, tokens or personal data belong in this repository, in an issue, or in a fixture. All sample data is synthetic. Report security problems privately, see [SECURITY.md](SECURITY.md).
+No credentials, tokens or personal data belong in this repository, in an issue, or in a fixture. All sample data is synthetic. Report security problems privately, see [SECURITY.md](SECURITY.md). This software is provided as is; where a rule depends on policy (cost method, tax-inclusive prices, what to capitalise) your accountant decides.
 
 ## License
 
