@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Profit and loss, balance sheet: `Reports::profitAndLoss()` (income less expense for a period, the year-close entry left out), `Reports::balanceSheet()` (every asset, liability and equity account with its balance, zero included, the year close counted, profit not yet closed shown apart so assets equal liabilities plus equity) and `Reports::text()` for a plain-text version. `trialBalance()` gains an include-zero option. Four conformance cases (`check_profit_loss`, `check_balance_sheet`, one with two companies), a unit test. Features F2 and F3 are available.
+
 - Tax summary and tax-filing report: `Tax::lineTax()`, `Tax::documentTax()`, `Tax::summary()` (output, input and net tax over completed sales, received sale returns, received purchases and completed purchase returns; discounted unit price x quantity x rate, capped at the document total) and `Tax::filing()` (balances grouped by the pack's tax code, untagged apart, subtotal formulas as data). Seven conformance cases (`tax_summary`, `tax_matches_ledger`, `check_tax_filing`, one with two companies) prove the summary equals the ledger's tax payable movement; a unit test. Features E1, E2 and E3 are available.
 
 - Oversold coverage and cost trace: `Costing\\Oversold` flags units sold before the purchase that stocks them (priced at the time, not restated) and `cover()` takes them from the layers; `Sale::cover()` reposts the cost at the sale date. `Costing\\Trace` and `Sale::trace()` show, for one sale, each line's cost source, linked expenses and every entry it produced. Eleven conformance cases (`check_oversold`, `check_trace`, `cover_sale`, `trace_sale`, one with two companies), a unit test. Features D5 and D6 are available.

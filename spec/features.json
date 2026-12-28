@@ -268,14 +268,16 @@
         "name": "Profit and loss",
         "what": "Income less expenses for a period, year close excluded.",
         "why": "What the business earned.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/report-profit-loss-worked-example.json"
       },
       {
         "id": "F3",
         "name": "Balance sheet",
         "what": "Every asset, liability and equity account with its balance on a date, zero included.",
         "why": "What the business owns and owes.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/report-balance-sheet-balances.json"
       },
       {
         "id": "F4",

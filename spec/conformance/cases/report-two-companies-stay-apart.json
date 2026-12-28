@@ -1,0 +1,310 @@
+{
+  "id": "report-two-companies-stay-apart",
+  "title": "Reports read one company only",
+  "why": "The year close of one company must not hide the profit of the other.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "acash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "apay",
+        "code": "2010",
+        "name": "Payable",
+        "type": "liability"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "acap",
+        "code": "3010",
+        "name": "Capital",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "arev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "ax",
+        "code": "5010",
+        "name": "Cost",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "bcash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "bpay",
+        "code": "2010",
+        "name": "Payable",
+        "type": "liability"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "bcap",
+        "code": "3010",
+        "name": "Capital",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "brev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "bx",
+        "code": "5010",
+        "name": "Cost",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "acash",
+            "debit": "500",
+            "credit": "0"
+          },
+          {
+            "account": "acap",
+            "debit": "0",
+            "credit": "500"
+          }
+        ]
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-02-01",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "acash",
+            "debit": "200",
+            "credit": "0"
+          },
+          {
+            "account": "arev",
+            "debit": "0",
+            "credit": "200"
+          }
+        ]
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "close",
+        "date": "2026-12-31",
+        "memo": "close",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "arev",
+            "debit": "200",
+            "credit": "0"
+          },
+          {
+            "account": "acap",
+            "debit": "0",
+            "credit": "200"
+          }
+        ],
+        "source": {
+          "kind": "year_close",
+          "id": "2026"
+        }
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "bcash",
+            "debit": "900",
+            "credit": "0"
+          },
+          {
+            "account": "bcap",
+            "debit": "0",
+            "credit": "900"
+          }
+        ]
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-02-01",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "bcash",
+            "debit": "50",
+            "credit": "0"
+          },
+          {
+            "account": "brev",
+            "debit": "0",
+            "credit": "50"
+          }
+        ]
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "check_profit_loss",
+      "company": "co-a",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "expect": {
+        "income": {
+          "4010": "200.00"
+        },
+        "expense": {},
+        "total_income": "200.00",
+        "total_expense": "0.00",
+        "net_profit": "200.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "company": "co-b",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "expect": {
+        "income": {
+          "4010": "50.00"
+        },
+        "expense": {},
+        "total_income": "50.00",
+        "total_expense": "0.00",
+        "net_profit": "50.00"
+      }
+    },
+    {
+      "op": "check_balance_sheet",
+      "company": "co-a",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "700.00"
+        },
+        "liabilities": {
+          "2010": "0.00"
+        },
+        "equity": {
+          "3010": "700.00"
+        },
+        "current_year_profit": "0.00",
+        "total_assets": "700.00",
+        "total_liabilities": "0.00",
+        "total_equity": "700.00",
+        "balanced": true
+      }
+    },
+    {
+      "op": "check_balance_sheet",
+      "company": "co-b",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "950.00"
+        },
+        "liabilities": {
+          "2010": "0.00"
+        },
+        "equity": {
+          "3010": "900.00"
+        },
+        "current_year_profit": "50.00",
+        "total_assets": "950.00",
+        "total_liabilities": "0.00",
+        "total_equity": "950.00",
+        "balanced": true
+      }
+    }
+  ]
+}

@@ -22,6 +22,7 @@ use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
+use OpenAccountingBlock\Reports;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -41,7 +42,7 @@ function run_case(array $c): void
         return is_string($v) && str_starts_with($v, '$') ? ($vars[substr($v, 1)] ?? $v) : $v;
     };
     $tb = function (array $t, $view = null) use ($l) {
-        $r = ($view ?? $l)->trialBalance($t['as_of'] ?? null);
+        $r = ($view ?? $l)->trialBalance($t['as_of'] ?? null, $t['include_zero'] ?? false);
         $got = [];
         foreach ($r['rows'] as $row) {
             $got[$row['code']] = $row['balance'];
@@ -299,6 +300,20 @@ function run_case(array $c): void
                     }
                     if ($got !== $s['expect_output_tax'] || Money::format($payable) !== $got) {
                         throw new RuntimeException("output tax $got, ledger tax payable " . Money::format($payable) . ", expected {$s['expect_output_tax']}");
+                    }
+                    break;
+                case 'check_profit_loss':
+                    $got = Reports::profitAndLoss($sc, $s['from'], $s['to']);
+                    unset($got['names'], $got['from'], $got['to']);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('profit and loss ' . json_encode($got) . ' != ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'check_balance_sheet':
+                    $got = Reports::balanceSheet($sc, $s['as_of']);
+                    unset($got['names'], $got['as_of']);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('balance sheet ' . json_encode($got) . ' != ' . json_encode($s['expect']));
                     }
                     break;
                 case 'check_tax_filing':

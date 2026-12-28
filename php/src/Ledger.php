@@ -486,7 +486,7 @@ final class Ledger
     // ------------------------------------------------------------------ reads
 
     /** Trial balance of posted entries only, up to and including $asOf. Drafts never count. */
-    public function trialBalance(?string $asOf = null): array
+    public function trialBalance(?string $asOf = null, bool $includeZero = false): array
     {
         $sql = "SELECT a.code, a.name, a.type, SUM(l.debit) AS d, SUM(l.credit) AS c
                 FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
@@ -503,6 +503,15 @@ final class Ledger
             $tc = Money::add($tc, $c);
             $rows[] = ['code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'],
                 'debit' => Money::format($d), 'credit' => Money::format($c), 'balance' => Money::format($d - $c)];
+        }
+        if ($includeZero) {
+            $have = array_column($rows, 'code');
+            foreach ($this->reportTotals(null, $asOf, true) as $r) {
+                if (!in_array($r['code'], $have, true) && $r['active']) {
+                    $rows[] = ['code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'debit' => Money::format(0), 'credit' => Money::format(0), 'balance' => Money::format(0)];
+                }
+            }
+            usort($rows, fn ($a, $b) => strcmp($a['code'], $b['code']));
         }
         return ['rows' => $rows, 'debit' => Money::format($td), 'credit' => Money::format($tc), 'balanced' => $td === $tc];
     }
@@ -526,6 +535,29 @@ final class Ledger
         $rows = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $rows[] = ['code' => $r['code'], 'type' => $r['type'], 'tax_code' => $r['tax_code'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
+        }
+        return $rows;
+    }
+
+    /**
+     * Posted debit and credit totals per posting account up to $to (and from $from when given), every account listed,
+     * with name, type and active flag. Entries whose source kind is year_close are left out unless $withClose.
+     *
+     * @return list<array{code:string,name:string,type:string,active:bool,debit:int,credit:int}>
+     */
+    public function reportTotals(?string $from, ?string $to, bool $withClose): array
+    {
+        $on = "j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '')
+            . ($withClose ? '' : " AND (j.source_kind IS NULL OR j.source_kind <> 'year_close')");
+        $sql = "SELECT a.code, a.name, a.type, a.active, COALESCE(SUM(CASE WHEN $on THEN l.debit END), 0) AS d, COALESCE(SUM(CASE WHEN $on THEN l.credit END), 0) AS c
+                FROM accounts a LEFT JOIN lines l ON l.account = a.id LEFT JOIN journals j ON j.id = l.journal_id
+                WHERE a.company_id = ? AND a.posting = 1 GROUP BY a.id ORDER BY a.code";
+        $range = array_merge($from ? [$from] : [], $to ? [$to] : []);
+        $st = $this->db->prepare($sql);
+        $st->execute(array_merge($range, $range, [$this->company]));
+        $rows = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $rows[] = ['code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'active' => (bool) $r['active'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
         }
         return $rows;
     }

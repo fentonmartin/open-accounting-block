@@ -73,8 +73,8 @@ Read from the books, so they cannot drift from them.
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
 | F1 | Trial balance | available | Posted entries by account, debit and credit, to a date. | The first check that the ledger holds together. |
-| F2 | Profit and loss | planned | Income less expenses for a period, year close excluded. | What the business earned. |
-| F3 | Balance sheet | planned | Every asset, liability and equity account with its balance on a date, zero included. | What the business owns and owes. |
+| F2 | Profit and loss | available | Income less expenses for a period, year close excluded. | What the business earned. |
+| F3 | Balance sheet | available | Every asset, liability and equity account with its balance on a date, zero included. | What the business owns and owes. |
 | F4 | Business overview and profit per sale | planned | A summary, and per sale: sales, cost of goods, linked costs, commission, net profit. | The owner's question is "did I make money on this?" |
 
 ## Ledger health

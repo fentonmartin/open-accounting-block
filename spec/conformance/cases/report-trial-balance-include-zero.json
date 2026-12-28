@@ -1,0 +1,152 @@
+{
+  "id": "report-trial-balance-include-zero",
+  "title": "The trial balance can list accounts with no postings",
+  "why": "Off by default so existing output is unchanged; on, every active posting account appears.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "prepaid",
+      "code": "1200",
+      "name": "Prepaid",
+      "type": "asset"
+    },
+    {
+      "id": "old",
+      "code": "1900",
+      "name": "Old asset",
+      "type": "asset",
+      "active": false
+    },
+    {
+      "id": "pay",
+      "code": "2010",
+      "name": "Payable",
+      "type": "liability"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    },
+    {
+      "id": "rent",
+      "code": "5010",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "hdr",
+      "code": "6000",
+      "name": "Header",
+      "type": "expense",
+      "posting": false
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10000",
+            "credit": "0"
+          },
+          {
+            "account": "cap",
+            "debit": "0",
+            "credit": "10000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s1",
+        "date": "2026-03-10",
+        "memo": "s1",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "3000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "3000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "r1",
+        "date": "2026-03-15",
+        "memo": "r1",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "800",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "800"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-03-31",
+      "balances": {
+        "1010": "12200.00",
+        "3010": "-10000.00",
+        "4010": "-3000.00",
+        "5010": "800.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-03-31",
+      "include_zero": true,
+      "balances": {
+        "1010": "12200.00",
+        "1200": "0.00",
+        "2010": "0.00",
+        "3010": "-10000.00",
+        "3200": "0.00",
+        "4010": "-3000.00",
+        "5010": "800.00"
+      }
+    }
+  ]
+}

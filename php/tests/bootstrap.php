@@ -21,6 +21,7 @@ require __DIR__ . '/../src/Costing/Oversold.php';
 require __DIR__ . '/../src/Costing/Trace.php';
 require __DIR__ . '/../src/Costing/CostMethod.php';
 require __DIR__ . '/../src/Tax.php';
+require __DIR__ . '/../src/Reports.php';
 require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';

@@ -1,0 +1,270 @@
+{
+  "id": "report-profit-loss-worked-example",
+  "title": "Profit and loss is income less expense, year close left out",
+  "why": "The close moves the profit into equity; counting it would show a closed year as zero. Drafts never count.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset"
+    },
+    {
+      "id": "prepaid",
+      "code": "1200",
+      "name": "Prepaid",
+      "type": "asset"
+    },
+    {
+      "id": "old",
+      "code": "1900",
+      "name": "Old asset",
+      "type": "asset",
+      "active": false
+    },
+    {
+      "id": "pay",
+      "code": "2010",
+      "name": "Payable",
+      "type": "liability"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income"
+    },
+    {
+      "id": "rent",
+      "code": "5010",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "hdr",
+      "code": "6000",
+      "name": "Header",
+      "type": "expense",
+      "posting": false
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10000",
+            "credit": "0"
+          },
+          {
+            "account": "cap",
+            "debit": "0",
+            "credit": "10000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s1",
+        "date": "2026-03-10",
+        "memo": "s1",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "3000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "3000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "r1",
+        "date": "2026-03-15",
+        "memo": "r1",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "800",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "800"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s2",
+        "date": "2026-04-10",
+        "memo": "s2",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "1000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "d1",
+        "date": "2026-03-20",
+        "memo": "d1",
+        "status": "draft",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "9999",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "9999"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "close",
+        "date": "2026-12-31",
+        "memo": "close",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rev",
+            "debit": "4000",
+            "credit": "0"
+          },
+          {
+            "account": "rent",
+            "debit": "0",
+            "credit": "800"
+          },
+          {
+            "account": "re",
+            "debit": "0",
+            "credit": "3200"
+          }
+        ],
+        "source": {
+          "kind": "year_close",
+          "id": "2026"
+        }
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-01-01",
+      "to": "2026-03-31",
+      "expect": {
+        "income": {
+          "4010": "3000.00"
+        },
+        "expense": {
+          "5010": "800.00"
+        },
+        "total_income": "3000.00",
+        "total_expense": "800.00",
+        "net_profit": "2200.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "expect": {
+        "income": {
+          "4010": "4000.00"
+        },
+        "expense": {
+          "5010": "800.00"
+        },
+        "total_income": "4000.00",
+        "total_expense": "800.00",
+        "net_profit": "3200.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-04-01",
+      "to": "2026-04-30",
+      "expect": {
+        "income": {
+          "4010": "1000.00"
+        },
+        "expense": {},
+        "total_income": "1000.00",
+        "total_expense": "0.00",
+        "net_profit": "1000.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2027-01-01",
+      "to": "2027-12-31",
+      "expect": {
+        "income": {},
+        "expense": {},
+        "total_income": "0.00",
+        "total_expense": "0.00",
+        "net_profit": "0.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-05-01",
+      "to": "2026-04-01",
+      "error": "bad_option"
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-13-01",
+      "to": "2026-12-31",
+      "error": "bad_date"
+    }
+  ]
+}

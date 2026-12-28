@@ -14,6 +14,7 @@ use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
+use OpenAccountingBlock\Reports;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -634,6 +635,25 @@ t('tax: summary equals tax payable, and the filing report', function () {
     eq([$f['codes'], $f['formulas']], [['2191' => '2200.00', '4021' => '20000.00'], ['T1' => '17800.00']]);
     refuses('bad_option', fn () => Tax::filing($l, null, null, [['code' => 'X', 'plus' => ['9999']]]));
     refuses('bad_document', fn () => Tax::summary([['kind' => 'gift']]));
+});
+
+t('reports: profit and loss, balance sheet, text', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset'], ['cap', '3010', 'equity'], ['re', '3200', 'equity'], ['rev', '4010', 'income'], ['rent', '5010', 'expense']] as [$id, $code, $type]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => ucfirst($id), 'type' => $type]);
+    }
+    $rec = fn (string $k, string $d, array $lines, array $x = []) => $l->record(['key' => $k, 'date' => $d, 'lines' => array_map(fn ($a) => ['account' => $a[0], 'debit' => $a[1], 'credit' => $a[2]], $lines)] + $x);
+    $rec('cap', '2026-01-01', [['cash', '10000', '0'], ['cap', '0', '10000']]);
+    $rec('s', '2026-03-10', [['cash', '3000', '0'], ['rev', '0', '3000']]);
+    $rec('r', '2026-03-15', [['rent', '800', '0'], ['cash', '0', '800']]);
+    $pl = Reports::profitAndLoss($l, '2026-01-01', '2026-03-31');
+    eq([$pl['income'], $pl['expense'], $pl['net_profit']], [['4010' => '3000.00'], ['5010' => '800.00'], '2200.00']);
+    $bs = Reports::balanceSheet($l, '2026-03-31');
+    eq([$bs['assets'], $bs['equity'], $bs['current_year_profit'], $bs['balanced']], [['1010' => '12200.00'], ['3010' => '10000.00', '3200' => '0.00'], '2200.00', true]);
+    eq(str_contains(Reports::text($pl), 'Net profit') && str_contains(Reports::text($bs), 'Total equity'), true);
+    eq(str_contains(Reports::text($bs), '12200.00'), true);
+    refuses('bad_option', fn () => Reports::profitAndLoss($l, '2026-04-01', '2026-03-01'));
+    eq(count($l->trialBalance(null, true)['rows']), 5);
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
