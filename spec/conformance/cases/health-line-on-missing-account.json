@@ -1,0 +1,113 @@
+{
+  "id": "health-line-on-missing-account",
+  "title": "A line on an account that is not there is found",
+  "why": "Reports skip such a line without any error. Also an account of another company counts as missing.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "m1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "ghost",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "m2",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "missing_account",
+          "m1",
+          "reclassify"
+        ],
+        [
+          "missing_account",
+          "m2",
+          "reclassify"
+        ]
+      ]
+    }
+  ]
+}

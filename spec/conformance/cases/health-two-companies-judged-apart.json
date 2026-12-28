@@ -1,0 +1,162 @@
+{
+  "id": "health-two-companies-judged-apart",
+  "title": "Health looks at one company at a time",
+  "why": "A damaged entry in one company is not a finding for the other, and an account of one company is not missing in the other because of its id.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "x",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "9.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "9.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "bad2",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "7.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "unbalanced",
+          "bad2",
+          "review"
+        ]
+      ]
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": []
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "bad3",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "3.00",
+            "credit": "0"
+          }
+        ]
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": [
+        [
+          "unbalanced",
+          "bad3",
+          "review"
+        ]
+      ]
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "unbalanced",
+          "bad2",
+          "review"
+        ]
+      ]
+    }
+  ]
+}

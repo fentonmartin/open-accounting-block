@@ -1,0 +1,96 @@
+{
+  "id": "health-balance-on-the-wrong-side",
+  "title": "Negative inventory and an overpaid receivable are found",
+  "why": "Stock cannot be below zero and a customer who paid too much is owed money, which is a payable in disguise.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "inv",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "b",
+        "date": "2026-03-02",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "12.00",
+            "credit": "0"
+          },
+          {
+            "account": "ar",
+            "debit": "0",
+            "credit": "12.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "wrong_side",
+          "ar",
+          "review"
+        ],
+        [
+          "wrong_side",
+          "inv",
+          "review"
+        ]
+      ]
+    }
+  ]
+}

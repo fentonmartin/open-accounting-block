@@ -1,0 +1,134 @@
+{
+  "id": "health-deleted-document-left-postings",
+  "title": "Postings left by a deleted document are found",
+  "why": "The host deleted sale 9 but its entry still stands. Net of reversals is not zero, so the document is listed as an orphan. A document reversed on deletion is not.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "8",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-03",
+          "lines": [
+            {
+              "account": "ar",
+              "debit": "50.00",
+              "credit": "0"
+            },
+            {
+              "account": "rev",
+              "debit": "0",
+              "credit": "50.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "8",
+      "result": {
+        "reversed": 1
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "o1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "ar",
+            "debit": "40.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "40.00"
+          }
+        ],
+        "source_kind": "sales",
+        "source_id": "9"
+      }
+    },
+    {
+      "op": "check_health",
+      "documents": {
+        "sales": [
+          "1"
+        ]
+      },
+      "expect": [
+        [
+          "orphan_posting",
+          "sales:9",
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "op": "check_health",
+      "documents": {
+        "sales": [
+          "1",
+          "9"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "op": "check_health",
+      "documents": {
+        "purchases": []
+      },
+      "expect": []
+    },
+    {
+      "op": "check_health",
+      "expect": []
+    }
+  ]
+}

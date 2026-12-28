@@ -721,5 +721,23 @@ t('year close: once, balanced, and out of profit and loss', function () {
     refuses('bad_option', fn () => YearClose::close($l, 0));
 });
 
+t('health: finds planted damage, quiet on a clean ledger', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset', 'cash'], ['inv', '1200', 'asset', 'inventory'], ['rev', '4010', 'income', 'revenue']] as [$id, $code, $type, $role]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $code, 'type' => $type, 'role' => $role]);
+    }
+    $l->record(['key' => 'a', 'date' => '2026-03-01', 'lines' => [['account' => 'cash', 'debit' => '100.00', 'credit' => '0'], ['account' => 'rev', 'debit' => '0', 'credit' => '100.00']]]);
+    eq($l->health(), ['ok' => true, 'findings' => []]);
+    $l->record(['key' => 'b', 'date' => '2026-03-02', 'lines' => [['account' => 'cash', 'debit' => '5.00', 'credit' => '0'], ['account' => 'inv', 'debit' => '0', 'credit' => '5.00']]]);
+    $r = $l->health();
+    eq([$r['ok'], $r['findings'][0]['check'], $r['findings'][0]['fix'], $r['findings'][0]['balance']], [false, 'wrong_side', 'review', '-5.00']);
+    $l->documents()->sync('sales', '7', 1, [['date' => '2026-03-03', 'lines' => [['account' => 'cash', 'debit' => '9.00', 'credit' => '0'], ['account' => 'rev', 'debit' => '0', 'credit' => '9.00']]]]);
+    eq(count($l->health(['documents' => ['sales' => ['7']]])['findings']), 1);
+    $o = $l->health(['documents' => ['sales' => []]])['findings'];
+    eq([$o[0]['check'], $o[0]['subject'], $o[0]['left_behind'], $o[0]['fix']], ['orphan_posting', 'sales:7', '9.00', 'reverse']);
+    $l->documents()->delete('sales', '7');
+    eq(count($l->health(['documents' => ['sales' => []]])['findings']), 1);
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -616,6 +616,17 @@ final class Ledger
         return $out;
     }
 
+    /**
+     * Read-only structural health check of the bound company (see Health). Option documents = [kind => [ids that still exist]]
+     * switches on the check for postings left by deleted documents.
+     *
+     * @return array{ok:bool,findings:list<array<string,mixed>>}
+     */
+    public function health(array $options = []): array
+    {
+        return Health::scan($this->db, $this->company, $options);
+    }
+
     /** Delete a draft that is no longer wanted. A posted entry is never deleted; it is reversed. */
     public function discardDraft(string $id): void
     {

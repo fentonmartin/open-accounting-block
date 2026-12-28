@@ -1,0 +1,129 @@
+{
+  "id": "health-header-posting-and-type-mismatch",
+  "title": "A header with postings and a child of another type are found",
+  "why": "A header account is a heading. A posting on it is counted twice or lost. A child of another type moves money between statements.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    },
+    {
+      "id": "assets",
+      "code": "1000",
+      "name": "1000",
+      "type": "asset"
+    },
+    {
+      "id": "cashbox",
+      "code": "1011",
+      "name": "1011",
+      "type": "asset"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_account",
+      "account": {
+        "id": "sub",
+        "code": "1015",
+        "name": "1015",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "plant",
+      "set_parent": {
+        "account": "sub",
+        "parent": "assets"
+      }
+    },
+    {
+      "op": "plant",
+      "set_parent": {
+        "account": "cashbox",
+        "parent": "assets"
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "h1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "assets",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "header_posting",
+          "assets",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "plant",
+      "set_type": {
+        "account": "sub",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "check_health",
+      "expect": [
+        [
+          "header_posting",
+          "assets",
+          "reclassify"
+        ],
+        [
+          "type_mismatch",
+          "sub",
+          "review"
+        ]
+      ]
+    }
+  ]
+}

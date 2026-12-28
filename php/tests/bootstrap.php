@@ -25,6 +25,7 @@ require __DIR__ . '/../src/Reports.php';
 require __DIR__ . '/../src/SaleProfit.php';
 require __DIR__ . '/../src/BusinessOverview.php';
 require __DIR__ . '/../src/YearClose.php';
+require __DIR__ . '/../src/Health.php';
 require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';

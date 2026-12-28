@@ -305,6 +305,35 @@ function run_case(array $c): void
                         throw new RuntimeException("output tax $got, ledger tax payable " . Money::format($payable) . ", expected {$s['expect_output_tax']}");
                     }
                     break;
+                case 'plant':
+                    // Test helper: write straight into storage, past every rule, to make a damaged ledger.
+                    $ref = new ReflectionProperty(Ledger::class, 'db');
+                    $db = $ref->getValue($l);
+                    $db->exec('PRAGMA foreign_keys = OFF');
+                    $co = $s['company'] ?? 'default';
+                    if (isset($s['journal'])) {
+                        $j = $s['journal'];
+                        $db->prepare('INSERT INTO journals (company_id, id, key, date, status, source_kind, source_id) VALUES (?,?,?,?,?,?,?)')
+                            ->execute([$co, $j['id'], 'planted:' . $j['id'], $j['date'], $j['status'] ?? 'posted', $j['source_kind'] ?? null, $j['source_id'] ?? null]);
+                        foreach ($j['lines'] as $n => $ln) {
+                            $db->prepare('INSERT INTO lines (journal_id, n, account, debit, credit) VALUES (?,?,?,?,?)')
+                                ->execute([$j['id'], $n + 1, $ln['account'], Money::parse($ln['debit']), Money::parse($ln['credit'])]);
+                        }
+                    }
+                    if (isset($s['set_parent'])) {
+                        $db->prepare('UPDATE accounts SET parent = ? WHERE id = ?')->execute([$s['set_parent']['parent'], $s['set_parent']['account']]);
+                    }
+                    if (isset($s['set_type'])) {
+                        $db->prepare('UPDATE accounts SET type = ? WHERE id = ?')->execute([$s['set_type']['type'], $s['set_type']['account']]);
+                    }
+                    $db->exec('PRAGMA foreign_keys = ON');
+                    break;
+                case 'check_health':
+                    $got = array_map(fn ($f) => [$f['check'], $f['subject'], $f['fix']], $sc->health(isset($s['documents']) ? ['documents' => $s['documents']] : [])['findings']);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('health gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    break;
                 case 'close_year':
                     $got = YearClose::close($sc, $s['year']);
                     foreach ($s['expect'] ?? [] as $k => $v) {
