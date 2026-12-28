@@ -519,7 +519,8 @@
         "name": "Currency translation",
         "what": "A rate table. Closing rate for assets and liabilities, average for income and expense, historical for equity, with the difference in a translation account. No rate for the period: refused.",
         "why": "Companies in different currencies cannot be added up without a stated rate.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/translation-three-rates-and-difference.json"
       },
       {
         "id": "M6",

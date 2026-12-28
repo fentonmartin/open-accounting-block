@@ -32,8 +32,9 @@ A case has:
 | `map_account` | Map a company account (`company`, `account`) to a group account (`group`) in a `scheme` | `error` |
 | `check_unmapped` | Assert the coverage `rows` (company, code, balance) of a scheme for the `companies` | |
 | `check_group_balances` | Assert group `balances` and the `unmapped` net of a scheme for the `companies` | |
+| `set_rate` | Store a translation rate (`rate_def`: `from`, `to`, `kind` closing, average or historical, `date`, `rate`) | `error` |
 | `check_intercompany` | Assert the unmatched intercompany links (`rows` of `link`, `status` one_sided or mismatch, `difference`) of the `companies`; a matched link is not listed. Entries are linked with `link` inside a `record` entry | |
-| `check_consolidated` | Assert the consolidated trial balance of the `companies` (options `scheme`, `as_of`, `unmapped`, `types`, `branch`, `drill`, `eliminate_intercompany`): `rows` per group code with a column per company and a `total`; `unmapped_line` when the flagged line is shown; with `drill` the rows must add back to the total and `drill_entries` counts the entries; `equals_company_sum` checks the total against the company trial balances | `error` |
+| `check_consolidated` | Assert the consolidated trial balance of the `companies` (options `scheme`, `as_of`, `unmapped`, `types`, `branch`, `drill`, `eliminate_intercompany`, `group_currency`): `rows` per group code with a column per company and a `total`; `unmapped_line` when the flagged line is shown; with `drill` the rows must add back to the total and `drill_entries` counts the entries; `equals_company_sum` checks the total against the company trial balances; `sums_to_zero` checks that all rows, including the translation difference row, add to zero | `error` |
 | `sync_document` | Make the entries of one document (`kind`, `id`, `revision`, `entries`) exactly the given set; `result` checks any of the counts `created`, `unchanged`, `replaced`, `reposted`, `reversed`, `discarded`, `skipped` | `company`, `error` |
 | `delete_document` | Reverse everything a document produced and discard its drafts; same `result` counts | `company` |
 | `check_trial_balance`, `check_role`, `count_entries`, `check_tax_code`, `check_account_exists` | Assert, mid-case | |
@@ -44,7 +45,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`.
 
 ## Running
 

@@ -1,0 +1,274 @@
+{
+  "id": "translation-three-rates-and-difference",
+  "title": "Closing, average and historical rates; the difference lands in the translation row",
+  "why": "A USD company in an IDR group: assets at the closing rate, income at the average rate, equity at the historical rate. The three rates do not agree, so the translated books need a balancing line, shown on its own, and the combined trial balance still adds to zero.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "USD"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cap",
+        "code": "3010",
+        "name": "3010",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cap",
+        "code": "3010",
+        "name": "3010",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G1000",
+        "name": "G1000",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G3000",
+        "name": "G3000",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G4000",
+        "name": "G4000",
+        "type": "income"
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "G1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cap",
+      "group": "G3000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "G4000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cash",
+      "group": "G1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cap",
+      "group": "G3000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-rev",
+      "group": "G4000"
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "a1",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "5000000.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "5000000.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "b1",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "1000.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-cap",
+            "debit": "0",
+            "credit": "1000.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "b2",
+        "date": "2026-01-15",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "200.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "200.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "closing",
+        "date": "2026-01-31",
+        "rate": "15000"
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "average",
+        "date": "2026-01-31",
+        "rate": "14500"
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "historical",
+        "date": "2025-12-31",
+        "rate": "14000"
+      }
+    },
+    {
+      "op": "check_consolidated",
+      "scheme": "group",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "as_of": "2026-01-31",
+      "group_currency": "IDR",
+      "sums_to_zero": true,
+      "drill": true,
+      "rows": {
+        "CTA": {
+          "co-a": "0.00",
+          "co-b": "-1100000.00",
+          "total": "-1100000.00"
+        },
+        "G1000": {
+          "co-a": "5000000.00",
+          "co-b": "18000000.00",
+          "total": "23000000.00"
+        },
+        "G3000": {
+          "co-a": "-5000000.00",
+          "co-b": "-14000000.00",
+          "total": "-19000000.00"
+        },
+        "G4000": {
+          "co-a": "0.00",
+          "co-b": "-2900000.00",
+          "total": "-2900000.00"
+        }
+      }
+    }
+  ]
+}

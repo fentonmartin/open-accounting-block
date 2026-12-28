@@ -346,5 +346,20 @@ t('docs: intercompany link and elimination', function () {
     eq($ledger->intercompanyCheck(['co-a', 'co-b'])[0]['status'], 'mismatch');
 });
 
+t('docs: rates and translation', function () {
+    $ledger = new Ledger();
+    $ledger->setRate(['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '15000']);
+    $ledger->setRate(['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '15100.5']);
+    eq($ledger->rates(), [['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '15100.50']]);
+    refuses('bad_option', fn () => $ledger->setRate(['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => '2026-01-31', 'rate' => '0']));
+    refuses('bad_date', fn () => $ledger->setRate(['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing', 'date' => 'soon', 'rate' => '1']));
+    eq(\OpenAccountingBlock\Rates::convert(1, 500000), 1);
+    eq(\OpenAccountingBlock\Rates::convert(-1, 500000), -1);
+    eq(\OpenAccountingBlock\Rates::convert(1, 499999), 0);
+    eq(\OpenAccountingBlock\Rates::convert(2_000_000, 15_000_000_000), 30_000_000_000);
+    $ledger->addCompany(['id' => 'co-b', 'name' => 'B', 'currency' => 'USD']);
+    refuses('bad_date', fn () => $ledger->consolidatedTrialBalance(['companies' => ['co-b'], 'group_currency' => 'IDR']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

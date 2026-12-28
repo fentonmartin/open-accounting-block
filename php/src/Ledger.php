@@ -30,6 +30,7 @@ final class Ledger
     private PostingPolicy $policy;
     private ChartMaps $maps;
     private Consolidation $consolidation;
+    private Rates $rates;
     private string $company = Companies::DEFAULT_ID;
 
     public function __construct(string $dsn = 'sqlite::memory:')
@@ -40,7 +41,8 @@ final class Ledger
         Companies::install($this->db);
         $this->policy = new PostingPolicy($this->db);
         $this->maps = new ChartMaps($this->db);
-        $this->consolidation = new Consolidation($this->db, $this->maps);
+        $this->rates = new Rates($this->db);
+        $this->consolidation = new Consolidation($this->db, $this->maps, $this->rates);
     }
 
     // ------------------------------------------------------------------ companies
@@ -102,9 +104,25 @@ final class Ledger
     }
 
     /**
+     * Store a translation rate: ['from' => 'USD', 'to' => 'IDR', 'kind' => 'closing'|'average'|'historical',
+     * 'date' => 'YYYY-MM-DD', 'rate' => '15000.5']. One unit of from is rate units of to. The same from, to, kind and
+     * date replaces the earlier rate. The rate table belongs to the installation. Refused with bad_option or bad_date.
+     */
+    public function setRate(array $rate): void
+    {
+        $this->rates->set($rate);
+    }
+
+    /** @return array<int,array{from:string,to:string,kind:string,date:string,rate:string}> */
+    public function rates(): array
+    {
+        return $this->rates->all();
+    }
+
+    /**
      * The consolidated trial balance over several companies, grouped by the group chart of a scheme: one column per
      * company and a total per group account. Options: companies, scheme, as_of, unmapped (refuse|include|only),
-     * types, branch, drill. Read only; it never writes to a company's books. Companies must share a currency.
+     * types, branch, drill. Read only; it never writes to a company's books. Companies must share a currency, unless group_currency is given: then companies in other currencies are translated with the rate table (see setRate).
      */
     public function consolidatedTrialBalance(array $options): array
     {

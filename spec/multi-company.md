@@ -1,6 +1,6 @@
 # Multi-company
 
-Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance, and intercompany links with elimination) is built; currency translation and the exchange format are still design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
+Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance, intercompany links with elimination, and currency translation) is built; the exchange format is still design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
 
 ## What it is for
 
@@ -26,6 +26,8 @@ One installation holds the books of several companies (legal entities, branches 
 6. **Intercompany.** A transaction between two companies is **two entries**, one in each company, linked by an `intercompany` id and posted to intercompany roles (`ic_receivable`, `ic_payable`, plus income and expense accounts as the policy needs). The two sides must agree; a check lists links that do not.
 7. **Consolidation (a report).** Combine posted entries of the selected companies, translate if currencies differ, map to group accounts, **eliminate intercompany** (the linked balances and, where used, the linked income and expense), and show per-company columns plus the combined total. Every combined number can be drilled down to company, account and entry.
 8. **Currency.** Each company keeps its books in its own currency. Translation to the group currency uses a rate table: closing rate for assets and liabilities, average rate for income and expense, historical rate for equity. The difference goes to a translation-difference equity account. Different currencies without rates for the period: refused, never guessed.
+
+   *As built:* `setRate()` stores `(from, to, kind, date, rate)`. A translated report needs `as_of` and `group_currency`. Closing and average rates must carry exactly the `as_of` date; the historical rate is the latest on or before it; rates are never inverted or interpolated. Only the kinds a company's accounts need are required. A rate has up to six decimals; the net of each company account is multiplied once and rounded half away from zero (exact integer arithmetic on millionths). The difference between the translated lines and zero is shown as a row of equity (code `CTA`, option `translation_account`), per company, and hidden when a type or branch filter would make it misleading. Intercompany links are matched in each company's own currency, so a link across currencies is reported as a mismatch rather than eliminated.
 9. **Filters.** Company set, period, group account or branch of the group chart, account type, mapped or unmapped, intercompany included or eliminated.
 
 ## What stays the same

@@ -10,7 +10,12 @@ use PDO;
  *
  * It reads posted entries only and never writes to any company's books. Every combined figure has one column per
  * company and a total, and can be drilled down to company, account and entry ids. Balances are debit minus credit.
- * In this version all chosen companies must keep their books in the same currency; translation is a later layer.
+ * Companies must keep their books in one currency, unless group_currency is given. Then each company in another
+ * currency is translated first: assets and liabilities at the closing rate, income and expense at the average rate,
+ * equity at the historical rate, all for the as_of date. The net of each account is translated once and rounded half
+ * away from zero. Because the three rates differ, the translated books of a company do not balance by themselves; the
+ * difference is shown as its own equity row (code CTA, or translation_account) so the combined total is still zero.
+ * No rate: refused with rate_missing. Intercompany links are matched in each company's own currency.
  *
  * Intercompany: entries carry an optional link id. A link whose receivable (role ic_receivable) and payable (role
  * ic_payable) sides cancel is matched. With eliminate_intercompany the lines of matched links on those two roles are
@@ -21,13 +26,14 @@ final class Consolidation
 {
     private const IC_ROLES = ['ic_receivable', 'ic_payable'];
 
-    public function __construct(private PDO $db, private ChartMaps $maps)
+    public function __construct(private PDO $db, private ChartMaps $maps, private Rates $rates)
     {
     }
 
     /**
      * Options: companies (required), scheme ('group'), as_of (date), unmapped ('refuse' | 'include' | 'only'),
-     * types (list of account types), branch (group code prefix), drill (bool), eliminate_intercompany (bool, default false).
+     * types (list of account types), branch (group code prefix), drill (bool), eliminate_intercompany (bool, default false),
+     * group_currency (three-letter code), translation_account (group code of the difference row, default CTA).
      *
      * @return array{scheme:string,as_of:?string,companies:string[],currency:?string,rows:array,unmapped:?array,intercompany:array}
      */
@@ -49,8 +55,14 @@ final class Consolidation
         if ($asOf !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1) {
             throw new LedgerException('bad_date', 'as_of must be YYYY-MM-DD');
         }
+        $groupCur = $o['group_currency'] ?? null;
+        if ($groupCur !== null && (!is_string($groupCur) || preg_match('/^[A-Z]{3}$/', $groupCur) !== 1)) {
+            throw new LedgerException('bad_option', 'group_currency is a three-letter code such as IDR');
+        }
+        $ctaCode = $o['translation_account'] ?? 'CTA';
         $currency = null;
         $currencies = [];
+        $own = [];
         foreach ($companies as $c) {
             $st = $this->db->prepare('SELECT currency FROM companies WHERE id = ?');
             $st->execute([$c]);
@@ -60,12 +72,22 @@ final class Consolidation
             }
             if ($cur !== null && $cur !== '') {
                 $currencies[$cur] = true;
+                $own[$c] = $cur;
             }
         }
-        if (count($currencies) > 1) {
+        if ($groupCur === null && count($currencies) > 1) {
             throw new LedgerException('currency_mismatch', 'the companies keep books in ' . implode(', ', array_keys($currencies)) . '; translation is needed first');
         }
-        $currency = $currencies === [] ? null : (string) array_key_first($currencies);
+        $currency = $groupCur ?? ($currencies === [] ? null : (string) array_key_first($currencies));
+        $foreign = [];
+        foreach ($own as $c => $cur) {
+            if ($groupCur !== null && $cur !== $groupCur) {
+                $foreign[$c] = $cur;
+            }
+        }
+        if ($foreign !== [] && $asOf === null) {
+            throw new LedgerException('bad_date', 'translation needs as_of: rates belong to a date');
+        }
 
         $groups = [];
         foreach ($this->maps->groupAccounts() as $g) {
@@ -75,6 +97,7 @@ final class Consolidation
         $eliminate = (bool) ($o['eliminate_intercompany'] ?? false);
         $skip = $eliminate ? $this->eliminations($lines) : [];
         $intercompany = $this->problems($lines);
+        $allNet = [];  // company, account => type and net before any filter, for the translation difference
         $cells = [];   // key => company => net
         $detail = [];  // key => list
         $keys = [];
@@ -83,6 +106,9 @@ final class Consolidation
             if (isset($skip[$l['link'] . "\0" . $l['account']])) {
                 continue;
             }
+            $ak = $l['company'] . "\0" . $l['account'];
+            $allNet[$ak] ??= ['company' => $l['company'], 'type' => $l['type'], 'net' => 0];
+            $allNet[$ak]['net'] = Money::add($allNet[$ak]['net'], $l['net']);
             if ($types !== null && !in_array($l['type'], $types, true)) {
                 continue;
             }
@@ -94,12 +120,42 @@ final class Consolidation
                 continue;
             }
             $cells[$key][$l['company']] = Money::add($cells[$key][$l['company']] ?? 0, $l['net']);
-            $detail[$key][$l['company'] . "\0" . $l['account']] ??= ['company' => $l['company'], 'account' => $l['account'], 'code' => $l['code'], 'name' => $l['name'], 'net' => 0, 'entries' => []];
+            $detail[$key][$l['company'] . "\0" . $l['account']] ??= ['company' => $l['company'], 'account' => $l['account'], 'code' => $l['code'], 'name' => $l['name'], 'type' => $l['type'], 'net' => 0, 'entries' => []];
             $d = &$detail[$key][$l['company'] . "\0" . $l['account']];
             $d['net'] = Money::add($d['net'], $l['net']);
             $d['entries'][$l['journal']] = true;
             unset($d);
             $keys[$key] = true;
+        }
+        if ($foreign !== []) {
+            $translate = function (string $company, string $type, int $net) use ($foreign, $groupCur, $asOf): int {
+                if (!isset($foreign[$company]) || $net === 0) {
+                    return $net;
+                }
+                return Rates::convert($net, $this->rates->lookup($foreign[$company], (string) $groupCur, Rates::kindFor($type), (string) $asOf));
+            };
+            $cells = [];
+            foreach ($detail as $key => &$accounts) {
+                foreach ($accounts as &$d) {
+                    $d['net'] = $translate($d['company'], $d['type'], $d['net']);
+                    $cells[$key][$d['company']] = Money::add($cells[$key][$d['company']] ?? 0, $d['net']);
+                }
+                unset($d);
+            }
+            unset($accounts);
+            $diff = [];
+            foreach ($allNet as $a) {
+                $diff[$a['company']] = Money::add($diff[$a['company']] ?? 0, $translate($a['company'], $a['type'], $a['net']));
+            }
+            $show = $mode !== 'only' && $branch === null && ($types === null || in_array('equity', $types, true));
+            foreach ($diff as $c => $n) {
+                if ($n !== 0 && isset($foreign[$c]) && $show) {
+                    $cells[$ctaCode][$c] = -$n;
+                    $detail[$ctaCode][$c . "\0"] = ['company' => $c, 'account' => '', 'code' => '', 'name' => 'Translation difference', 'type' => 'equity', 'net' => -$n, 'entries' => []];
+                    $keys[$ctaCode] = true;
+                    $groups[$ctaCode] ??= ['code' => $ctaCode, 'name' => 'Translation difference', 'type' => 'equity'];
+                }
+            }
         }
         $hasUnmapped = false;
         foreach ($detail[''] ?? [] as $d) {

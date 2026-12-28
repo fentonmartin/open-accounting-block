@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Currency translation: `setRate()`, `rates()` and the consolidation option `group_currency`. Assets and liabilities at the closing rate, income and expense at the average rate, equity at the historical rate; each account balance translated once, rounded half away from zero; the difference shown as its own equity row so the combined total stays zero. Missing rate: refused with `rate_missing`, never guessed. New file `php/src/Rates.php`; eight conformance cases; op `set_rate`. Feature M5 is available.
+
 - Intercompany: roles `ic_receivable` and `ic_payable`, the `link` option on `record()` (stored with the entry, kept by a reversal), `intercompanyCheck()` listing one-sided and mismatched links, and the consolidation option `eliminate_intercompany`, which leaves out the balances of matched links and the income and expense that cancel across the two companies. Mismatched and one-sided links are never eliminated. Old databases gain the `link` column in place.
 - Document layer: `documents()->sync()` makes the entries of a document exactly the given set (unchanged stay, changed ones are reversed at their date and reposted at the document's date, dropped ones are reversed, drafts are replaced or discarded) and `documents()->delete()` reverses it all. Idempotent, all or nothing, respects posting modes and the baseline, per company. Keys `kind:id:n` with a generation suffix on a repost. New file `php/src/Documents.php`, helpers `documentEntries()`, `discardDraft()`, `atomic()`; eight conformance cases; code `not_draft`. Feature B5 is available.
 

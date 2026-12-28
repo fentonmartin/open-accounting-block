@@ -230,9 +230,21 @@ function run_case(array $c): void
                         throw new RuntimeException('intercompany ' . json_encode($got) . ' != ' . json_encode($s['rows']));
                     }
                     break;
+                case 'set_rate':
+                    $l->setRate($s['rate_def']);
+                    break;
                 case 'check_consolidated':
-                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill', 'eliminate_intercompany']));
+                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill', 'eliminate_intercompany', 'group_currency']));
                     $r = $l->consolidatedTrialBalance($opts);
+                    if (($s['sums_to_zero'] ?? false) === true) {
+                        $all = 0;
+                        foreach ($r['rows'] as $row) {
+                            $all = \OpenAccountingBlock\Money::add($all, \OpenAccountingBlock\Money::parse($row['total']));
+                        }
+                        if ($all !== 0) {
+                            throw new RuntimeException('combined rows add to ' . \OpenAccountingBlock\Money::format($all) . ', not zero');
+                        }
+                    }
                     $got = [];
                     foreach ($r['rows'] as $row) {
                         $got[$row['code']] = $row['columns'] + ['total' => $row['total']];

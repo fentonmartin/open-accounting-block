@@ -6,6 +6,7 @@ require __DIR__ . '/../src/Money.php';
 require __DIR__ . '/../src/Companies.php';
 require __DIR__ . '/../src/PostingPolicy.php';
 require __DIR__ . '/../src/ChartMaps.php';
+require __DIR__ . '/../src/Rates.php';
 require __DIR__ . '/../src/Consolidation.php';
 require __DIR__ . '/../src/Documents.php';
 require __DIR__ . '/../src/CompanyBooks.php';

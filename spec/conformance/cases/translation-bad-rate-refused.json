@@ -1,0 +1,41 @@
+{
+  "id": "translation-bad-rate-refused",
+  "title": "A rate must be positive and between two different currencies",
+  "why": "Zero, negative and same-currency rates have no meaning.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "closing",
+        "date": "2026-01-31",
+        "rate": "0"
+      },
+      "error": "bad_option"
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "USD",
+        "kind": "closing",
+        "date": "2026-01-31",
+        "rate": "1"
+      },
+      "error": "bad_option"
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "spot",
+        "date": "2026-01-31",
+        "rate": "1"
+      },
+      "error": "bad_option"
+    }
+  ]
+}
