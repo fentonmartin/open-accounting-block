@@ -1,0 +1,34 @@
+name: Data or migration problem
+description: An export, an import, or totals that do not match.
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste a real ledger. Reduce it to a synthetic file that still shows the problem.
+  - type: input
+    id: direction
+    attributes:
+      label: From and to
+      description: For example "another system to exchange format".
+    validations:
+      required: true
+  - type: textarea
+    id: counts
+    attributes:
+      label: Counts and totals
+      description: Entries, accounts, and trial balance totals before and after.
+    validations:
+      required: true
+  - type: textarea
+    id: checker
+    attributes:
+      label: Checker output
+      description: Output of `node cli/oab.mjs validate file.json`.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+    validations:
+      required: true

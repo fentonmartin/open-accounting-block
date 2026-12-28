@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste real names, amounts, bank details, tax numbers or addresses. Use made-up data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the page footer or package.json, for example v26.0.4.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Where it runs
+      description: Local, shared hosting, container; operating system; Node version.
+  - type: textarea
+    id: file
+    attributes:
+      label: Minimal exchange file and checker output
+      description: The smallest synthetic file that shows the problem, and the output of `node cli/oab.mjs validate file.json`.
+      render: json
