@@ -480,6 +480,37 @@ function run_case(array $c): void
                         throw new RuntimeException('unmapped line ' . json_encode($gotU) . ' != ' . json_encode($s['unmapped_line'] ?? null));
                     }
                     break;
+                case 'check_consolidated_pl':
+                case 'check_consolidated_bs':
+                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'from', 'to', 'as_of', 'unmapped', 'branch', 'drill', 'eliminate_intercompany', 'group_currency']));
+                    $r = $s['op'] === 'check_consolidated_pl' ? Reports::consolidatedProfitAndLoss($l, $opts) : Reports::consolidatedBalanceSheet($l, $opts);
+                    foreach ($s['want'] as $k => $exp) {
+                        $got = $r[$k];
+                        if (is_array($got) && array_is_list($got)) {
+                            $map = [];
+                            foreach ($got as $row) {
+                                $map[$row['code']] = $row['columns'] + ['total' => $row['total']];
+                            }
+                            ksort($map);
+                            $got = $map;
+                            ksort($exp);
+                        } elseif (is_array($got) && isset($got['columns'])) {
+                            $got = $got['columns'] + ['total' => $got['total']];
+                        }
+                        if ($got !== $exp) {
+                            throw new RuntimeException("$k " . json_encode($got) . ' != ' . json_encode($exp));
+                        }
+                    }
+                    if (($s['equals_company_sum'] ?? false) === true) {
+                        $sum = 0;
+                        foreach ($s['companies'] as $cid) {
+                            $sum = \OpenAccountingBlock\Money::add($sum, \OpenAccountingBlock\Money::parse(Reports::profitAndLoss($l->company($cid), $s['from'], $s['to'])['net_profit']));
+                        }
+                        if (\OpenAccountingBlock\Money::format($sum) !== $r['net_profit']['total']) {
+                            throw new RuntimeException('combined net profit is not the sum of the company reports');
+                        }
+                    }
+                    break;
                 case 'check_cost':
                     $got = match ($s['fn']) {
                         'receive' => MovingAverage::receive($s['on_hand'], $s['cost'], $s['quantity'], $s['price'], $s['service'] ?? false),

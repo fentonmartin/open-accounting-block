@@ -1,0 +1,225 @@
+{
+  "id": "consolidated-statements-one-to-one",
+  "title": "Consolidated profit and loss and balance sheet equal the sum of the companies",
+  "why": "On one-to-one charts the combined profit and loss is the sum of the company profit and loss reports, and the combined balance sheet balances in every column.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "s1",
+        "date": "2026-01-05",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "s2",
+        "date": "2026-01-06",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "30.50",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "30.50"
+          }
+        ]
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "1010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "4010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cash",
+      "group": "1010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-rev",
+      "group": "4010"
+    },
+    {
+      "op": "check_consolidated_pl",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "scheme": "group",
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "equals_company_sum": true,
+      "want": {
+        "income": {
+          "4010": {
+            "co-a": "100.00",
+            "co-b": "30.50",
+            "total": "130.50"
+          }
+        },
+        "expense": {},
+        "total_income": {
+          "co-a": "100.00",
+          "co-b": "30.50",
+          "total": "130.50"
+        },
+        "total_expense": {
+          "co-a": "0.00",
+          "co-b": "0.00",
+          "total": "0.00"
+        },
+        "net_profit": {
+          "co-a": "100.00",
+          "co-b": "30.50",
+          "total": "130.50"
+        }
+      }
+    },
+    {
+      "op": "check_consolidated_bs",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "scheme": "group",
+      "as_of": "2026-01-31",
+      "want": {
+        "assets": {
+          "1010": {
+            "co-a": "100.00",
+            "co-b": "30.50",
+            "total": "130.50"
+          }
+        },
+        "liabilities": {},
+        "equity": {},
+        "current_year_profit": {
+          "co-a": "100.00",
+          "co-b": "30.50",
+          "total": "130.50"
+        },
+        "total_assets": {
+          "co-a": "100.00",
+          "co-b": "30.50",
+          "total": "130.50"
+        },
+        "total_liabilities": {
+          "co-a": "0.00",
+          "co-b": "0.00",
+          "total": "0.00"
+        },
+        "total_equity": {
+          "co-a": "100.00",
+          "co-b": "30.50",
+          "total": "130.50"
+        },
+        "balanced": true
+      }
+    }
+  ]
+}

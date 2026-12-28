@@ -656,5 +656,28 @@ t('reports: profit and loss, balance sheet, text', function () {
     eq(count($l->trialBalance(null, true)['rows']), 5);
 });
 
+t('consolidated reports: profit and loss and balance sheet per company', function () {
+    $l = new Ledger();
+    $l->addGroupAccount(['code' => 'G1010', 'name' => 'Cash', 'type' => 'asset']);
+    $l->addGroupAccount(['code' => 'G4010', 'name' => 'Sales', 'type' => 'income']);
+    foreach (['co-a', 'co-b'] as $c) {
+        $l->addCompany(['id' => $c, 'name' => $c, 'currency' => 'IDR']);
+        $b = $l->company($c);
+        foreach ([['cash', '1010', 'asset'], ['rev', '4010', 'income']] as [$id, $code, $type]) {
+            $b->addAccount(['id' => "$c-$id", 'code' => $code, 'name' => $code, 'type' => $type]);
+            $l->mapAccount('group', $c, "$c-$id", "G$code");
+        }
+    }
+    foreach (['co-a' => '100.00', 'co-b' => '30.50'] as $c => $amt) {
+        $l->company($c)->record(['key' => 's', 'date' => '2026-01-05', 'lines' => [['account' => "$c-cash", 'debit' => $amt, 'credit' => '0'], ['account' => "$c-rev", 'debit' => '0', 'credit' => $amt]]]);
+    }
+    $o = ['companies' => ['co-a', 'co-b']];
+    $pl = Reports::consolidatedProfitAndLoss($l, $o + ['from' => '2026-01-01', 'to' => '2026-01-31']);
+    eq([$pl['income'][0]['code'], $pl['income'][0]['columns'], $pl['net_profit']['total']], ['G4010', ['co-a' => '100.00', 'co-b' => '30.50'], '130.50']);
+    $bs = Reports::consolidatedBalanceSheet($l, $o + ['as_of' => '2026-01-31']);
+    eq([$bs['total_assets']['total'], $bs['current_year_profit']['total'], $bs['total_equity']['total'], $bs['balanced']], ['130.50', '130.50', '130.50', true]);
+    refuses('bad_option', fn () => Reports::consolidatedProfitAndLoss($l, $o + ['from' => '2026-02-01', 'to' => '2026-01-01']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

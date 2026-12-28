@@ -33,7 +33,8 @@ final class Consolidation
     /**
      * Options: companies (required), scheme ('group'), as_of (date), unmapped ('refuse' | 'include' | 'only'),
      * types (list of account types), branch (group code prefix), drill (bool), eliminate_intercompany (bool, default false),
-     * group_currency (three-letter code), translation_account (group code of the difference row, default CTA).
+     * group_currency (three-letter code), translation_account (group code of the difference row, default CTA),
+     * from (period start: only entries on or after it), without_close (bool: leave year-close entries out).
      *
      * @return array{scheme:string,as_of:?string,companies:string[],currency:?string,rows:array,unmapped:?array,intercompany:array}
      */
@@ -93,7 +94,11 @@ final class Consolidation
         foreach ($this->maps->groupAccounts() as $g) {
             $groups[$g['code']] = $g;
         }
-        $lines = $this->lines($scheme, $companies, $asOf);
+        $from = $o['from'] ?? null;
+        if ($from !== null && (!is_string($from) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) !== 1)) {
+            throw new LedgerException('bad_date', 'from must be YYYY-MM-DD');
+        }
+        $lines = $this->lines($scheme, $companies, $asOf, $from, !($o['without_close'] ?? false));
         $eliminate = (bool) ($o['eliminate_intercompany'] ?? false);
         $skip = $eliminate ? $this->eliminations($lines) : [];
         $intercompany = $this->problems($lines);
@@ -283,18 +288,21 @@ final class Consolidation
     }
 
     /** One row per company account and entry: the net (debit minus credit) of that entry on that account. */
-    private function lines(string $scheme, array $companies, ?string $asOf): array
+    private function lines(string $scheme, array $companies, ?string $asOf, ?string $from = null, bool $withClose = true): array
     {
         $in = implode(',', array_fill(0, count($companies), '?'));
         $sql = "SELECT a.company_id AS company, a.id AS account, a.code, a.name, a.type, a.role, m.group_code AS grp, j.id AS journal, j.link,
                        COALESCE(SUM(l.debit), 0) AS d, COALESCE(SUM(l.credit), 0) AS c
                 FROM accounts a
                 JOIN lines l ON l.account = a.id
-                JOIN journals j ON j.id = l.journal_id AND j.status = 'posted'" . ($asOf !== null ? ' AND j.date <= ?' : '') . "
+                JOIN journals j ON j.id = l.journal_id AND j.status = 'posted'" . ($asOf !== null ? ' AND j.date <= ?' : '') . ($from !== null ? ' AND j.date >= ?' : '') . ($withClose ? '' : " AND (j.source_kind IS NULL OR j.source_kind <> 'year_close')") . "
                 LEFT JOIN chart_maps m ON m.account_id = a.id AND m.scheme = ?
                 WHERE a.company_id IN ($in)
                 GROUP BY a.id, j.id ORDER BY a.company_id, a.code, j.seq";
         $args = $asOf !== null ? [$asOf] : [];
+        if ($from !== null) {
+            $args[] = $from;
+        }
         $args[] = $scheme;
         $st = $this->db->prepare($sql);
         $st->execute(array_merge($args, $companies));

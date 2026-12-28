@@ -521,7 +521,8 @@
         "name": "Consolidated and filtered views",
         "what": "Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry.",
         "why": "The group figure is only useful if every number can be traced.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/consolidated-statements-translated.json"
       },
       {
         "id": "M4",

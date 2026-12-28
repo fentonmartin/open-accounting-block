@@ -1,0 +1,329 @@
+{
+  "id": "consolidated-statements-translated",
+  "title": "Balance sheet balances after translation; the difference is its own equity row",
+  "why": "A USD company in an IDR group. Translated at three rates, its balance sheet still balances because the translation difference sits in equity. The profit and loss uses the average rate and shows no difference row.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "USD"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cap",
+        "code": "3010",
+        "name": "3010",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cap",
+        "code": "3010",
+        "name": "3010",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G1000",
+        "name": "G1000",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G3000",
+        "name": "G3000",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G4000",
+        "name": "G4000",
+        "type": "income"
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "G1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cap",
+      "group": "G3000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "G4000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cash",
+      "group": "G1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cap",
+      "group": "G3000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-rev",
+      "group": "G4000"
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "a1",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "5000000.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cap",
+            "debit": "0",
+            "credit": "5000000.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "b1",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "1000.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-cap",
+            "debit": "0",
+            "credit": "1000.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "b2",
+        "date": "2026-01-15",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "200.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "200.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "closing",
+        "date": "2026-01-31",
+        "rate": "15000"
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "average",
+        "date": "2026-01-31",
+        "rate": "14500"
+      }
+    },
+    {
+      "op": "set_rate",
+      "rate_def": {
+        "from": "USD",
+        "to": "IDR",
+        "kind": "historical",
+        "date": "2025-12-31",
+        "rate": "14000"
+      }
+    },
+    {
+      "op": "check_consolidated_pl",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "scheme": "group",
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "group_currency": "IDR",
+      "want": {
+        "income": {
+          "G4000": {
+            "co-a": "0.00",
+            "co-b": "2900000.00",
+            "total": "2900000.00"
+          }
+        },
+        "expense": {},
+        "total_income": {
+          "co-a": "0.00",
+          "co-b": "2900000.00",
+          "total": "2900000.00"
+        },
+        "total_expense": {
+          "co-a": "0.00",
+          "co-b": "0.00",
+          "total": "0.00"
+        },
+        "net_profit": {
+          "co-a": "0.00",
+          "co-b": "2900000.00",
+          "total": "2900000.00"
+        }
+      }
+    },
+    {
+      "op": "check_consolidated_bs",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "scheme": "group",
+      "as_of": "2026-01-31",
+      "group_currency": "IDR",
+      "want": {
+        "assets": {
+          "G1000": {
+            "co-a": "5000000.00",
+            "co-b": "18000000.00",
+            "total": "23000000.00"
+          }
+        },
+        "liabilities": {},
+        "equity": {
+          "CTA": {
+            "co-a": "0.00",
+            "co-b": "1100000.00",
+            "total": "1100000.00"
+          },
+          "G3000": {
+            "co-a": "5000000.00",
+            "co-b": "14000000.00",
+            "total": "19000000.00"
+          }
+        },
+        "current_year_profit": {
+          "co-a": "0.00",
+          "co-b": "2900000.00",
+          "total": "2900000.00"
+        },
+        "total_assets": {
+          "co-a": "5000000.00",
+          "co-b": "18000000.00",
+          "total": "23000000.00"
+        },
+        "total_liabilities": {
+          "co-a": "0.00",
+          "co-b": "0.00",
+          "total": "0.00"
+        },
+        "total_equity": {
+          "co-a": "5000000.00",
+          "co-b": "18000000.00",
+          "total": "23000000.00"
+        },
+        "balanced": true
+      }
+    }
+  ]
+}
