@@ -271,7 +271,7 @@ function run_case(array $c): void
                         $lines = [];
                         foreach ($e['lines'] as $ln) {
                             $role = null;
-                            foreach (['receivable', 'revenue', 'returns', 'tax_payable', 'shipping'] as $r) {
+                            foreach (['receivable', 'revenue', 'returns', 'tax_payable', 'shipping', 'cogs', 'inventory'] as $r) {
                                 if (($sc->accountByRole($r)['id'] ?? null) === $ln['account']) {
                                     $role = $r;
                                 }
@@ -282,6 +282,15 @@ function run_case(array $c): void
                     }
                     if ($got !== $s['expect']) {
                         throw new RuntimeException('sale entries ' . json_encode($got) . ' != ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'sync_sale':
+                    $made = $s['kind'] === 'sale' ? Sale::entries($sc, $s['document']) : Sale::returnEntries($sc, $s['document']);
+                    $got = $sc->documents()->sync($s['kind'] === 'sale' ? 'sales' : 'sale_returns', (string) $s['id'], $s['revision'], $made);
+                    foreach ($s['result'] ?? [] as $k => $n) {
+                        if (($got[$k] ?? null) !== $n) {
+                            throw new RuntimeException("sale result $k: expected $n, got " . json_encode($got));
+                        }
                     }
                     break;
                 case 'check_intercompany':

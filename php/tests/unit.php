@@ -463,5 +463,29 @@ t('docs: the sale adapter reproduces the worked example and feeds the document l
     refuses('role_missing', fn () => \OpenAccountingBlock\Sale::entries(new Ledger(), ['date' => '2026-01-10', 'total' => '1.00']));
 });
 
+t('sale cost: the three-entry sale of the worked example, then a return and a delete', function () {
+    $ledger = new Ledger();
+    foreach ([['ar', '1100', 'asset', 'receivable'], ['inv', '1200', 'asset', 'inventory'], ['tax', '2200', 'liability', 'tax_payable'], ['rev', '4010', 'income', 'revenue'], ['ret', '4015', 'income', 'returns'], ['ship', '4020', 'income', 'shipping'], ['cogs', '5100', 'expense', 'cogs']] as [$id, $code, $type, $role]) {
+        $ledger->addAccount(['id' => $id, 'code' => $code, 'name' => $id, 'type' => $type, 'role' => $role]);
+    }
+    $sale = ['date' => '2026-01-10', 'total' => '2220000.00', 'tax' => '200000.00', 'shipping' => '20000.00', 'status' => 'completed', 'cost' => '1200000.00'];
+    $docs = $ledger->documents();
+    eq($docs->sync('sales', '1', 1, \OpenAccountingBlock\Sale::entries($ledger, $sale))['created'], 3);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['5100'], '1200000.00');
+    eq($tb['1200'], '-1200000.00');
+    $ret = ['date' => '2026-01-20', 'total' => '555000.00', 'tax' => '50000.00', 'status' => 'received', 'cost' => '600000.00'];
+    eq($docs->sync('sale_returns', '1', 1, \OpenAccountingBlock\Sale::returnEntries($ledger, $ret))['created'], 3);
+    $tb = array_column($ledger->trialBalance()['rows'], 'balance', 'code');
+    eq($tb['5100'], '600000.00');
+    eq($tb['1200'], '-600000.00');
+    $docs->delete('sales', '1');
+    $docs->delete('sale_returns', '1');
+    foreach (array_column($ledger->trialBalance()['rows'], 'balance') as $b) {
+        eq($b, '0.00');
+    }
+    refuses('bad_amount', fn () => \OpenAccountingBlock\Sale::entries($ledger, ['date' => '2026-01-10', 'total' => '1.00', 'cost' => '-1']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

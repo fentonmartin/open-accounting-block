@@ -1,0 +1,92 @@
+{
+  "id": "sale-cost-return-nets-sale-cost",
+  "title": "A sale and its full return at cost net inventory back to zero",
+  "why": "Sale cost 60, return puts 60 back: inventory and cost of goods end at zero.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed",
+        "cost": "60.00"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale_return",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-11",
+        "total": "100.00",
+        "status": "received",
+        "cost": "60.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "0.00",
+        "1200": "0.00",
+        "4010": "-100.00",
+        "4015": "100.00",
+        "5100": "0.00"
+      }
+    }
+  ]
+}

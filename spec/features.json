@@ -117,9 +117,10 @@
       {
         "id": "C1",
         "name": "Sales and sale returns",
-        "what": "Revenue on the sale, tax and shipping split out, cost of goods when completed. A return reverses each part. Built so far: the sale and sale return entries with the tax and shipping split; cost of goods is not built yet.",
+        "what": "Revenue on the sale, tax and shipping split out, cost of goods when completed. A return reverses each part. The cost is given by the caller; working it out is the cost engine (stage 3).",
         "why": "The standard retail cycle, with tax payable and shipping kept out of revenue.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/sale-cost-completed-sale-makes-three-entries.json"
       },
       {
         "id": "C2",

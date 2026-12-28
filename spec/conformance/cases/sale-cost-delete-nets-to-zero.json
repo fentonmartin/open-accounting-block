@@ -1,0 +1,105 @@
+{
+  "id": "sale-cost-delete-nets-to-zero",
+  "title": "Deleting a completed sale nets every account to zero",
+  "why": "The cost entry is part of the document, so delete reverses it with the rest.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "2220000.00",
+        "tax": "200000.00",
+        "shipping": "20000.00",
+        "status": "completed",
+        "cost": "1200000.00"
+      },
+      "result": {
+        "created": 3
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "2220000.00",
+        "1200": "-1200000.00",
+        "2200": "-200000.00",
+        "4010": "-2000000.00",
+        "4020": "-20000.00",
+        "5100": "1200000.00"
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "1",
+      "result": {
+        "reversed": 3
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "0.00",
+        "1200": "0.00",
+        "2200": "0.00",
+        "4010": "0.00",
+        "4020": "0.00",
+        "5100": "0.00"
+      }
+    }
+  ]
+}

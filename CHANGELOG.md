@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Sale cost entry: a completed sale with a caller-supplied `cost` adds Dr cost of goods / Cr inventory to its document; a received return puts the cost back. A pending sale posts no cost. The status change, edit and delete reverse it through the document layer. Eight conformance cases (one with two companies), op `sync_sale`, a worked unit test. Feature C1 is now available.
+
 - Sale adapter: `Sale::entries()` and `Sale::returnEntries()` turn a plain sale or sale return (date, total, tax, shipping, optional line tax) into the entries for the document layer: whole total to revenue, then tax and shipping moved out (never more than the total), and the reverse for a return. Accounts by role in the company asked. New file `php/src/Sale.php`, ten conformance cases, op `check_sale_entries`, code `role_missing`. Feature C1 stays planned until the cost step (T05) is built.
 
 - Multi-company documentation: how-it-works sections on consolidation and on money between your own companies, a seventh use case with two companies and a worked consolidated trial balance (run by `php/tests/unit.php`), two FAQ entries, and two prompts (map two charts to one group chart; explain a consolidated difference). The prompt pack now has eleven prompts.

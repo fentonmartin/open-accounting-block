@@ -1,0 +1,84 @@
+{
+  "id": "sale-cost-zero-cost-posts-nothing",
+  "title": "A zero cost makes no cost entry",
+  "why": "A completed sale with a cost of zero has nothing to move out of inventory.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_sale_entries",
+      "kind": "sale",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed",
+        "cost": "0"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "receivable",
+              "100.00",
+              "0"
+            ],
+            [
+              "revenue",
+              "0",
+              "100.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,12 @@ namespace OpenAccountingBlock;
  * a tax). The tax is the document tax plus the tax of the lines. Tax and shipping are never more than the total:
  * tax is capped at the total, shipping at what is left, so revenue is never negative. Accounts are found by role in the
  * given books (a Ledger or CompanyBooks). The entries have no key: pass them to Documents::sync(), which numbers them.
- * Cost of goods is not part of this adapter.
+ *
+ * Cost of goods: when the sale carries status "completed" and a cost greater than zero, a further entry debits cost of
+ * goods and credits inventory for that cost. The cost is supplied by the caller (the cost engine is separate). A pending
+ * sale still posts its revenue but no cost. A return with status "received" puts the cost back: inventory debited, cost
+ * of goods credited. The cost entry is part of the same document, so an edit, a status change or a delete reverses it
+ * with the rest. A missing status or cost means no cost entry.
  */
 final class Sale
 {
@@ -23,6 +28,7 @@ final class Sale
     public static function entries(Ledger|CompanyBooks $books, array $sale): array
     {
         [$date, $total, $tax, $ship] = self::read($sale);
+        $cost = self::cost($sale, 'completed');
         if ($total === 0) {
             return [];
         }
@@ -39,6 +45,9 @@ final class Sale
             }
             $out[] = ['date' => $date, 'memo' => 'Tax and shipping moved out of revenue', 'lines' => $lines];
         }
+        if ($cost > 0) {
+            $out[] = ['date' => $date, 'memo' => 'Cost of goods sold', 'lines' => [self::dr(self::account($books, 'cogs'), $cost), self::cr(self::account($books, 'inventory'), $cost)]];
+        }
         return $out;
     }
 
@@ -46,6 +55,7 @@ final class Sale
     public static function returnEntries(Ledger|CompanyBooks $books, array $return): array
     {
         [$date, $total, $tax, $ship] = self::read($return);
+        $cost = self::cost($return, 'received');
         if ($total === 0) {
             return [];
         }
@@ -62,6 +72,9 @@ final class Sale
             }
             $lines[] = self::cr($ret, $tax + $ship);
             $out[] = ['date' => $date, 'memo' => 'Tax and shipping taken back', 'lines' => $lines];
+        }
+        if ($cost > 0) {
+            $out[] = ['date' => $date, 'memo' => 'Cost put back into inventory', 'lines' => [self::dr(self::account($books, 'inventory'), $cost), self::cr(self::account($books, 'cogs'), $cost)]];
         }
         return $out;
     }
@@ -82,6 +95,13 @@ final class Sale
         $tax = min($tax, $total);
         $ship = min($ship, $total - $tax);
         return [$date, $total, $tax, $ship];
+    }
+
+    /** The cost to move, in millionths: zero unless the status is the one that moves stock. */
+    private static function cost(array $doc, string $moving): int
+    {
+        $cost = self::amount($doc, 'cost', false);
+        return ($doc['status'] ?? null) === $moving ? $cost : 0;
     }
 
     private static function amount(array $doc, string $key, bool $required): int
