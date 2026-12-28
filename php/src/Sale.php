@@ -116,6 +116,44 @@ final class Sale
         return ['result' => $result, 'cost' => $cost];
     }
 
+    /**
+     * Covers the oversold lines of a sale from the FIFO layers as they are now and syncs the document at its own date,
+     * so the cost entry is reversed and reposted. Lines that were never short keep their cost. A second call changes
+     * nothing. Works on one company's books.
+     *
+     * @param array<string,array{quantity:string,fallback:string}> $lines
+     * @return array{result:array<string,int>,cover:array<string,mixed>}
+     */
+    public static function cover(Ledger|CompanyBooks $books, string $id, int $revision, array $document, \OpenAccountingBlock\Costing\Fifo $book, array $lines): array
+    {
+        $cover = \OpenAccountingBlock\Costing\Oversold::cover($book, 'sale:' . $id, $lines);
+        $document['cost'] = $cover['total'];
+        $result = $books->documents()->sync('sales', $id, $revision, self::entries($books, $document));
+        return ['result' => $result, 'cover' => $cover];
+    }
+
+    /**
+     * The cost trace of one posted sale: see Costing\Trace. Adds the entries the sale produced in these books, drafts
+     * and reversals included, each with its lines.
+     */
+    public static function trace(Ledger|CompanyBooks $books, string $kind, string $id, \OpenAccountingBlock\Costing\Fifo $book, array $lines, array $expenses = []): array
+    {
+        $docKind = $kind === 'sale' ? 'sales' : 'sale_returns';
+        $entries = [];
+        foreach ($books->documentEntries($docKind, $id) as $e) {
+            $j = $books->journal($e['id']);
+            $rows = [];
+            foreach ([$j, $books->journal($books->reversalOf($e['id']) ?? '')] as $k => $x) {
+                if ($x === null) {
+                    continue;
+                }
+                $entries[] = ['id' => $x['id'], 'date' => $x['date'], 'memo' => $x['memo'], 'status' => $x['status'], 'reversal' => $k === 1,
+                    'lines' => array_map(fn ($l) => ['account' => $l['account'], 'code' => $books->accountInfo($l['account'])['code'] ?? '', 'debit' => Money::format($l['debit']), 'credit' => Money::format($l['credit'])], $x['lines'])];
+            }
+        }
+        return \OpenAccountingBlock\Costing\Trace::sale($book, $kind . ':' . $id, $lines, $expenses, $entries);
+    }
+
     /** The cost to move, in millionths: zero unless the status is the one that moves stock. */
     private static function cost(Ledger|CompanyBooks $books, array $doc, string $moving): int
     {

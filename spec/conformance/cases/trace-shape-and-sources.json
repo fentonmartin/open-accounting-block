@@ -1,0 +1,129 @@
+{
+  "id": "trace-shape-and-sources",
+  "title": "The trace names where each cost came from",
+  "why": "Four lines: layers (with 3 units short), a service, a manual figure and the product cost. Flags say oversold and not_in_books.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_trace",
+      "fifo": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "sale:1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000"
+        }
+      ],
+      "document": "sale:1",
+      "lines": [
+        {
+          "line": "1",
+          "product": "Widget",
+          "quantity": "8",
+          "fallback": "7000"
+        },
+        {
+          "line": "2",
+          "product": "Delivery",
+          "quantity": "1",
+          "fallback": "0",
+          "goods": false
+        },
+        {
+          "line": "3",
+          "product": "Gadget",
+          "quantity": "1",
+          "fallback": "0",
+          "manual": "100.00"
+        },
+        {
+          "line": "4",
+          "product": "Gizmo",
+          "quantity": "2",
+          "fallback": "500"
+        }
+      ],
+      "expenses": [
+        {
+          "ref": "e1",
+          "amount": "25.50"
+        }
+      ],
+      "entries": [],
+      "expect": {
+        "document": "sale:1",
+        "lines": [
+          {
+            "line": "1",
+            "product": "Widget",
+            "quantity": "8",
+            "source": "layers",
+            "cost": "51000.0000",
+            "layers": [
+              {
+                "layer": "a",
+                "quantity": "5.000000",
+                "cost": "30000.0000"
+              },
+              {
+                "layer": null,
+                "quantity": "3.000000",
+                "cost": "21000.0000"
+              }
+            ],
+            "short": "3.000000"
+          },
+          {
+            "line": "2",
+            "product": "Delivery",
+            "quantity": "1",
+            "source": "service",
+            "cost": null,
+            "layers": [],
+            "short": "0.000000"
+          },
+          {
+            "line": "3",
+            "product": "Gadget",
+            "quantity": "1",
+            "source": "manual",
+            "cost": "100.0000",
+            "layers": [],
+            "short": "0.000000"
+          },
+          {
+            "line": "4",
+            "product": "Gizmo",
+            "quantity": "2",
+            "source": "product_cost",
+            "cost": "1000.0000",
+            "layers": [],
+            "short": "0.000000"
+          }
+        ],
+        "cost": "52100.00",
+        "expenses": {
+          "items": [
+            {
+              "ref": "e1",
+              "amount": "25.50"
+            }
+          ],
+          "total": "25.50"
+        },
+        "entries": [],
+        "flags": [
+          "oversold",
+          "not_in_books"
+        ]
+      }
+    }
+  ]
+}

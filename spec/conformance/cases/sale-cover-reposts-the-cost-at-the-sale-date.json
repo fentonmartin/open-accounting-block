@@ -1,0 +1,180 @@
+{
+  "id": "sale-cover-reposts-the-cost-at-the-sale-date",
+  "title": "Cover reposts the sale cost on the sale date",
+  "why": "The sale was posted with 3 units at the fallback. After a purchase arrives, cover reverses the cost entry and reposts 54,000.00; a second cover posts nothing. (The second call starts from a book where the line is already covered.)",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100000.00",
+        "status": "completed",
+        "cost": "51000.00"
+      },
+      "result": {
+        "created": 2
+      }
+    },
+    {
+      "op": "cover_sale",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100000.00",
+        "status": "completed"
+      },
+      "fifo": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "sale:1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        }
+      ],
+      "lines": {
+        "1": {
+          "quantity": "8",
+          "fallback": "7000"
+        }
+      },
+      "expect": {
+        "total": "54000.00",
+        "changed": true
+      },
+      "result": {
+        "unchanged": 1,
+        "reposted": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "100000.00",
+        "1200": "-54000.00",
+        "4010": "-100000.00",
+        "5100": "54000.00"
+      }
+    },
+    {
+      "op": "cover_sale",
+      "id": "1",
+      "revision": 3,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100000.00",
+        "status": "completed"
+      },
+      "fifo": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "take",
+          "document": "sale:1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000"
+        }
+      ],
+      "lines": {
+        "1": {
+          "quantity": "8",
+          "fallback": "7000"
+        }
+      },
+      "expect": {
+        "total": "54000.00",
+        "changed": false
+      },
+      "result": {
+        "unchanged": 2
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "100000.00",
+        "1200": "-54000.00",
+        "4010": "-100000.00",
+        "5100": "54000.00"
+      }
+    }
+  ]
+}

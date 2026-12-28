@@ -1,0 +1,86 @@
+{
+  "id": "oversold-cover-takes-units-from-the-new-layer",
+  "title": "A purchase arrives; cover takes the missing units from it",
+  "why": "The flag goes and the cost becomes 5 at 60.00 plus 3 at 80.00. A second cover changes nothing.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_oversold",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "8000"
+        },
+        {
+          "act": "cover",
+          "document": "s1",
+          "lines": {
+            "1": {
+              "quantity": "8",
+              "fallback": "7000"
+            }
+          },
+          "expect": {
+            "lines": {
+              "1": {
+                "cost": "54000.0000",
+                "short": "0.000000",
+                "status": "covered"
+              }
+            },
+            "total": "54000.00",
+            "covered": [
+              "1"
+            ],
+            "still": [],
+            "changed": true
+          }
+        },
+        {
+          "act": "status",
+          "document": "s1",
+          "line": "1",
+          "expect": "covered"
+        },
+        {
+          "act": "cover",
+          "document": "s1",
+          "lines": {
+            "1": {
+              "quantity": "8",
+              "fallback": "7000"
+            }
+          },
+          "expect": {
+            "lines": {
+              "1": {
+                "cost": "54000.0000",
+                "short": "0.000000",
+                "status": "covered"
+              }
+            },
+            "total": "54000.00",
+            "covered": [],
+            "still": [],
+            "changed": false
+          }
+        }
+      ]
+    }
+  ]
+}

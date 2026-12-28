@@ -15,6 +15,8 @@ use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\PostedCost;
+use OpenAccountingBlock\Costing\Oversold;
+use OpenAccountingBlock\Costing\Trace;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
@@ -485,6 +487,57 @@ function run_case(array $c): void
                         };
                         if (isset($a['expect']) && $got !== $a['expect']) {
                             throw new RuntimeException("fifo {$a['act']} gave " . json_encode($got) . ', expected ' . json_encode($a['expect']));
+                        }
+                    }
+                    break;
+                case 'check_oversold':
+                    $book = new Fifo();
+                    foreach ($s['steps'] as $a) {
+                        $got = match ($a['act']) {
+                            'receive' => $book->receive($a['layer'], $a['quantity'], $a['cost'], $a['date'] ?? ''),
+                            'take' => $book->take($a['document'], $a['line'], $a['quantity'], $a['fallback']),
+                            'status' => Oversold::status($book, $a['document'], $a['line']),
+                            'cover' => Oversold::cover($book, $a['document'], $a['lines']),
+                        };
+                        if (isset($a['expect']) && $got !== $a['expect']) {
+                            throw new RuntimeException("oversold {$a['act']} gave " . json_encode($got) . ', expected ' . json_encode($a['expect']));
+                        }
+                    }
+                    break;
+                case 'check_trace':
+                    $book = new Fifo();
+                    foreach ($s['fifo'] as $a) {
+                        $a['act'] === 'receive' ? $book->receive($a['layer'], $a['quantity'], $a['cost'], $a['date'] ?? '') : $book->take($a['document'], $a['line'], $a['quantity'], $a['fallback']);
+                    }
+                    $got = Trace::sale($book, $s['document'], $s['lines'], $s['expenses'] ?? [], $s['entries'] ?? []);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('trace gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'cover_sale':
+                case 'trace_sale':
+                    $book = new Fifo();
+                    foreach ($s['fifo'] as $a) {
+                        $a['act'] === 'receive' ? $book->receive($a['layer'], $a['quantity'], $a['cost'], $a['date'] ?? '') : $book->take($a['document'], $a['line'], $a['quantity'], $a['fallback']);
+                    }
+                    if ($s['op'] === 'cover_sale') {
+                        $got = Sale::cover($sc, $s['id'], $s['revision'], $s['document'], $book, $s['lines']);
+                        foreach ($s['expect'] ?? [] as $k => $v) {
+                            if ($got['cover'][$k] !== $v) {
+                                throw new RuntimeException("cover $k: expected " . json_encode($v) . ', got ' . json_encode($got['cover'][$k]));
+                            }
+                        }
+                        foreach ($s['result'] ?? [] as $k => $v) {
+                            if (($got['result'][$k] ?? null) !== $v) {
+                                throw new RuntimeException("cover result $k: expected $v, got " . json_encode($got['result']));
+                            }
+                        }
+                    } else {
+                        $got = Sale::trace($sc, 'sale', $s['id'], $book, $s['lines'], $s['expenses'] ?? []);
+                        $sum = ['flags' => $got['flags'], 'cost' => $got['cost'], 'sources' => array_column($got['lines'], 'source'),
+                            'entries' => array_map(fn ($e) => [$e['reversal'] ? 'reversal' : $e['status'], array_map(fn ($l) => $l['code'] . ':' . $l['debit'] . '/' . $l['credit'], $e['lines'])], $got['entries'])];
+                        if ($sum !== $s['expect']) {
+                            throw new RuntimeException('trace_sale gave ' . json_encode($sum) . ', expected ' . json_encode($s['expect']));
                         }
                     }
                     break;

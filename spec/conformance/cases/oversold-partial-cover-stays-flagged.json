@@ -1,0 +1,59 @@
+{
+  "id": "oversold-partial-cover-stays-flagged",
+  "title": "A small purchase covers only part",
+  "why": "2 of the 3 missing units arrive: the line is still oversold with 1 short, priced 2 more at the layer cost.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_oversold",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000"
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "2",
+          "cost": "8000"
+        },
+        {
+          "act": "cover",
+          "document": "s1",
+          "lines": {
+            "1": {
+              "quantity": "8",
+              "fallback": "7000"
+            }
+          },
+          "expect": {
+            "lines": {
+              "1": {
+                "cost": "53000.0000",
+                "short": "1.000000",
+                "status": "oversold"
+              }
+            },
+            "total": "53000.00",
+            "covered": [
+              "1"
+            ],
+            "still": [
+              "1"
+            ],
+            "changed": true
+          }
+        }
+      ]
+    }
+  ]
+}

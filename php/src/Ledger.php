@@ -856,7 +856,8 @@ final class Ledger
         return $a === $b;
     }
 
-    private function reversalOf(string $id): ?string
+    /** The id of the entry that reverses this one, or null. */
+    public function reversalOf(string $id): ?string
     {
         $v = $this->scalar('SELECT id FROM journals WHERE reverses = ?', [$id]);
         return $v === false || $v === null ? null : (string) $v;

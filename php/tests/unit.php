@@ -8,6 +8,8 @@ use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\PostedCost;
+use OpenAccountingBlock\Costing\Oversold;
+use OpenAccountingBlock\Costing\Trace;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
@@ -599,6 +601,20 @@ t('costing: posted-cost snapshot and recalculate', function () {
     eq([$r['lines'], $r['total'], $r['filled']], [['a' => '50.00', 'b' => '120.00'], '170.00', ['b']]);
     eq(PostedCost::recalculate($r['lines'], ['a' => '90.00', 'b' => '200.00'])['changed'], false);
     refuses('bad_amount', fn () => PostedCost::recalculate(['a' => '-1'], ['a' => '1']));
+});
+
+t('costing: oversold flag, cover and cost trace', function () {
+    $book = new Fifo();
+    $book->receive('a', '5', '6000');
+    $took = $book->take('s1', '1', '8', '7000');
+    eq([$took['cost'], $took['short'], Oversold::status($book, 's1', '1')], ['51000.0000', '3.000000', 'oversold']);
+    $book->receive('b', '10', '8000');
+    $c = Oversold::cover($book, 's1', ['1' => ['quantity' => '8', 'fallback' => '7000']]);
+    eq([$c['total'], $c['covered'], $c['still']], ['54000.00', ['1'], []]);
+    eq(Oversold::cover($book, 's1', ['1' => ['quantity' => '8', 'fallback' => '7000']])['changed'], false);
+    $tr = Trace::sale($book, 's1', [['line' => '1', 'product' => 'Widget', 'quantity' => '8', 'fallback' => '7000']], [], []);
+    eq([$tr['lines'][0]['source'], $tr['cost'], $tr['flags']], ['layers', '54000.00', ['not_in_books']]);
+    refuses('bad_amount', fn () => Oversold::cover($book, 's1', ['1' => ['quantity' => '8']]));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

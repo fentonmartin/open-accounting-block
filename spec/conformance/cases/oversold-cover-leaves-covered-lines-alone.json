@@ -1,0 +1,80 @@
+{
+  "id": "oversold-cover-leaves-covered-lines-alone",
+  "title": "A line that was never short is not retaken",
+  "why": "Line 1 was covered by layer a; line 2 oversold. Cover touches line 2 only, and line 1 keeps its cost even though layer b is cheaper.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_oversold",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "4",
+          "cost": "6000",
+          "date": "2026-01-01"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "2",
+          "fallback": "0"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "2",
+          "quantity": "4",
+          "fallback": "7000",
+          "expect": {
+            "cost": "26000.0000",
+            "covered": "2.000000",
+            "short": "2.000000"
+          }
+        },
+        {
+          "act": "receive",
+          "layer": "b",
+          "quantity": "10",
+          "cost": "1000",
+          "date": "2026-02-01"
+        },
+        {
+          "act": "cover",
+          "document": "s1",
+          "lines": {
+            "1": {
+              "quantity": "2",
+              "fallback": "0"
+            },
+            "2": {
+              "quantity": "4",
+              "fallback": "7000"
+            }
+          },
+          "expect": {
+            "lines": {
+              "1": {
+                "cost": "12000.0000",
+                "short": "0.000000",
+                "status": "covered"
+              },
+              "2": {
+                "cost": "14000.0000",
+                "short": "0.000000",
+                "status": "covered"
+              }
+            },
+            "total": "26000.00",
+            "covered": [
+              "2"
+            ],
+            "still": [],
+            "changed": true
+          }
+        }
+      ]
+    }
+  ]
+}

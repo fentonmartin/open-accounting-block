@@ -206,14 +206,16 @@
         "name": "Cost trace",
         "what": "For one sale: the goods, where each cost came from, linked expenses, and every entry it produced.",
         "why": "Answers \"does this sale's cost and posting hold together?\" in one place.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/trace-sale-lists-every-entry.json"
       },
       {
         "id": "D6",
         "name": "Oversold coverage",
         "what": "Units sold before the purchase that stocks them are priced at the time, then flagged for a person to cover.",
         "why": "Selling before receiving is common. Silent restating of past profit is not acceptable.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/oversold-cover-takes-units-from-the-new-layer.json"
       }
     ]
   },

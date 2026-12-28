@@ -1,0 +1,36 @@
+{
+  "id": "oversold-refuses-a-line-without-a-fallback",
+  "title": "A line needs a quantity and a fallback cost",
+  "why": "Cover cannot price a line it knows nothing about.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_oversold",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "1",
+          "cost": "1"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "2",
+          "fallback": "5"
+        },
+        {
+          "act": "cover",
+          "document": "s1",
+          "lines": {
+            "1": {
+              "quantity": "2"
+            }
+          }
+        }
+      ],
+      "error": "bad_amount"
+    }
+  ]
+}

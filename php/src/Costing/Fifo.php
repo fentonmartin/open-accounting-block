@@ -167,4 +167,41 @@ final class Fifo
         }
         return ['cost' => Money::format(MovingAverage::round4($total), 4), 'restored' => Money::format($done, 6)];
     }
+
+    /**
+     * What a sale line took: one row per layer, plus one row with a null layer for units no layer covered (priced at
+     * the fallback). Empty when the line never took anything.
+     *
+     * @return list<array{layer:?string,quantity:string,cost:string}>
+     */
+    public function uses(string $document, string $line): array
+    {
+        $out = [];
+        foreach ($this->uses[$document . '|' . $line] ?? [] as $u) {
+            $out[] = ['layer' => $u['layer'], 'quantity' => Money::format($u['qty'], 6), 'cost' => Money::format($u['cost'], 4)];
+        }
+        return $out;
+    }
+
+    /** Units of a sale line that no layer covered, as a decimal string (zero when it was fully covered or never took). */
+    public function short(string $document, string $line): string
+    {
+        $n = 0;
+        foreach ($this->uses[$document . '|' . $line] ?? [] as $u) {
+            if ($u['layer'] === null) {
+                $n += $u['qty'];
+            }
+        }
+        return Money::format($n, 6);
+    }
+
+    /** The cost a sale line took, four decimals. */
+    public function cost(string $document, string $line): string
+    {
+        $t = 0;
+        foreach ($this->uses[$document . '|' . $line] ?? [] as $u) {
+            $t = Money::add($t, $u['cost']);
+        }
+        return Money::format($t, 4);
+    }
 }

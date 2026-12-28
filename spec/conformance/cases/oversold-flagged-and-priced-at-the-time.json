@@ -1,0 +1,43 @@
+{
+  "id": "oversold-flagged-and-priced-at-the-time",
+  "title": "Units with no stock behind them are priced now and flagged",
+  "why": "8 units sold, 5 in the layers: 5 at 60.00 and 3 at the fallback 70.00, status oversold with 3 short.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_oversold",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "5",
+          "cost": "6000"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "7000",
+          "expect": {
+            "cost": "51000.0000",
+            "covered": "5.000000",
+            "short": "3.000000"
+          }
+        },
+        {
+          "act": "status",
+          "document": "s1",
+          "line": "1",
+          "expect": "oversold"
+        },
+        {
+          "act": "status",
+          "document": "s1",
+          "line": "2",
+          "expect": "none"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Oversold coverage and cost trace: `Costing\\Oversold` flags units sold before the purchase that stocks them (priced at the time, not restated) and `cover()` takes them from the layers; `Sale::cover()` reposts the cost at the sale date. `Costing\\Trace` and `Sale::trace()` show, for one sale, each line's cost source, linked expenses and every entry it produced. Eleven conformance cases (`check_oversold`, `check_trace`, `cover_sale`, `trace_sale`, one with two companies), a unit test. Features D5 and D6 are available.
 - Posted-cost snapshot and recalculate: `Costing\\PostedCost::recalculate()` keeps each line at the cost it was posted at and fills only lines posted at zero; `Sale::recalculate()` syncs the document at its own date so the cost entry is reversed and reposted, and a second press changes nothing. Eight conformance cases (`check_recalculate`, `recalculate_sale`, one with two companies), a unit test. Features D3 and D4 are available.
 
 - Batch and serial cost: `Costing\BatchSerial::price()` prices a line at what its batches and serials cost, the rest at the product cost; lines not in the own unit keep the product cost; a serial counts once; serials on a return count only when they match the quantity. Ten conformance cases (`check_batch_serial`), a unit test. Feature D2 is available.

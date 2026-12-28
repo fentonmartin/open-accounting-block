@@ -53,8 +53,8 @@ What the stock cost, posted at the time of the sale.
 | D2 | Batch and serial costing | available | A batch or serial item costs what that batch or serial cost. | Two units of one product can cost different amounts. |
 | D3 | Posted-cost snapshot | available | Each line keeps the cost it was posted at. A later change of product cost never restates an old sale. | Otherwise every sale looks wrong after the next purchase. |
 | D4 | Recalculate a sale's cost | available | Reverses and reposts a sale's cost entry at the sale's own date. | A sale made before its product had a cost can be repaired without editing the sale. |
-| D5 | Cost trace | planned | For one sale: the goods, where each cost came from, linked expenses, and every entry it produced. | Answers "does this sale's cost and posting hold together?" in one place. |
-| D6 | Oversold coverage | planned | Units sold before the purchase that stocks them are priced at the time, then flagged for a person to cover. | Selling before receiving is common. Silent restating of past profit is not acceptable. |
+| D5 | Cost trace | available | For one sale: the goods, where each cost came from, linked expenses, and every entry it produced. | Answers "does this sale's cost and posting hold together?" in one place. |
+| D6 | Oversold coverage | available | Units sold before the purchase that stocks them are priced at the time, then flagged for a person to cover. | Selling before receiving is common. Silent restating of past profit is not acceptable. |
 
 ## Tax
 
