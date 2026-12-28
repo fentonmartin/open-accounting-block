@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="cm:theme-key" content="oab-theme">
+<meta name="cm:lang-key" content="oab-lang">
+<title>Open Accounting Block</title>
+<meta name="description" content="A small, exact accounting ledger you can run anywhere, hand to an AI safely, and export in a standard format.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link">Skip to the content</a>
+<nav aria-label="Main navigation">
+  <div class="wrap nav-in">
+    <a href="./" class="brand"><span class="wordmark">Open Accounting Block</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="./" class="current" aria-current="page">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="install.html">Install</a>
+      <a href="data.html">Data &amp; sync</a>
+      <a href="ai.html">AI</a>
+      <a href="support.html">Support</a>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+<section class="tool-hero"><div class="wrap">
+  <h1>Open Accounting Block</h1>
+  <p class="hero-sub">A small, exact ledger you can run anywhere, hand to an AI safely, and take with you in a standard format.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="install.html">Install</a>
+    <a class="btn" href="ai.html">Use it with an AI</a>
+    <a class="btn" href="features.html">See the features</a>
+  </div>
+</div></section>
+
+<section class="wrap narrow"><p class="notice"><strong>Status: specification phase.</strong> The ledger engine is not released yet. What exists today is the exchange format, a checker, the AI pack and this documentation. Every feature on this site is marked <span class="pill available">available</span> or <span class="pill">planned</span>.</p></section>
+
+<section class="sec wrap">
+  <span class="eyebrow">What it is</span>
+  <h2 class="sec-h">Double-entry accounting, in a block you can move</h2>
+  <div class="prose"><p>Open Accounting Block is a double-entry ledger with the parts a small business actually needs: a chart of accounts, journal entries, automatic entries from sales, purchases and payments, cost of goods, tax, reports, fixed assets, bank reconciliation, and a checker that tells you in plain words when the books are wrong.</p>
+  <p>It is meant to sit behind another application, such as a point of sale, a billing tool or a store, or to run on its own. It stays small on purpose: one folder, one data file, no build step.</p></div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">Why it exists</span>
+  <h2 class="sec-h">Three promises</h2>
+  <div class="cards">
+    <div class="card"><h3>Exact</h3><p>Money is a decimal string and arithmetic is exact. A posted entry is never edited or deleted, only reversed, so the trail is complete and the same input always gives the same books.</p></div>
+    <div class="card"><h3>Portable</h3><p>The whole ledger leaves as one standard JSON file with a schema and a checker. Install it locally or on ordinary hosting, and move to something else whenever you like.</p></div>
+    <div class="card"><h3>AI-ready, human-approved</h3><p>An assistant proposes drafts; a person posts. A written contract and ready prompts make any assistant, Hermes or another, useful without making it dangerous.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">How it fits</span>
+  <h2 class="sec-h">Your application, the ledger, the standard file</h2>
+  <div class="flow">
+    <div class="node"><b>Host application</b>sales, purchases, payments, expenses</div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="node"><b>Ledger</b>entries, reports, checker</div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="node"><b>Exchange file</b>JSON, CSV, plain-text ledger</div>
+  </div>
+  <div class="prose"><p>The host keeps its documents and the rules that turn them into entries. The ledger keeps the entries. Both can exchange entries in either direction, because posted entries never change. See <a href="data.html">Data and sync</a>.</p></div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">Today</span>
+  <h2 class="sec-h">What you can use now</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Piece</th><th>Status</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Exchange format v1, schema and worked example</td><td><span class="pill available">available</span></td><td><a href="data.html">Data and sync</a></td></tr>
+      <tr><td>Reference checker and trial balance (Node, no dependencies)</td><td><span class="pill available">available</span></td><td><a href="install.html">Install</a></td></tr>
+      <tr><td>Agent contract, Hermes skill, nine ready prompts</td><td><span class="pill available">available</span></td><td><a href="ai.html">AI</a></td></tr>
+      <tr><td>Ledger engine, reports, adapters, sync service</td><td><span class="pill">planned</span></td><td><a href="features.html">Features</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+
+<footer class="oss-foot">
+  <p class="oss-title">Open source</p>
+  <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+</footer>
+</div></div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

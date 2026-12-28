@@ -1,0 +1,34 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>Support</h1>
+  <p class="hero-sub">How to report a problem so it can be fixed, and where to ask.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Report an issue</h2>
+<ol class="steps">
+<li>Check the <a href="https://github.com/fentonmartin/open-accounting-block/issues" target="_blank" rel="noopener">open issues</a>. Add to one if it matches.</li>
+<li>Note the version. It is in the footer of every page (<code>v</code> and the number) and in <code>package.json</code>.</li>
+<li>Reduce the problem to the smallest exchange file that still shows it. Replace every real name and amount with made-up ones.</li>
+<li>Run <code>node cli/oab.mjs validate your-file.json</code> and copy the output.</li>
+<li><a href="https://github.com/fentonmartin/open-accounting-block/issues/new/choose" target="_blank" rel="noopener">Open an issue</a> and pick the form: bug, data or migration problem, or feature request. An assistant can help you write it: use the <a href="ai.html">&ldquo;Prepare an issue report&rdquo;</a> prompt.</li>
+</ol>
+<p><b>Do not</b> post real customer names, amounts, bank details, tax numbers or addresses. If you did by mistake, tell us and we will remove it.</p>
+
+<h2>Report a security problem</h2>
+<p>Do not open a public issue. Use <a href="https://github.com/fentonmartin/open-accounting-block/security/advisories/new" target="_blank" rel="noopener">GitHub&rsquo;s private report</a> on the repository. Include the steps to reproduce and the effect.</p>
+
+<h2>Ask a question or suggest a feature</h2>
+<p>Open an issue with the feature request form. Say what you are trying to do before how you would like it to work.</p>
+
+<h2>Contribute</h2>
+<p>Read <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>. Changes to a posting rule start with a conformance fixture, then the code. Tests must pass.</p>
+
+<h2>Frequently asked</h2>
+</div>
+<div class="faq">
+  <details><summary>Does the AI post entries?</summary><p>No. The contract makes every assistant write drafts only. A person posts. The planned approval queue enforces the same rule on the engine side.</p></details>
+  <details><summary>Is this tax advice?</summary><p>No. Where a rule depends on policy, such as the cost method or whether prices include tax, the engine exposes a setting and your accountant decides.</p></details>
+  <details><summary>Can I use it with only a spreadsheet?</summary><p>Yes, for the format. Export or convert to the exchange file and use the checker and the prompts. The engine is not needed to validate a file.</p></details>
+  <details><summary>Why can I not edit a posted entry?</summary><p>So the trail is complete and two systems can share entries without conflict. A mistake is answered by a reversal and a new entry, which are both visible.</p></details>
+  <details><summary>How do I leave?</summary><p>Export the exchange file, validate it, compare the totals, import elsewhere. Nothing is locked in.</p></details>
+</div></section>

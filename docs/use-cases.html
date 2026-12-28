@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="cm:theme-key" content="oab-theme">
+<meta name="cm:lang-key" content="oab-lang">
+<title>Use cases · Open Accounting Block</title>
+<meta name="description" content="Worked examples: a shop, a bookkeeper, an owner with a bank statement, a migration, a sync, an audit.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link">Skip to the content</a>
+<nav aria-label="Main navigation">
+  <div class="wrap nav-in">
+    <a href="./" class="brand"><span class="wordmark">Open Accounting Block</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="./">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="use-cases.html" class="current" aria-current="page">Use cases</a>
+      <a href="install.html">Install</a>
+      <a href="data.html">Data &amp; sync</a>
+      <a href="ai.html">AI</a>
+      <a href="support.html">Support</a>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+<section class="tool-hero"><div class="wrap">
+  <h1>Use cases</h1>
+  <p class="hero-sub">Six situations, what happens in each, and which features carry it.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>1. A shop that sells stock</h2>
+<p><b>Situation.</b> A shop buys goods, sells them with tax and shipping, takes payment later, and needs profit it can trust.</p>
+<p><b>What happens.</b> A sale posts the whole total to revenue, a second entry moves the tax and shipping out of it, and when the sale is completed a third entry posts the cost of the goods. The payment later clears the receivable. This is exactly the shape in the worked example, <a href="downloads/minimal-shop.json">minimal-shop.json</a>:</p>
+<pre><code>sale:1:1       Dr Accounts Receivable   2,220,000    Cr Sales Revenue    2,220,000
+sale_tax:1:1   Dr Sales Revenue           220,000    Cr Tax Payable        200,000
+                                                     Cr Shipping Income     20,000
+sale_cost:1:1  Dr Cost of Goods Sold    1,200,000    Cr Inventory        1,200,000</code></pre>
+<p><b>Why it holds.</b> A purchase posts only when received, so inventory shows what is on the shelf. A later change of product cost never restates this sale. Features A2, B6, C1, C2, D3, E1.</p>
+
+<h2>2. A bookkeeper who wants to know what is wrong</h2>
+<p><b>Situation.</b> Something in the reports looks off and no error was raised.</p>
+<p><b>What happens.</b> The checker lists what makes a report wrong: an entry on a header account, a sale posted at zero cost, a deleted document that left entries behind, a negative inventory. For each finding it says what is wrong, why it usually happens, what it does to the reports and what to do. Before any repair it shows the effect per account. A repair is always a new, visible entry. Features G1 to G6.</p>
+
+<h2>3. An owner with a bank statement and no accountant</h2>
+<p><b>Situation.</b> Money moved through the bank all month and none of it is recorded.</p>
+<p><b>What happens.</b> Give an assistant the ledger file and the statement, with the &ldquo;draft entries from a bank statement&rdquo; prompt (see <a href="ai.html">AI</a>). It returns one draft per line, each citing its statement line, with the doubtful ones marked CHECK. The owner reads them, fixes the marked ones, runs the checker, and posts. Nothing was posted by the assistant. Features N1, N2, B2, B6.</p>
+
+<h2>4. Moving to or from another system</h2>
+<p><b>Situation.</b> You want to try this, or leave it, without losing history.</p>
+<p><b>What happens.</b> Export one JSON file. Run <code>node cli/oab.mjs validate</code> on it. Compare the entry count and the trial balance totals with the source. Import it into the other system. The migration prompts walk through both directions. Features L1 to L3.</p>
+
+<h2>5. A point of sale and the ledger, in step</h2>
+<p><b>Situation.</b> A point of sale produces documents all day and another service holds the books.</p>
+<p><b>What happens.</b> The host sends the entries its documents produce. The ledger answers per entry: created, unchanged, replaced or rejected. Running it twice changes nothing, because entries are matched by key. A change on the host arrives as a reversal and a new entry. Entries flow the other way too, for example an adjustment made in the ledger. Features B6, L4, L5.</p>
+
+<h2>6. An accountant reviewing the year</h2>
+<p><b>Situation.</b> An auditor asks who changed what, and when.</p>
+<p><b>What happens.</b> Nothing was edited. Every correction is a reversal, or an amendment that links the old entry, the new one and the reason. The year-close entry zeroes income and expenses into retained earnings once. Depreciation was posted one asset and one month at a time. The trail reads from the file. Features B3, B4, H1, I2.</p>
+</div></section>
+
+</main>
+
+<footer class="oss-foot">
+  <p class="oss-title">Open source</p>
+  <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+</footer>
+</div></div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

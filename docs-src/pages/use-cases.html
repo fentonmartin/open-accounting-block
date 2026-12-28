@@ -1,0 +1,35 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>Use cases</h1>
+  <p class="hero-sub">Six situations, what happens in each, and which features carry it.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>1. A shop that sells stock</h2>
+<p><b>Situation.</b> A shop buys goods, sells them with tax and shipping, takes payment later, and needs profit it can trust.</p>
+<p><b>What happens.</b> A sale posts the whole total to revenue, a second entry moves the tax and shipping out of it, and when the sale is completed a third entry posts the cost of the goods. The payment later clears the receivable. This is exactly the shape in the worked example, <a href="downloads/minimal-shop.json">minimal-shop.json</a>:</p>
+<pre><code>sale:1:1       Dr Accounts Receivable   2,220,000    Cr Sales Revenue    2,220,000
+sale_tax:1:1   Dr Sales Revenue           220,000    Cr Tax Payable        200,000
+                                                     Cr Shipping Income     20,000
+sale_cost:1:1  Dr Cost of Goods Sold    1,200,000    Cr Inventory        1,200,000</code></pre>
+<p><b>Why it holds.</b> A purchase posts only when received, so inventory shows what is on the shelf. A later change of product cost never restates this sale. Features A2, B6, C1, C2, D3, E1.</p>
+
+<h2>2. A bookkeeper who wants to know what is wrong</h2>
+<p><b>Situation.</b> Something in the reports looks off and no error was raised.</p>
+<p><b>What happens.</b> The checker lists what makes a report wrong: an entry on a header account, a sale posted at zero cost, a deleted document that left entries behind, a negative inventory. For each finding it says what is wrong, why it usually happens, what it does to the reports and what to do. Before any repair it shows the effect per account. A repair is always a new, visible entry. Features G1 to G6.</p>
+
+<h2>3. An owner with a bank statement and no accountant</h2>
+<p><b>Situation.</b> Money moved through the bank all month and none of it is recorded.</p>
+<p><b>What happens.</b> Give an assistant the ledger file and the statement, with the &ldquo;draft entries from a bank statement&rdquo; prompt (see <a href="ai.html">AI</a>). It returns one draft per line, each citing its statement line, with the doubtful ones marked CHECK. The owner reads them, fixes the marked ones, runs the checker, and posts. Nothing was posted by the assistant. Features N1, N2, B2, B6.</p>
+
+<h2>4. Moving to or from another system</h2>
+<p><b>Situation.</b> You want to try this, or leave it, without losing history.</p>
+<p><b>What happens.</b> Export one JSON file. Run <code>node cli/oab.mjs validate</code> on it. Compare the entry count and the trial balance totals with the source. Import it into the other system. The migration prompts walk through both directions. Features L1 to L3.</p>
+
+<h2>5. A point of sale and the ledger, in step</h2>
+<p><b>Situation.</b> A point of sale produces documents all day and another service holds the books.</p>
+<p><b>What happens.</b> The host sends the entries its documents produce. The ledger answers per entry: created, unchanged, replaced or rejected. Running it twice changes nothing, because entries are matched by key. A change on the host arrives as a reversal and a new entry. Entries flow the other way too, for example an adjustment made in the ledger. Features B6, L4, L5.</p>
+
+<h2>6. An accountant reviewing the year</h2>
+<p><b>Situation.</b> An auditor asks who changed what, and when.</p>
+<p><b>What happens.</b> Nothing was edited. Every correction is a reversal, or an amendment that links the old entry, the new one and the reason. The year-close entry zeroes income and expenses into retained earnings once. Depreciation was posted one asset and one month at a time. The trail reads from the file. Features B3, B4, H1, I2.</p>
+</div></section>

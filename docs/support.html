@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="cm:theme-key" content="oab-theme">
+<meta name="cm:lang-key" content="oab-lang">
+<title>Support · Open Accounting Block</title>
+<meta name="description" content="How to report an issue, ask a question, report a security problem, or contribute.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link">Skip to the content</a>
+<nav aria-label="Main navigation">
+  <div class="wrap nav-in">
+    <a href="./" class="brand"><span class="wordmark">Open Accounting Block</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="./">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="install.html">Install</a>
+      <a href="data.html">Data &amp; sync</a>
+      <a href="ai.html">AI</a>
+      <a href="support.html" class="current" aria-current="page">Support</a>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+<section class="tool-hero"><div class="wrap">
+  <h1>Support</h1>
+  <p class="hero-sub">How to report a problem so it can be fixed, and where to ask.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Report an issue</h2>
+<ol class="steps">
+<li>Check the <a href="https://github.com/fentonmartin/open-accounting-block/issues" target="_blank" rel="noopener">open issues</a>. Add to one if it matches.</li>
+<li>Note the version. It is in the footer of every page (<code>v</code> and the number) and in <code>package.json</code>.</li>
+<li>Reduce the problem to the smallest exchange file that still shows it. Replace every real name and amount with made-up ones.</li>
+<li>Run <code>node cli/oab.mjs validate your-file.json</code> and copy the output.</li>
+<li><a href="https://github.com/fentonmartin/open-accounting-block/issues/new/choose" target="_blank" rel="noopener">Open an issue</a> and pick the form: bug, data or migration problem, or feature request. An assistant can help you write it: use the <a href="ai.html">&ldquo;Prepare an issue report&rdquo;</a> prompt.</li>
+</ol>
+<p><b>Do not</b> post real customer names, amounts, bank details, tax numbers or addresses. If you did by mistake, tell us and we will remove it.</p>
+
+<h2>Report a security problem</h2>
+<p>Do not open a public issue. Use <a href="https://github.com/fentonmartin/open-accounting-block/security/advisories/new" target="_blank" rel="noopener">GitHub&rsquo;s private report</a> on the repository. Include the steps to reproduce and the effect.</p>
+
+<h2>Ask a question or suggest a feature</h2>
+<p>Open an issue with the feature request form. Say what you are trying to do before how you would like it to work.</p>
+
+<h2>Contribute</h2>
+<p>Read <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>. Changes to a posting rule start with a conformance fixture, then the code. Tests must pass.</p>
+
+<h2>Frequently asked</h2>
+</div>
+<div class="faq">
+  <details><summary>Does the AI post entries?</summary><p>No. The contract makes every assistant write drafts only. A person posts. The planned approval queue enforces the same rule on the engine side.</p></details>
+  <details><summary>Is this tax advice?</summary><p>No. Where a rule depends on policy, such as the cost method or whether prices include tax, the engine exposes a setting and your accountant decides.</p></details>
+  <details><summary>Can I use it with only a spreadsheet?</summary><p>Yes, for the format. Export or convert to the exchange file and use the checker and the prompts. The engine is not needed to validate a file.</p></details>
+  <details><summary>Why can I not edit a posted entry?</summary><p>So the trail is complete and two systems can share entries without conflict. A mistake is answered by a reversal and a new entry, which are both visible.</p></details>
+  <details><summary>How do I leave?</summary><p>Export the exchange file, validate it, compare the totals, import elsewhere. Nothing is locked in.</p></details>
+</div></section>
+
+</main>
+
+<footer class="oss-foot">
+  <p class="oss-title">Open source</p>
+  <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+</footer>
+</div></div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

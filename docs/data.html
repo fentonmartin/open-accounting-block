@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="cm:theme-key" content="oab-theme">
+<meta name="cm:lang-key" content="oab-lang">
+<title>Data and sync · Open Accounting Block</title>
+<meta name="description" content="The exchange format, how to export and migrate, and how a host application stays in sync.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link">Skip to the content</a>
+<nav aria-label="Main navigation">
+  <div class="wrap nav-in">
+    <a href="./" class="brand"><span class="wordmark">Open Accounting Block</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="./">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="install.html">Install</a>
+      <a href="data.html" class="current" aria-current="page">Data &amp; sync</a>
+      <a href="ai.html">AI</a>
+      <a href="support.html">Support</a>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+<section class="tool-hero"><div class="wrap">
+  <h1>Data and sync</h1>
+  <p class="hero-sub">One standard file to leave with, and a simple contract to stay in step with another system.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>The exchange format</h2>
+<p>One JSON document holds a whole ledger: the chart of accounts and every entry, drafts included. It is plain JSON, with no vendor extensions, so anything can read it.</p>
+<pre><code>{
+  "format": "open-accounting-block",
+  "version": 1,
+  "currency": "IDR",
+  "accounts": [
+    { "id": "a-1010", "code": "1010", "name": "Cash", "type": "asset",
+      "posting": true, "parent": "a-1000", "role": "cash" }
+  ],
+  "journals": [
+    { "id": "j-001", "key": "deposit:1:1", "date": "2026-01-02", "status": "posted",
+      "memo": "Owner capital",
+      "lines": [
+        { "account": "a-1010", "debit": "10000000.00", "credit": "0" },
+        { "account": "a-3100", "debit": "0", "credit": "10000000.00" }
+      ] }
+  ]
+}</code></pre>
+<p>Amounts are decimal strings. Every entry carries an idempotency <code>key</code> made from its source, so importing the same entry twice never doubles it.</p>
+<p>Download: <a href="downloads/exchange-1.schema.json">JSON schema</a> &middot; <a href="downloads/minimal-shop.json">worked example</a> &middot; <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/exchange-format.md" target="_blank" rel="noopener">full specification</a></p>
+
+<h2>Export and migrate</h2>
+<ol class="steps">
+<li>Export the exchange file from the source. For another system, use the <a href="ai.html">migration prompt</a> to convert its export.</li>
+<li>Run <code>node cli/oab.mjs validate file.json</code>. Fix every error. A file with errors is not safe to import.</li>
+<li>Write down the entry count and the trial balance totals: <code>node cli/oab.mjs trial-balance file.json</code>.</li>
+<li>Import into the destination.</li>
+<li>Run the trial balance there on the same date. The totals must match. If they do not, nothing is lost: the source is untouched.</li>
+</ol>
+<p>CSV (accounts, entries, lines) and a plain-text ledger export are planned, for spreadsheets and plain-text accounting tools.</p>
+
+<h2>Sync with a host application</h2>
+<p>Status: design. See the <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/sync.md" target="_blank" rel="noopener">sync specification</a>.</p>
+<p>Because posted entries never change, the ledger only grows, and data that only grows does not conflict. Two sides either have an entry or they do not.</p>
+<ul>
+<li>Entries are matched by <code>key</code>. An existing entry is left unchanged.</li>
+<li>A correction arrives as a new entry. A difference in a posted entry with the same key is a conflict that stops the sync and is reported, never merged.</li>
+<li>Drafts and accounts take the newer change; on a tie the host wins.</li>
+<li>Order does not matter, and an interrupted sync resumes without repeating anything.</li>
+<li>A dry run shows what would happen first.</li>
+</ul>
+<p>Four operations make the contract: <code>changes(since)</code>, <code>apply(batch)</code>, <code>snapshot()</code>, <code>health()</code>. Both sides run the same fixtures: a source document goes in, exactly the same entries must come out. That is how two codebases stay one behaviour.</p>
+</div></section>
+
+</main>
+
+<footer class="oss-foot">
+  <p class="oss-title">Open source</p>
+  <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+</footer>
+</div></div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

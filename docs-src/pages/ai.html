@@ -1,0 +1,40 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>AI</h1>
+  <p class="hero-sub">Ready to use with Hermes, Claude, ChatGPT or a local model. Copy, paste, review, post.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>How to use it in three steps</h2>
+<ol class="steps">
+<li><b>Give the assistant the rules.</b> Paste the <a href="#contract">agent contract</a> at the start of the chat, or install the <a href="#hermes">Hermes skill</a>.</li>
+<li><b>Give it your ledger and a task.</b> Attach your exchange file, pick a <a href="#prompts">prompt</a>, fill the square brackets, and send.</li>
+<li><b>Check, then post.</b> Run <code>node cli/oab.mjs validate proposed.json</code> on what it returns. A person reads the entries and posts them. The assistant never does.</li>
+</ol>
+<p>This works today with the exchange file. The planned agent tools will let an assistant read the live ledger and propose through an approval queue, with the same rules.</p>
+
+<h2>Why drafts only</h2>
+<p>An assistant is fast and sometimes wrong in a confident way. In accounting, a wrong posted entry is a wrong report that nobody notices. Drafts sit outside every report until a person posts them, and every entry carries its source line and an idempotency key, so a rerun never doubles anything and a guess is marked CHECK instead of hidden.</p>
+</div></section>
+
+<section class="sec wrap" id="contract"><div class="prose">
+<h2>The agent contract</h2>
+<p>Ten rules for any assistant. Paste it as the system prompt or as the first message.</p></div>
+{{contract}}
+<p><a class="btn btn-sm" href="downloads/agent-contract.md">Download agent-contract.md</a></p>
+</section>
+
+<section class="sec wrap" id="hermes"><div class="prose">
+<h2>Hermes skill</h2>
+<p>Copy <a href="downloads/hermes-SKILL.md">SKILL.md</a> into a folder named <code>open-accounting-block</code> inside your Hermes skills directory. The skill loads the contract and tells the agent to check every file with the checker before it finishes. Other agent frameworks that read a markdown skill or instruction file can use the same file.</p>
+</div></section>
+
+<section class="sec wrap" id="prompts"><div class="prose">
+<h2>Prompt pack</h2>
+<p>Nine prompts. Each says when to use it and what to attach. Replace what is in [square brackets]. Press <b>Copy</b>.</p></div>
+{{prompts}}
+</section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Planned: agent tools and approval queue</h2>
+<p>An assistant will be able to call read tools (accounts, trial balance, health) and one write tool, <code>propose_entry</code>. A proposal enters a queue with the states pending, approved, executed, failed, rejected and expired. A person with approval rights decides. The preview a person reads is built by the engine from the validated input, never written by the model. The same key and content returns the same proposal, and the same key with other content is refused. None of this is built yet.</p>
+</div></section>

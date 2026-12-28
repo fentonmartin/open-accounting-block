@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fentonmartin.github.io/open-accounting-block/downloads/exchange-1.schema.json",
+  "title": "open-accounting-block exchange format, version 1",
+  "description": "Structural contract. Balance, reversal and header-account rules cannot be expressed here; run `node cli/oab.mjs validate` for those.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "currency",
+    "accounts",
+    "journals"
+  ],
+  "properties": {
+    "format": {
+      "const": "open-accounting-block"
+    },
+    "version": {
+      "const": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "generator": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/account"
+      }
+    },
+    "journals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/journal"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d{1,6})?$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "account": {
+      "type": "object",
+      "required": [
+        "id",
+        "code",
+        "name",
+        "type",
+        "posting"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "asset",
+            "liability",
+            "equity",
+            "income",
+            "expense"
+          ]
+        },
+        "posting": {
+          "type": "boolean"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "tax_code": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    },
+    "line": {
+      "type": "object",
+      "required": [
+        "account",
+        "debit",
+        "credit"
+      ],
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "debit": {
+          "$ref": "#/$defs/decimal"
+        },
+        "credit": {
+          "$ref": "#/$defs/decimal"
+        },
+        "memo": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "journal": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "date",
+        "status",
+        "lines"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "posted"
+          ]
+        },
+        "memo": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "reverses": {
+          "type": "string"
+        },
+        "amends": {
+          "type": "string"
+        },
+        "amend_reason": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

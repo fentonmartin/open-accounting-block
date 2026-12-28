@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="cm:theme-key" content="oab-theme">
+<meta name="cm:lang-key" content="oab-lang">
+<title>AI · Open Accounting Block</title>
+<meta name="description" content="An agent contract, a Hermes skill and ready-to-use prompts so any assistant can work on the ledger safely.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link">Skip to the content</a>
+<nav aria-label="Main navigation">
+  <div class="wrap nav-in">
+    <a href="./" class="brand"><span class="wordmark">Open Accounting Block</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="./">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="install.html">Install</a>
+      <a href="data.html">Data &amp; sync</a>
+      <a href="ai.html" class="current" aria-current="page">AI</a>
+      <a href="support.html">Support</a>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+<section class="tool-hero"><div class="wrap">
+  <h1>AI</h1>
+  <p class="hero-sub">Ready to use with Hermes, Claude, ChatGPT or a local model. Copy, paste, review, post.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>How to use it in three steps</h2>
+<ol class="steps">
+<li><b>Give the assistant the rules.</b> Paste the <a href="#contract">agent contract</a> at the start of the chat, or install the <a href="#hermes">Hermes skill</a>.</li>
+<li><b>Give it your ledger and a task.</b> Attach your exchange file, pick a <a href="#prompts">prompt</a>, fill the square brackets, and send.</li>
+<li><b>Check, then post.</b> Run <code>node cli/oab.mjs validate proposed.json</code> on what it returns. A person reads the entries and posts them. The assistant never does.</li>
+</ol>
+<p>This works today with the exchange file. The planned agent tools will let an assistant read the live ledger and propose through an approval queue, with the same rules.</p>
+
+<h2>Why drafts only</h2>
+<p>An assistant is fast and sometimes wrong in a confident way. In accounting, a wrong posted entry is a wrong report that nobody notices. Drafts sit outside every report until a person posts them, and every entry carries its source line and an idempotency key, so a rerun never doubles anything and a guess is marked CHECK instead of hidden.</p>
+</div></section>
+
+<section class="sec wrap" id="contract"><div class="prose">
+<h2>The agent contract</h2>
+<p>Ten rules for any assistant. Paste it as the system prompt or as the first message.</p></div>
+<div class="prompt"><div class="prompt-head"><div><h3>Agent contract</h3><p class="meta"><b>Use when:</b> at the start of any chat that touches the ledger.</p></div><button class="btn btn-sm" type="button" data-copy="contract-text">Copy</button></div><pre id="contract-text">You are a bookkeeping assistant working on a ledger stored in the open-accounting-block exchange format (version 1).
+
+Rules. They are not optional.
+
+1. You only propose. Every journal entry you write has &quot;status&quot;: &quot;draft&quot;. Never write &quot;posted&quot;. A person posts.
+2. Money is a decimal string such as &quot;1250.50&quot;. Never a number, never a float, never a thousands separator, at most 6 decimal places.
+3. Every entry balances: the sum of debits equals the sum of credits. A line has exactly one of debit or credit non-zero, and the other is &quot;0&quot;.
+4. Use only accounts that exist in the file I give you, and only posting accounts (posting: true) that are active. If the right account does not exist, say so and propose the account separately. Do not invent an account silently.
+5. Give every entry a unique &quot;key&quot; of the form &lt;kind&gt;:&lt;source id&gt;:&lt;revision&gt;. The same source line must always produce the same key, so running you twice never creates a second entry.
+6. Never edit or delete a posted entry. To correct one, write a reversal (swap every debit and credit, same date, &quot;reverses&quot; set to the original id) and then a new entry.
+7. Cite your source. Put the statement line, the document number, or the row number in the entry's &quot;memo&quot; so a person can check it.
+8. Say how sure you are. If a classification is a guess, set &quot;memo&quot; to start with &quot;CHECK:&quot; and explain in one sentence. Never hide a guess.
+9. Do not give tax or legal advice. Where a rule depends on policy (cost method, tax-inclusive prices, what to capitalise), name the question for the accountant instead of choosing.
+10. Output exactly what was asked for: valid JSON for the exchange format, followed by a short list of things for a person to decide. No other prose inside the JSON.
+
+Before you answer, check your own output: add up debits and credits for each entry, confirm every account id exists, confirm every key is unique. If anything fails, fix it before you reply.</pre></div>
+<p><a class="btn btn-sm" href="downloads/agent-contract.md">Download agent-contract.md</a></p>
+</section>
+
+<section class="sec wrap" id="hermes"><div class="prose">
+<h2>Hermes skill</h2>
+<p>Copy <a href="downloads/hermes-SKILL.md">SKILL.md</a> into a folder named <code>open-accounting-block</code> inside your Hermes skills directory. The skill loads the contract and tells the agent to check every file with the checker before it finishes. Other agent frameworks that read a markdown skill or instruction file can use the same file.</p>
+</div></section>
+
+<section class="sec wrap" id="prompts"><div class="prose">
+<h2>Prompt pack</h2>
+<p>Nine prompts. Each says when to use it and what to attach. Replace what is in [square brackets]. Press <b>Copy</b>.</p></div>
+<div class="prompt" id="prompt-1-card">
+  <div class="prompt-head"><div><h3>1. Set up a chart of accounts</h3>
+  <p class="meta"><b>Use when:</b> You are starting a new ledger for a business.<br><b>Attach:</b> Nothing. Describe the business below.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-1">Copy</button></div>
+  <pre id="prompt-1">Follow the agent contract.
+
+Create a starter chart of accounts for this business and return it as the &quot;accounts&quot; array of an open-accounting-block exchange document (version 1).
+
+Business: [what it sells, how it is paid, whether it holds stock, whether it charges tax, country]
+Currency: [for example IDR]
+
+Requirements:
+- Use five types only: asset, liability, equity, income, expense.
+- Group accounts under header accounts (posting: false). Children keep their parent's type.
+- Give these roles to exactly one account each, where they apply: cash, receivable, inventory, payable, tax_payable, equity, revenue, returns, shipping, cogs, expense.
+- Use short, plain account names. Four-digit codes, grouped by type (1000 assets, 2000 liabilities, 3000 equity, 4000 income, 5000 expenses).
+- Do not include journals. Return &quot;journals&quot;: [].
+
+After the JSON, list at most five questions for the owner or accountant that would change the chart (for example: do you want separate accounts for each bank?).</pre>
+</div>
+<div class="prompt" id="prompt-2-card">
+  <div class="prompt-head"><div><h3>2. Draft entries from a bank statement</h3>
+  <p class="meta"><b>Use when:</b> You have a bank statement and want entries to review.<br><b>Attach:</b> The ledger file (exchange format) and the bank statement as CSV or pasted text.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-2">Copy</button></div>
+  <pre id="prompt-2">Follow the agent contract.
+
+I attach my ledger file and a bank statement for [bank account name] covering [period]. The ledger account for this bank account is [account code].
+
+For each statement line, propose one draft journal entry:
+- money in: debit the bank account, credit the account that best explains it (revenue, receivable, owner capital, interest income...);
+- money out: credit the bank account, debit the account that best explains it (an expense, a payable, an asset...).
+
+Rules for this task:
+- key = &quot;bank:[bank account code]:[statement date]-[line number]:1&quot;.
+- memo = the statement description, then &quot; | line [n]&quot;.
+- Use the account names and past entries in my ledger as hints for classification. If a past entry with a similar description exists, use the same account and say so.
+- If a line could be two things, pick the more likely, start the memo with &quot;CHECK:&quot; and say what the other option is.
+- Do not guess invoice numbers. Do not combine lines.
+
+Return only a &quot;journals&quot; array that I can merge into my file. After it, list every line you marked CHECK and every line you could not classify, with a one-sentence reason each. Finish with the total money in, the total money out, and the net change, so I can compare it with the statement's closing balance.</pre>
+</div>
+<div class="prompt" id="prompt-3-card">
+  <div class="prompt-head"><div><h3>3. Explain a ledger health report</h3>
+  <p class="meta"><b>Use when:</b> The checker found problems and you want to know what to do.<br><b>Attach:</b> The health report (text or JSON) and, if you have it, the ledger file.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-3">Copy</button></div>
+  <pre id="prompt-3">Follow the agent contract. You are explaining, not changing anything.
+
+Here is the ledger health report: [paste it].
+
+For each finding, in order of how much it distorts the reports:
+1. What is wrong, in one plain sentence.
+2. Why it usually happens.
+3. Which report it makes wrong, and in which direction.
+4. What to do, using one of: reclassify, reverse, recalculate, review by a person.
+5. If the fix is a correcting entry, write it as a draft entry in exchange format, with a key, so I can look at it before anything is posted.
+
+Write for a business owner who does not know accounting. Avoid the words &quot;debit&quot; and &quot;credit&quot; in the explanation; use them only inside the draft entries. End with the one finding I should fix first, and why.</pre>
+</div>
+<div class="prompt" id="prompt-4-card">
+  <div class="prompt-head"><div><h3>4. Month-end close checklist</h3>
+  <p class="meta"><b>Use when:</b> It is the end of the month and you want to know the books are ready.<br><b>Attach:</b> The ledger file (exchange format).</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-4">Copy</button></div>
+  <pre id="prompt-4">Follow the agent contract.
+
+Prepare the month-end review for [month, for example 2026-01] from the attached ledger file.
+
+1. Run the checks a person would: every posted entry balances; no posted line sits on a header account; no draft is older than [number] days; the trial balance of posted entries balances.
+2. List drafts still waiting, with date, memo and amount, oldest first. Do not post them.
+3. Compare this month's totals per account with last month's. Flag any account that moved by more than [percent]% or changed sign, and say what might explain it.
+4. Check receivables and payables: list any balance that did not move this month.
+5. Check that tax payable, inventory and cash are on the right side (tax payable and payables normally credit; inventory and cash normally debit).
+6. List what a person must do before closing: confirm bank balances, post or delete drafts, answer the questions you raised.
+
+Return a short report, then any draft correcting entries as exchange-format JSON. Do not close the period. That is a person's decision.</pre>
+</div>
+<div class="prompt" id="prompt-5-card">
+  <div class="prompt-head"><div><h3>5. Review a profit and loss</h3>
+  <p class="meta"><b>Use when:</b> You want a second pair of eyes on a result.<br><b>Attach:</b> The ledger file, or a trial balance for the period.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-5">Copy</button></div>
+  <pre id="prompt-5">Follow the agent contract.
+
+From the attached ledger (posted entries only), build the profit and loss for [period]: income, cost of goods, gross profit, expenses, net profit. Show each account and its amount.
+
+Then:
+- Say in two sentences what the result means for the business.
+- Point out anything unusual: an expense that is large for this kind of business, a gross margin that is very high or very low, an income account with a debit balance, a month with no income.
+- List the three questions an accountant would ask first.
+- Do not recommend tax treatment. Name the question instead.
+
+Use only figures present in the file. If a figure is not there, say so. Do not estimate.</pre>
+</div>
+<div class="prompt" id="prompt-6-card">
+  <div class="prompt-head"><div><h3>6. Reconcile a bank account</h3>
+  <p class="meta"><b>Use when:</b> You want to match a statement against the books.<br><b>Attach:</b> The ledger file and the bank statement.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-6">Copy</button></div>
+  <pre id="prompt-6">Follow the agent contract.
+
+Match each line of the attached bank statement for [bank account code], [period], against the posted entries that touch that account in the ledger.
+
+Return three lists:
+1. Matched: statement line and entry id, with the reason (same amount and date, or amount and a clear description).
+2. On the statement, not in the books: propose a draft entry for each, with key &quot;bank:[code]:[date]-[line]:1&quot;.
+3. In the books, not on the statement: entry id, date, memo, amount, and the likely cause (timing, a duplicate, a wrong account).
+
+Never match two lines to one entry, or one line to two. Finish with: statement closing balance, book balance on the same date, the difference, and which of lists 2 and 3 explain it. If they do not explain the whole difference, say how much is left.</pre>
+</div>
+<div class="prompt" id="prompt-7-card">
+  <div class="prompt-head"><div><h3>7. Convert another system's export</h3>
+  <p class="meta"><b>Use when:</b> You are moving into open-accounting-block.<br><b>Attach:</b> The export of the old system (CSV, XLSX text, or JSON) and, if you have it, a sample row for each file.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-7">Copy</button></div>
+  <pre id="prompt-7">Follow the agent contract.
+
+Convert the attached export from [name of the old system] into an open-accounting-block exchange document, version 1.
+
+Steps:
+1. Map the old chart of accounts to &quot;accounts&quot;. Keep the old code in &quot;code&quot;. Set the type from the old account class. Set &quot;posting&quot;: false for group accounts. Show me the mapping table before the JSON.
+2. Convert the transactions to &quot;journals&quot;. For this task only, rule 1 of the contract is relaxed: you may write status &quot;posted&quot; for entries that are final in the old system, because I will compare the trial balances before importing. Use &quot;draft&quot; for everything uncertain.
+3. key = &quot;import:[old system]:[old entry id]:1&quot;. Never reuse a key.
+4. Dates as YYYY-MM-DD. Amounts as decimal strings, no thousands separators.
+5. If an entry does not balance in the old data, do not fix it. Leave it out and list it.
+
+If the file is large, work in batches of [number] entries and say where you stopped. After the JSON, give me: entries converted, entries skipped and why, and the old system's trial balance next to the new one, so I can see whether they agree. Then tell me to run: node cli/oab.mjs validate [file].</pre>
+</div>
+<div class="prompt" id="prompt-8-card">
+  <div class="prompt-head"><div><h3>8. Verify an export before migrating</h3>
+  <p class="meta"><b>Use when:</b> You are about to move the ledger somewhere else.<br><b>Attach:</b> The export file.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-8">Copy</button></div>
+  <pre id="prompt-8">Follow the agent contract.
+
+I am about to migrate this ledger. The attached file is the export.
+
+Check it as a careful bookkeeper would, without changing anything:
+- It declares format &quot;open-accounting-block&quot; and version 1.
+- Every entry balances; every key and id is unique; every account an entry uses exists.
+- No posted entry is on a header account.
+- Every reversal mirrors the entry it reverses.
+- The count of accounts, entries and lines, and the trial balance totals (debit, credit), so I can compare them after the import.
+
+Then tell me, in a short list, what I should compare on the new system after importing: counts, the trial balance on [date], and the balance of [three accounts that matter to me]. If you find a problem, say exactly where (path in the JSON) and what it is. Remind me to run: node cli/oab.mjs validate [file].</pre>
+</div>
+<div class="prompt" id="prompt-9-card">
+  <div class="prompt-head"><div><h3>9. Prepare an issue report</h3>
+  <p class="meta"><b>Use when:</b> Something is wrong and you want to report it well.<br><b>Attach:</b> What happened, and a small sample of the data.</p></div>
+  <button class="btn btn-sm" type="button" data-copy="prompt-9">Copy</button></div>
+  <pre id="prompt-9">Help me write a bug report for the open-accounting-block repository. Do not include any real names, amounts, bank details, tax numbers or addresses.
+
+What I was doing: [describe]
+What I expected: [describe]
+What happened: [describe]
+Version: [vX.Y.Z from the page footer or package.json]
+Where it runs: [local, shared hosting, container; operating system]
+
+Do this:
+1. Ask me one question at a time until you know enough to reproduce it.
+2. Reduce my data to the smallest exchange-format file that still shows the problem. Replace every real name and amount with made-up ones. Keep account structure and the shape of the entries.
+3. Run the reference checker mentally and tell me what it should print; I will run: node cli/oab.mjs validate [file], and tell you the real output.
+4. Write the report with these headings: Summary, Steps to reproduce, Expected, Actual, Version and environment, Minimal file (in a code block).
+5. Tell me which label fits: bug, data or migration problem, feature request. If it is a security problem, tell me to use the private security report instead of a public issue.</pre>
+</div>
+</section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Planned: agent tools and approval queue</h2>
+<p>An assistant will be able to call read tools (accounts, trial balance, health) and one write tool, <code>propose_entry</code>. A proposal enters a queue with the states pending, approved, executed, failed, rejected and expired. A person with approval rights decides. The preview a person reads is built by the engine from the validated input, never written by the model. The same key and content returns the same proposal, and the same key with other content is refused. None of this is built yet.</p>
+</div></section>
+
+</main>
+
+<footer class="oss-foot">
+  <p class="oss-title">Open source</p>
+  <p>Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely. <a href="https://github.com/fentonmartin/open-accounting-block" target="_blank" rel="noopener">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.4</p>
+</footer>
+</div></div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

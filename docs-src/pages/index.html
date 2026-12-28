@@ -1,0 +1,55 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>Open Accounting Block</h1>
+  <p class="hero-sub">A small, exact ledger you can run anywhere, hand to an AI safely, and take with you in a standard format.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="install.html">Install</a>
+    <a class="btn" href="ai.html">Use it with an AI</a>
+    <a class="btn" href="features.html">See the features</a>
+  </div>
+</div></section>
+
+<section class="wrap narrow"><p class="notice"><strong>Status: specification phase.</strong> The ledger engine is not released yet. What exists today is the exchange format, a checker, the AI pack and this documentation. Every feature on this site is marked <span class="pill available">available</span> or <span class="pill">planned</span>.</p></section>
+
+<section class="sec wrap">
+  <span class="eyebrow">What it is</span>
+  <h2 class="sec-h">Double-entry accounting, in a block you can move</h2>
+  <div class="prose"><p>Open Accounting Block is a double-entry ledger with the parts a small business actually needs: a chart of accounts, journal entries, automatic entries from sales, purchases and payments, cost of goods, tax, reports, fixed assets, bank reconciliation, and a checker that tells you in plain words when the books are wrong.</p>
+  <p>It is meant to sit behind another application, such as a point of sale, a billing tool or a store, or to run on its own. It stays small on purpose: one folder, one data file, no build step.</p></div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">Why it exists</span>
+  <h2 class="sec-h">Three promises</h2>
+  <div class="cards">
+    <div class="card"><h3>Exact</h3><p>Money is a decimal string and arithmetic is exact. A posted entry is never edited or deleted, only reversed, so the trail is complete and the same input always gives the same books.</p></div>
+    <div class="card"><h3>Portable</h3><p>The whole ledger leaves as one standard JSON file with a schema and a checker. Install it locally or on ordinary hosting, and move to something else whenever you like.</p></div>
+    <div class="card"><h3>AI-ready, human-approved</h3><p>An assistant proposes drafts; a person posts. A written contract and ready prompts make any assistant, Hermes or another, useful without making it dangerous.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">How it fits</span>
+  <h2 class="sec-h">Your application, the ledger, the standard file</h2>
+  <div class="flow">
+    <div class="node"><b>Host application</b>sales, purchases, payments, expenses</div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="node"><b>Ledger</b>entries, reports, checker</div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="node"><b>Exchange file</b>JSON, CSV, plain-text ledger</div>
+  </div>
+  <div class="prose"><p>The host keeps its documents and the rules that turn them into entries. The ledger keeps the entries. Both can exchange entries in either direction, because posted entries never change. See <a href="data.html">Data and sync</a>.</p></div>
+</section>
+
+<section class="sec wrap">
+  <span class="eyebrow">Today</span>
+  <h2 class="sec-h">What you can use now</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Piece</th><th>Status</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Exchange format v1, schema and worked example</td><td><span class="pill available">available</span></td><td><a href="data.html">Data and sync</a></td></tr>
+      <tr><td>Reference checker and trial balance (Node, no dependencies)</td><td><span class="pill available">available</span></td><td><a href="install.html">Install</a></td></tr>
+      <tr><td>Agent contract, Hermes skill, nine ready prompts</td><td><span class="pill available">available</span></td><td><a href="ai.html">AI</a></td></tr>
+      <tr><td>Ledger engine, reports, adapters, sync service</td><td><span class="pill">planned</span></td><td><a href="features.html">Features</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
