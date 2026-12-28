@@ -348,7 +348,8 @@
         "name": "Year close",
         "what": "One balanced entry zeroing income and expenses into retained earnings, once per year.",
         "why": "The next year starts from a clean profit and loss.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/year-close-moves-profit-into-equity.json"
       }
     ]
   },

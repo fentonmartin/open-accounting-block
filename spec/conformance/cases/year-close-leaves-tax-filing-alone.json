@@ -1,0 +1,73 @@
+{
+  "id": "year-close-leaves-tax-filing-alone",
+  "title": "The tax-filing totals leave the year close out",
+  "why": "Sales of 1,000 are closed into retained earnings. The filing for the year still shows 1,000 under the sales code, and nothing lands in the untagged total, as the close would otherwise zero the sales and put 1,000 in equity.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "tax_code": "1101"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "tax_code": "4021"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-03-10",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "1000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "closed",
+        "net_profit": "1000.00"
+      }
+    },
+    {
+      "op": "check_tax_filing",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "formulas": [],
+      "expect": {
+        "codes": {
+          "1101": "1000.00",
+          "4021": "1000.00"
+        },
+        "untagged": "0.00",
+        "formulas": {}
+      }
+    }
+  ]
+}

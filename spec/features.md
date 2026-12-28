@@ -94,7 +94,7 @@ A checker that reads the books and says what is wrong in plain words.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| H1 | Year close | planned | One balanced entry zeroing income and expenses into retained earnings, once per year. | The next year starts from a clean profit and loss. |
+| H1 | Year close | available | One balanced entry zeroing income and expenses into retained earnings, once per year. | The next year starts from a clean profit and loss. |
 
 ## Fixed assets
 

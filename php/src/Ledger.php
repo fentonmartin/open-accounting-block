@@ -525,8 +525,8 @@ final class Ledger
     public function periodTotals(?string $from, ?string $to): array
     {
         $sql = "SELECT a.code, a.type, a.tax_code,
-                    COALESCE(SUM(CASE WHEN j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.debit END), 0) AS d,
-                    COALESCE(SUM(CASE WHEN j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.credit END), 0) AS c
+                    COALESCE(SUM(CASE WHEN j.status = 'posted' AND (j.source_kind IS NULL OR j.source_kind <> 'year_close')" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.debit END), 0) AS d,
+                    COALESCE(SUM(CASE WHEN j.status = 'posted' AND (j.source_kind IS NULL OR j.source_kind <> 'year_close')" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.credit END), 0) AS c
                 FROM accounts a LEFT JOIN lines l ON l.account = a.id LEFT JOIN journals j ON j.id = l.journal_id
                 WHERE a.company_id = ? AND a.posting = 1 GROUP BY a.id ORDER BY a.code";
         $args = array_merge($from ? [$from] : [], $to ? [$to] : [], $from ? [$from] : [], $to ? [$to] : [], [$this->company]);

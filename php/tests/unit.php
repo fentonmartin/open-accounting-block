@@ -17,6 +17,7 @@ use OpenAccountingBlock\Money;
 use OpenAccountingBlock\Reports;
 use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
+use OpenAccountingBlock\YearClose;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -700,6 +701,24 @@ t('profit per sale and business overview: the worked examples', function () {
     eq(count($o['by_month']), 12);
     refuses('bad_amount', fn () => SaleProfit::figures($l, '1', ['commission' => '-1']));
     refuses('bad_option', fn () => BusinessOverview::overview($l, ['from' => '2026-02-02', 'to' => '2026-02-01']));
+});
+
+t('year close: once, balanced, and out of profit and loss', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset', null], ['cap', '3010', 'equity', null], ['re', '3200', 'equity', 'equity'], ['rev', '4010', 'income', null], ['rent', '6010', 'expense', null]] as [$id, $code, $type, $role]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $code, 'type' => $type] + ($role ? ['role' => $role] : []));
+    }
+    $l->record(['key' => 'a', 'date' => '2026-03-10', 'lines' => [['account' => 'cash', 'debit' => '3000.00', 'credit' => '0'], ['account' => 'rev', 'debit' => '0', 'credit' => '3000.00']]]);
+    $l->record(['key' => 'b', 'date' => '2026-05-10', 'lines' => [['account' => 'rent', 'debit' => '800.00', 'credit' => '0'], ['account' => 'cash', 'debit' => '0', 'credit' => '800.00']]]);
+    $r = YearClose::close($l, 2026);
+    eq([$r['status'], $r['net_profit']], ['closed', '2200.00']);
+    $again = YearClose::close($l, 2026);
+    eq([$again['status'], $again['entry'] === $r['entry']], ['already_closed', true]);
+    eq(Reports::profitAndLoss($l, '2026-01-01', '2026-12-31')['net_profit'], '2200.00');
+    $bs = Reports::balanceSheet($l, '2026-12-31');
+    eq([$bs['equity']['3200'], $bs['current_year_profit'], $bs['balanced']], ['2200.00', '0.00', true]);
+    eq(YearClose::close($l, 2027)['status'], 'nothing');
+    refuses('bad_option', fn () => YearClose::close($l, 0));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

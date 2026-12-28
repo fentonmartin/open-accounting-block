@@ -1,0 +1,354 @@
+{
+  "id": "year-close-two-companies",
+  "title": "Closing the year of one company leaves the other alone",
+  "why": "Both companies earned 100 in 2026. Company a closes: its sales go to zero and the profit sits in its equity. Company b is not closed (its keys and year are its own), so its profit and loss and balance sheet are unchanged; b then closes with its own entry.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "Company b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "Inventory",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cap",
+        "code": "3010",
+        "name": "Capital",
+        "type": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-re",
+        "code": "3200",
+        "name": "Retained earnings",
+        "type": "equity",
+        "role": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cogs",
+        "code": "5100",
+        "name": "Cost of goods sold",
+        "type": "expense",
+        "role": "cogs"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rent",
+        "code": "6010",
+        "name": "Rent",
+        "type": "expense",
+        "role": "expense"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-03-10",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-03-10",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "100",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "100"
+          }
+        ]
+      },
+      "company": "b"
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "closed",
+        "net_profit": "100.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "0.00",
+        "3200": "-100.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "-100.00"
+      },
+      "company": "b"
+    },
+    {
+      "op": "check_balance_sheet",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "100.00",
+          "1100": "0.00",
+          "1200": "0.00"
+        },
+        "liabilities": {
+          "2200": "0.00"
+        },
+        "equity": {
+          "3010": "0.00",
+          "3200": "0.00"
+        },
+        "current_year_profit": "100.00",
+        "total_assets": "100.00",
+        "total_liabilities": "0.00",
+        "total_equity": "100.00",
+        "balanced": true
+      },
+      "company": "b"
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "closed",
+        "net_profit": "100.00"
+      },
+      "company": "b"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "0.00",
+        "3200": "-100.00"
+      },
+      "company": "b"
+    },
+    {
+      "op": "check_balance_sheet",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "100.00",
+          "1100": "0.00",
+          "1200": "0.00"
+        },
+        "liabilities": {
+          "2200": "0.00"
+        },
+        "equity": {
+          "3010": "0.00",
+          "3200": "100.00"
+        },
+        "current_year_profit": "0.00",
+        "total_assets": "100.00",
+        "total_liabilities": "0.00",
+        "total_equity": "100.00",
+        "balanced": true
+      },
+      "company": "b"
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "already_closed"
+      },
+      "company": "b"
+    }
+  ]
+}

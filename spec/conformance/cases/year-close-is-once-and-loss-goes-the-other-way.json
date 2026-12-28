@@ -1,0 +1,184 @@
+{
+  "id": "year-close-is-once-and-loss-goes-the-other-way",
+  "title": "A year closes once; a loss is debited to retained earnings; an empty year posts nothing",
+  "why": "The second call finds the first entry and changes nothing (the entry count stays). A year with a loss of 300 debits retained earnings 300. A year with no income or expense posts nothing.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "1000",
+            "credit": "0"
+          },
+          {
+            "account": "cap",
+            "debit": "0",
+            "credit": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "x",
+        "date": "2026-05-10",
+        "memo": "x",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "300",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "300"
+          }
+        ]
+      }
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "closed",
+        "net_profit": "-300.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 3
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "already_closed",
+        "net_profit": "-300.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 3
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "6010": "0.00",
+        "3200": "300.00",
+        "1010": "700.00",
+        "3010": "-1000.00"
+      }
+    },
+    {
+      "op": "close_year",
+      "year": 2025,
+      "expect": {
+        "status": "nothing",
+        "net_profit": "0.00"
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 3
+    },
+    {
+      "op": "close_year",
+      "year": 2027,
+      "expect": {
+        "status": "nothing"
+      }
+    },
+    {
+      "op": "close_year",
+      "year": 0,
+      "error": "bad_option"
+    }
+  ]
+}

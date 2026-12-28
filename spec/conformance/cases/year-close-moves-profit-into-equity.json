@@ -1,0 +1,268 @@
+{
+  "id": "year-close-moves-profit-into-equity",
+  "title": "Year close zeroes every income and expense account into retained earnings",
+  "why": "2026: sales 3,000, a return of 100 (an income account on its debit side) and rent 800 give a profit of 2,100. The close is one entry that zeroes all three accounts, the contra one too, and credits retained earnings 2,100. Profit and loss still shows the year (the close is left out); the balance sheet keeps it, so the profit moves from current-year profit into equity and the sheet still balances.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity"
+    },
+    {
+      "id": "re",
+      "code": "3200",
+      "name": "Retained earnings",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10000",
+            "credit": "0"
+          },
+          {
+            "account": "cap",
+            "debit": "0",
+            "credit": "10000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s",
+        "date": "2026-03-10",
+        "memo": "s",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "3000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "3000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "r",
+        "date": "2026-04-10",
+        "memo": "r",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "ret",
+            "debit": "100",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "100"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "x",
+        "date": "2026-05-10",
+        "memo": "x",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "800",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "800"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "expect": {
+        "income": {
+          "4010": "3000.00",
+          "4015": "-100.00"
+        },
+        "expense": {
+          "6010": "800.00"
+        },
+        "total_income": "2900.00",
+        "total_expense": "800.00",
+        "net_profit": "2100.00"
+      }
+    },
+    {
+      "op": "check_balance_sheet",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "12100.00",
+          "1100": "0.00",
+          "1200": "0.00"
+        },
+        "liabilities": {
+          "2200": "0.00"
+        },
+        "equity": {
+          "3010": "10000.00",
+          "3200": "0.00"
+        },
+        "current_year_profit": "2100.00",
+        "total_assets": "12100.00",
+        "total_liabilities": "0.00",
+        "total_equity": "12100.00",
+        "balanced": true
+      }
+    },
+    {
+      "op": "close_year",
+      "year": 2026,
+      "expect": {
+        "status": "closed",
+        "net_profit": "2100.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "4010": "0.00",
+        "4015": "0.00",
+        "6010": "0.00",
+        "1010": "12100.00",
+        "3010": "-10000.00",
+        "3200": "-2100.00"
+      }
+    },
+    {
+      "op": "check_profit_loss",
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "expect": {
+        "income": {
+          "4010": "3000.00",
+          "4015": "-100.00"
+        },
+        "expense": {
+          "6010": "800.00"
+        },
+        "total_income": "2900.00",
+        "total_expense": "800.00",
+        "net_profit": "2100.00"
+      }
+    },
+    {
+      "op": "check_balance_sheet",
+      "as_of": "2026-12-31",
+      "expect": {
+        "assets": {
+          "1010": "12100.00",
+          "1100": "0.00",
+          "1200": "0.00"
+        },
+        "liabilities": {
+          "2200": "0.00"
+        },
+        "equity": {
+          "3010": "10000.00",
+          "3200": "2100.00"
+        },
+        "current_year_profit": "0.00",
+        "total_assets": "12100.00",
+        "total_liabilities": "0.00",
+        "total_equity": "12100.00",
+        "balanced": true
+      }
+    }
+  ]
+}

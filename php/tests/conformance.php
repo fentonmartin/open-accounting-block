@@ -25,6 +25,7 @@ use OpenAccountingBlock\Tax;
 use OpenAccountingBlock\Reports;
 use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
+use OpenAccountingBlock\YearClose;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -302,6 +303,14 @@ function run_case(array $c): void
                     }
                     if ($got !== $s['expect_output_tax'] || Money::format($payable) !== $got) {
                         throw new RuntimeException("output tax $got, ledger tax payable " . Money::format($payable) . ", expected {$s['expect_output_tax']}");
+                    }
+                    break;
+                case 'close_year':
+                    $got = YearClose::close($sc, $s['year']);
+                    foreach ($s['expect'] ?? [] as $k => $v) {
+                        if ($got[$k] !== $v) {
+                            throw new RuntimeException("close_year $k: expected " . json_encode($v) . ', got ' . json_encode($got[$k]));
+                        }
                     }
                     break;
                 case 'check_sale_profit':
