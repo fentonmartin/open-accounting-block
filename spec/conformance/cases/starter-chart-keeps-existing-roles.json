@@ -1,0 +1,27 @@
+{
+  "id": "starter-chart-keeps-existing-roles",
+  "title": "The starter chart keeps an existing account and its role",
+  "why": "Importing must never take a role away from the account a business already chose.",
+  "accounts": [
+    {
+      "id": "a-mine",
+      "code": "1500",
+      "name": "My Till",
+      "type": "asset",
+      "role": "cash"
+    }
+  ],
+  "steps": [
+    {
+      "op": "import_chart",
+      "chart": "starter",
+      "result": "created"
+    },
+    {
+      "op": "check_role",
+      "role": "cash",
+      "account": "a-mine"
+    }
+  ],
+  "expect": {}
+}

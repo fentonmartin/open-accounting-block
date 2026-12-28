@@ -88,6 +88,38 @@ function run_case(array $c): void
                 case 'add_account':
                     $l->addAccount($s['account']);
                     break;
+                case 'delete_account':
+                    $l->deleteAccount($s['account']);
+                    break;
+                case 'change_type':
+                    $l->changeType($s['account'], $s['type']);
+                    break;
+                case 'import_chart':
+                    $rep = $l->importChart(Ledger::dataFile('charts', $s['chart']));
+                    $set = array_unique(array_values($rep));
+                    if ($set !== [$s['result']]) {
+                        throw new RuntimeException('chart import gave ' . json_encode($set) . ", expected all {$s['result']}");
+                    }
+                    break;
+                case 'apply_pack':
+                    $rep = $l->applyPack(Ledger::dataFile('packs', $s['pack']));
+                    $count = array_count_values($rep);
+                    foreach ($s['result'] as $k => $n) {
+                        if (($count[$k] ?? 0) !== $n) {
+                            throw new RuntimeException("pack result $k: expected $n, got " . ($count[$k] ?? 0));
+                        }
+                    }
+                    break;
+                case 'check_tax_code':
+                    if ($l->taxCode($s['account']) !== $s['tax_code']) {
+                        throw new RuntimeException('tax code differs on ' . $s['account']);
+                    }
+                    break;
+                case 'check_account_exists':
+                    if ($l->hasAccount($s['account']) !== $s['exists']) {
+                        throw new RuntimeException('account existence differs: ' . $s['account']);
+                    }
+                    break;
                 case 'check_role':
                     if (($l->accountByRole($s['role'])['id'] ?? null) !== $s['account']) {
                         throw new RuntimeException('role not on ' . $s['account']);

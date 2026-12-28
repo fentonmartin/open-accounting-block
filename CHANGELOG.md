@@ -2,6 +2,13 @@
 
 Version numbers follow the other tools of this collection.
 
+## Unreleased
+
+- Protected accounts: `deleteAccount()` and `changeType()` refuse a role account (`role_protected`), an account with postings (`has_postings`) and a header with children (`has_children`).
+- Starter chart (`php/data/charts/starter.json`) with `Ledger::importChart()`, idempotent by account code.
+- Localisation packs: `Ledger::applyPack()` and a small Indonesian sample (`php/data/packs/id.json`), clearly not full coverage.
+- Six new conformance cases and four new refusal codes (`role_protected`, `has_children`, `bad_chart`, `bad_pack`).
+
 ## 26.0.5
 
 Core engine, stage 1.

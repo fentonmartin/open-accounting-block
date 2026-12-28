@@ -1,0 +1,35 @@
+{
+  "id": "localisation-pack-skips-missing-accounts",
+  "title": "A pack skips codes the ledger does not have",
+  "why": "A pack is a sample; it never creates accounts.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    }
+  ],
+  "steps": [
+    {
+      "op": "apply_pack",
+      "pack": "id",
+      "result": {
+        "applied": 1,
+        "missing": 10
+      }
+    },
+    {
+      "op": "check_tax_code",
+      "account": "a-cash",
+      "tax_code": "1101"
+    },
+    {
+      "op": "check_account_exists",
+      "account": "std-4010",
+      "exists": false
+    }
+  ],
+  "expect": {}
+}

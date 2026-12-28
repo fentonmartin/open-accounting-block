@@ -1,0 +1,97 @@
+{
+  "id": "protected-account-delete",
+  "title": "A role account and an account with postings cannot be deleted",
+  "why": "Deleting either would break the postings and the engine rules that depend on them.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-misc",
+      "code": "5300",
+      "name": "Misc",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "s1",
+        "date": "2026-01-05",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "delete_account",
+      "account": "a-cash",
+      "error": "role_protected"
+    },
+    {
+      "op": "delete_account",
+      "account": "a-rev",
+      "error": "role_protected"
+    },
+    {
+      "op": "set_role",
+      "account": "a-bank",
+      "role": "cash"
+    },
+    {
+      "op": "delete_account",
+      "account": "a-cash",
+      "error": "has_postings"
+    },
+    {
+      "op": "delete_account",
+      "account": "a-misc"
+    },
+    {
+      "op": "check_account_exists",
+      "account": "a-misc",
+      "exists": false
+    },
+    {
+      "op": "delete_account",
+      "account": "a-nope",
+      "error": "unknown_account"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1010": "10.00",
+        "4010": "-10.00"
+      },
+      "balanced": true
+    }
+  }
+}

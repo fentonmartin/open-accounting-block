@@ -12,8 +12,8 @@ The map every report is read from.
 |---|---|---|---|---|
 | A1 | Account tree | available | Five account types, header and posting accounts, children that keep their parent's type. | Posting on a header makes a report count it twice or lose it. A child of another type moves money between statements. |
 | A2 | Roles, not codes | available | The engine finds cash, receivable, inventory, payable, tax payable, equity, revenue, returns, shipping, cost of goods and expense by role. A role moves to another account without touching history. | A business renames and recodes accounts. Following codes would split history; following roles does not. |
-| A3 | Starter chart and localisation packs | planned | A default chart, plus packs that carry a tax-filing code on each account. Indonesia first. | A new install should not start from an empty page, and a business that files tax should not map every line by hand. |
-| A4 | Protected accounts | planned | Accounts that carry a role cannot be deleted, and their type stays fixed. | Deleting one would break every posting that depends on it. |
+| A3 | Starter chart and localisation packs | available | A default chart, plus packs that carry a tax-filing code on each account. Indonesia first. | A new install should not start from an empty page, and a business that files tax should not map every line by hand. |
+| A4 | Protected accounts | available | Accounts that carry a role cannot be deleted, and their type stays fixed. | Deleting one would break every posting that depends on it. |
 
 ## Journal entries
 

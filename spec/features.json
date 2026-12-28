@@ -25,14 +25,16 @@
         "name": "Starter chart and localisation packs",
         "what": "A default chart, plus packs that carry a tax-filing code on each account. Indonesia first.",
         "why": "A new install should not start from an empty page, and a business that files tax should not map every line by hand.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/starter-chart-import-is-idempotent.json"
       },
       {
         "id": "A4",
         "name": "Protected accounts",
         "what": "Accounts that carry a role cannot be deleted, and their type stays fixed.",
         "why": "Deleting one would break every posting that depends on it.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/protected-account-delete.json"
       }
     ]
   },

@@ -1,0 +1,113 @@
+{
+  "chart": "starter",
+  "name": "Generic starter chart",
+  "accounts": [
+    {
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false
+    },
+    {
+      "code": "2000",
+      "name": "Liabilities",
+      "type": "liability",
+      "posting": false
+    },
+    {
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "posting": false
+    },
+    {
+      "code": "4000",
+      "name": "Income",
+      "type": "income",
+      "posting": false
+    },
+    {
+      "code": "5000",
+      "name": "Expenses",
+      "type": "expense",
+      "posting": false
+    },
+    {
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "parent": "1000",
+      "role": "cash"
+    },
+    {
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "parent": "1000",
+      "role": "receivable"
+    },
+    {
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "parent": "1000",
+      "role": "inventory"
+    },
+    {
+      "code": "2100",
+      "name": "Accounts Payable",
+      "type": "liability",
+      "parent": "2000",
+      "role": "payable"
+    },
+    {
+      "code": "2200",
+      "name": "Tax Payable",
+      "type": "liability",
+      "parent": "2000",
+      "role": "tax_payable"
+    },
+    {
+      "code": "3100",
+      "name": "Owner Equity",
+      "type": "equity",
+      "parent": "3000",
+      "role": "equity"
+    },
+    {
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "parent": "4000",
+      "role": "revenue"
+    },
+    {
+      "code": "4020",
+      "name": "Sales Returns",
+      "type": "income",
+      "parent": "4000",
+      "role": "returns"
+    },
+    {
+      "code": "4030",
+      "name": "Shipping Income",
+      "type": "income",
+      "parent": "4000",
+      "role": "shipping"
+    },
+    {
+      "code": "5100",
+      "name": "Cost of Goods Sold",
+      "type": "expense",
+      "parent": "5000",
+      "role": "cogs"
+    },
+    {
+      "code": "5200",
+      "name": "Operating Expenses",
+      "type": "expense",
+      "parent": "5000",
+      "role": "expense"
+    }
+  ]
+}

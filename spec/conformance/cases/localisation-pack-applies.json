@@ -1,0 +1,35 @@
+{
+  "id": "localisation-pack-applies",
+  "title": "A localisation pack adds tax-filing codes by account code",
+  "why": "A business that files tax should not map every account by hand, and a pack must be safe to apply again.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "import_chart",
+      "chart": "starter",
+      "result": "created"
+    },
+    {
+      "op": "apply_pack",
+      "pack": "id",
+      "result": {
+        "applied": 11,
+        "missing": 0
+      }
+    },
+    {
+      "op": "check_tax_code",
+      "account": "std-1010",
+      "tax_code": "1101"
+    },
+    {
+      "op": "apply_pack",
+      "pack": "id",
+      "result": {
+        "unchanged": 11,
+        "applied": 0
+      }
+    }
+  ],
+  "expect": {}
+}

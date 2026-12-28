@@ -179,5 +179,20 @@ t('docs: the worked correction example in the API reference behaves as documente
     eq($rent['balance'], '1200.00');
 });
 
+t('docs: chart import, pack and protected-account examples behave as documented', function () {
+    $ledger = new Ledger();
+    $first = $ledger->importChart(Ledger::dataFile('charts', 'starter'));
+    eq(count($first), 16);
+    eq(array_unique(array_values($ledger->importChart(Ledger::dataFile('charts', 'starter')))), ['unchanged']);
+    $pack = $ledger->applyPack(Ledger::dataFile('packs', 'id'));
+    eq($pack['1010'], 'applied');
+    eq($ledger->taxCode('std-1010'), '1101');
+    refuses('role_protected', fn () => $ledger->deleteAccount('std-1010'));
+    refuses('role_protected', fn () => $ledger->changeType('std-1010', 'expense'));
+    refuses('bad_pack', fn () => $ledger->applyPack([]));
+    refuses('bad_chart', fn () => $ledger->importChart([]));
+    refuses('bad_pack', fn () => Ledger::dataFile('packs', '../x'));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -20,7 +20,11 @@ A case has:
 | `reverse` | Reverse a posted entry. `via_document: true` is the document's own correction | `save_as`, `check.reversal_date`, `error` |
 | `amend` | Reverse and replace a manual entry, with a reason | `save_as`, `check.amends`, `check.reason`, `error` |
 | `add_account`, `set_active`, `set_role` | Change the chart | `error` |
-| `check_trial_balance`, `check_role`, `count_entries` | Assert, mid-case | |
+| `delete_account` | Delete an account nothing depends on | `error` |
+| `change_type` | Change an account's type | `error` |
+| `import_chart` | Import a bundled chart by name; `result` is `created` or `unchanged` for every account | |
+| `apply_pack` | Apply a bundled localisation pack; `result` counts `applied`, `unchanged`, `missing` | |
+| `check_trial_balance`, `check_role`, `count_entries`, `check_tax_code`, `check_account_exists` | Assert, mid-case | |
 | `round_trip` | Export, import into an empty ledger, compare, import again (must be all `unchanged`) | |
 
 `$name` in an `id` refers to an entry saved earlier with `save_as`.
@@ -28,7 +32,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`.
 
 ## Running
 

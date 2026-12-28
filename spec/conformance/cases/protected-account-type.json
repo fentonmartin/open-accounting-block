@@ -1,0 +1,111 @@
+{
+  "id": "protected-account-type",
+  "title": "A role account and an account with postings keep their type",
+  "why": "Changing the type would move money between the wrong statements.",
+  "accounts": [
+    {
+      "id": "a-cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "a-bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "a-rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "a-misc",
+      "code": "5300",
+      "name": "Misc",
+      "type": "expense"
+    },
+    {
+      "id": "a-hdr",
+      "code": "6000",
+      "name": "Group",
+      "type": "expense",
+      "posting": false
+    },
+    {
+      "id": "a-kid",
+      "code": "6100",
+      "name": "Kid",
+      "type": "expense",
+      "parent": "a-hdr"
+    }
+  ],
+  "steps": [
+    {
+      "op": "change_type",
+      "account": "a-bank",
+      "type": "asset"
+    },
+    {
+      "op": "change_type",
+      "account": "a-cash",
+      "type": "expense",
+      "error": "role_protected"
+    },
+    {
+      "op": "change_type",
+      "account": "a-kid",
+      "type": "income",
+      "error": "type_mismatch"
+    },
+    {
+      "op": "change_type",
+      "account": "a-hdr",
+      "type": "income",
+      "error": "type_mismatch"
+    },
+    {
+      "op": "change_type",
+      "account": "a-misc",
+      "type": "liability"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "s2",
+        "date": "2026-01-05",
+        "lines": [
+          {
+            "account": "a-bank",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-misc",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "change_type",
+      "account": "a-bank",
+      "type": "liability",
+      "error": "has_postings"
+    }
+  ],
+  "expect": {
+    "trial_balance": {
+      "balances": {
+        "1020": "5.00",
+        "5300": "-5.00"
+      },
+      "balanced": true
+    }
+  }
+}

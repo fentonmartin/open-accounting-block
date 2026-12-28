@@ -86,6 +86,11 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
   <tbody>
     <tr><td><code>addAccount(array $a): string</code></td><td>Create an account and return its id. Keys: <code>code</code>, <code>name</code>, <code>type</code> (asset, liability, equity, income, expense), optional <code>id</code>, <code>posting</code> (false for a header), <code>parent</code>, <code>role</code>, <code>active</code>, <code>tax_code</code>. The code must be unique; a child must share its parent's type; a parent that already has postings cannot gain children.</td></tr>
     <tr><td><code>setRole(string $accountId, string $role): void</code></td><td>Give a role to a posting account of the right type. If another account held the role it moves; entries already posted stay where they were.</td></tr>
+    <tr><td><code>deleteAccount(string $accountId): void</code></td><td>Delete an account that nothing depends on. Refused for a role account (<code>role_protected</code>), one with postings (<code>has_postings</code>) and a header with children (<code>has_children</code>).</td></tr>
+    <tr><td><code>changeType(string $accountId, string $type): void</code></td><td>Change an account's type. Refused for a role account, one with postings, or when parent and children would differ in type.</td></tr>
+    <tr><td><code>importChart(array $chart): array</code></td><td>Import a chart (for example <code>Ledger::dataFile('charts', 'starter')</code>: five headers and an account for every role). Accounts are matched by code; one that exists is left alone, so a second import changes nothing. Returns each code as <code>created</code> or <code>unchanged</code>.</td></tr>
+    <tr><td><code>applyPack(array $pack): array</code></td><td>Apply a localisation pack, a map from account code to tax-filing code (for example <code>Ledger::dataFile('packs', 'id')</code>, a small Indonesian sample, not full coverage). Returns each code as <code>applied</code>, <code>unchanged</code> or <code>missing</code>. Never creates accounts.</td></tr>
+    <tr><td><code>taxCode(string $accountId): ?string</code>, <code>hasAccount(string $accountId): bool</code></td><td>Read the tax-filing code of an account; check that an account exists.</td></tr>
     <tr><td><code>setActive(string $accountId, bool $active): void</code></td><td>Switch an account off or on. An inactive account takes no new posted line.</td></tr>
     <tr><td><code>accountByRole(string $role): ?array</code></td><td>The account that carries a role, or null.</td></tr>
   </tbody>
@@ -160,6 +165,10 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
     <tr><td><code>document_entry</code></td><td>A person tried to reverse or amend an entry a document made</td><td>Correct the document; it reverses its own entries</td></tr>
     <tr><td><code>reason_required</code></td><td>Amending without a reason</td><td>Say why</td></tr>
     <tr><td><code>bad_reversal</code></td><td>On import: an entry that claims to reverse another does not mirror it, or its target is missing</td><td>Fix the file, or import the target first</td></tr>
+    <tr><td><code>role_protected</code></td><td>Deleting an account that has a role, or changing its type</td><td>Give the role to another account first</td></tr>
+    <tr><td><code>has_children</code></td><td>Deleting an account that has child accounts</td><td>Delete or move the children first</td></tr>
+    <tr><td><code>bad_chart</code></td><td>A chart with no account list, an account without a code, or a child before its parent</td><td>Fix the chart file</td></tr>
+    <tr><td><code>bad_pack</code></td><td>A pack without a codes map, an empty tax code, or an unknown bundled file name</td><td>Fix the pack file</td></tr>
     <tr><td><code>bad_document</code></td><td>Import of a file that is not format <code>open-accounting-block</code> version 1</td><td>Run <code>oab validate</code> on it</td></tr>
   </tbody>
 </table></div>

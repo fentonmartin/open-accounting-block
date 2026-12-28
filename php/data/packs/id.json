@@ -1,0 +1,19 @@
+{
+  "pack": "id",
+  "name": "Indonesia (sample)",
+  "sample": true,
+  "note": "A small sample of tax-filing codes for the starter chart. It is not complete coverage; check each code against the current filing rules.",
+  "codes": {
+    "1010": "1101",
+    "1100": "1122",
+    "1200": "1401",
+    "2100": "2102",
+    "2200": "2191",
+    "3100": "3200",
+    "4010": "4021",
+    "4020": "4013",
+    "4030": "4199",
+    "5100": "5020",
+    "5200": "5399"
+  }
+}

@@ -113,6 +113,142 @@ SQL);
         $this->db->prepare('UPDATE accounts SET active = ?, updated_at = ? WHERE id = ?')->execute([$active ? 1 : 0, self::now(), $accountId]);
     }
 
+    /** Delete an account that nothing depends on. A role account, one with postings, or a header with children is refused. */
+    public function deleteAccount(string $accountId): void
+    {
+        $this->account($accountId) ?? throw new LedgerException('unknown_account', "unknown account $accountId");
+        if ($this->scalar('SELECT role FROM accounts WHERE id = ?', [$accountId]) !== null) {
+            throw new LedgerException('role_protected', 'an account with a role cannot be deleted; give the role to another account first');
+        }
+        if ($this->scalar('SELECT 1 FROM lines WHERE account = ?', [$accountId])) {
+            throw new LedgerException('has_postings', 'an account with postings cannot be deleted; switch it off instead');
+        }
+        if ($this->isHeader($accountId)) {
+            throw new LedgerException('has_children', 'an account with children cannot be deleted');
+        }
+        $this->db->prepare('DELETE FROM accounts WHERE id = ?')->execute([$accountId]);
+    }
+
+    /** Change an account's type. Refused for a role account, for one with postings, and when it would split a parent and its children. */
+    public function changeType(string $accountId, string $type): void
+    {
+        $acc = $this->account($accountId) ?? throw new LedgerException('unknown_account', "unknown account $accountId");
+        if (!in_array($type, self::TYPES, true)) {
+            throw new LedgerException('bad_account', "unknown account type $type");
+        }
+        if ($acc['type'] === $type) {
+            return;
+        }
+        if ($acc['role'] !== null) {
+            throw new LedgerException('role_protected', 'an account with a role keeps its type');
+        }
+        if ($this->scalar('SELECT 1 FROM lines WHERE account = ?', [$accountId])) {
+            throw new LedgerException('has_postings', 'an account with postings keeps its type');
+        }
+        $parent = $acc['parent'] !== null ? $this->account($acc['parent']) : null;
+        if (($parent !== null && $parent['type'] !== $type) || $this->scalar('SELECT 1 FROM accounts WHERE parent = ? AND type <> ?', [$accountId, $type])) {
+            throw new LedgerException('type_mismatch', 'a parent and its children share one type');
+        }
+        $this->db->prepare('UPDATE accounts SET type = ?, updated_at = ? WHERE id = ?')->execute([$type, self::now(), $accountId]);
+    }
+
+    /**
+     * Import a chart document (see php/data/charts/starter.json). Accounts are matched by code: one that exists is left
+     * alone, so importing twice changes nothing. A role is given only when no account holds it yet.
+     * Returns [code => 'created'|'unchanged'].
+     */
+    public function importChart(array $chart): array
+    {
+        if (!isset($chart['accounts']) || !is_array($chart['accounts'])) {
+            throw new LedgerException('bad_chart', 'a chart needs a list of accounts');
+        }
+        return $this->tx(function () use ($chart) {
+            $report = [];
+            $idByCode = [];
+            foreach ($chart['accounts'] as $a) {
+                $code = $a['code'] ?? null;
+                if (!is_string($code) || $code === '') {
+                    throw new LedgerException('bad_chart', 'every chart account needs a code');
+                }
+                $existing = $this->scalar('SELECT id FROM accounts WHERE code = ?', [$code]);
+                if ($existing !== false && $existing !== null) {
+                    $idByCode[$code] = (string) $existing;
+                    $report[$code] = 'unchanged';
+                    continue;
+                }
+                $parentCode = $a['parent'] ?? null;
+                if ($parentCode !== null && !isset($idByCode[$parentCode])) {
+                    throw new LedgerException('bad_chart', "parent $parentCode must come before its children");
+                }
+                $role = $a['role'] ?? null;
+                $add = ['code' => $code, 'name' => $a['name'] ?? '', 'type' => $a['type'] ?? '', 'posting' => $a['posting'] ?? true,
+                    'parent' => $parentCode !== null ? $idByCode[$parentCode] : null, 'id' => 'std-' . $code];
+                if ($role !== null && $this->accountByRole($role) === null) {
+                    $add['role'] = $role;
+                }
+                $idByCode[$code] = $this->addAccount($add);
+                $report[$code] = 'created';
+            }
+            return $report;
+        });
+    }
+
+    /**
+     * Apply a localisation pack: {codes: {account code: tax-filing code}}. Accounts the ledger does not have are reported
+     * 'missing' and skipped. Returns [code => 'applied'|'unchanged'|'missing'].
+     */
+    public function applyPack(array $pack): array
+    {
+        if (!isset($pack['codes']) || !is_array($pack['codes'])) {
+            throw new LedgerException('bad_pack', 'a pack needs a codes map');
+        }
+        return $this->tx(function () use ($pack) {
+            $report = [];
+            foreach ($pack['codes'] as $code => $tax) {
+                $code = (string) $code;
+                if (!is_string($tax) || $tax === '') {
+                    throw new LedgerException('bad_pack', "pack entry $code needs a tax code");
+                }
+                $st = $this->db->prepare('SELECT id, tax_code FROM accounts WHERE code = ?');
+                $st->execute([$code]);
+                $row = $st->fetch(PDO::FETCH_ASSOC);
+                if (!$row) {
+                    $report[$code] = 'missing';
+                } elseif ($row['tax_code'] === $tax) {
+                    $report[$code] = 'unchanged';
+                } else {
+                    $this->db->prepare('UPDATE accounts SET tax_code = ?, updated_at = ? WHERE id = ?')->execute([$tax, self::now(), $row['id']]);
+                    $report[$code] = 'applied';
+                }
+            }
+            return $report;
+        });
+    }
+
+    public function hasAccount(string $accountId): bool
+    {
+        return $this->account($accountId) !== null;
+    }
+
+    /** The tax-filing code of an account, or null. */
+    public function taxCode(string $accountId): ?string
+    {
+        return $this->account($accountId)['tax_code'] ?? null;
+    }
+
+    /** Load a bundled chart or pack file by name: dataFile('charts', 'starter'), dataFile('packs', 'id'). */
+    public static function dataFile(string $kind, string $name): array
+    {
+        if (!in_array($kind, ['charts', 'packs'], true) || preg_match('/^[a-z0-9_-]+$/', $name) !== 1) {
+            throw new LedgerException('bad_pack', 'unknown data file');
+        }
+        $path = __DIR__ . "/../data/$kind/$name.json";
+        if (!is_file($path)) {
+            throw new LedgerException('bad_pack', "no $kind file named $name");
+        }
+        return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+    }
+
     public function accountByRole(string $role): ?array
     {
         $r = $this->db->prepare('SELECT * FROM accounts WHERE role = ?');

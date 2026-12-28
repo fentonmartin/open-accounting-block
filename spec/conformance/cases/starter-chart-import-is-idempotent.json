@@ -1,0 +1,34 @@
+{
+  "id": "starter-chart-import-is-idempotent",
+  "title": "Importing the starter chart twice changes nothing",
+  "why": "A new install can press the button again without duplicating or renaming anything.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "import_chart",
+      "chart": "starter",
+      "result": "created"
+    },
+    {
+      "op": "check_role",
+      "role": "cash",
+      "account": "std-1010"
+    },
+    {
+      "op": "import_chart",
+      "chart": "starter",
+      "result": "unchanged"
+    },
+    {
+      "op": "delete_account",
+      "account": "std-1010",
+      "error": "role_protected"
+    },
+    {
+      "op": "delete_account",
+      "account": "std-1000",
+      "error": "has_children"
+    }
+  ],
+  "expect": {}
+}
