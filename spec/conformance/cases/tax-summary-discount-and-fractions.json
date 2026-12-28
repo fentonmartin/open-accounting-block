@@ -1,0 +1,81 @@
+{
+  "id": "tax-summary-discount-and-fractions",
+  "title": "Line tax uses the discounted unit price and exact decimals",
+  "why": "The tax printed on the receipt is price after discount x quantity x rate; no float, half up at the sixth decimal.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "40000",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "3",
+              "rate": "11",
+              "discount": "1000"
+            },
+            {
+              "price": "333.33",
+              "quantity": "3",
+              "rate": "11"
+            },
+            {
+              "price": "0.000001",
+              "quantity": "1",
+              "rate": "50"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "taxable_sales": "40000.00",
+        "output_tax": "3079.998901",
+        "taxable_purchases": "0.00",
+        "input_tax": "0.00",
+        "net_tax": "3079.998901"
+      }
+    }
+  ]
+}

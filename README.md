@@ -72,6 +72,7 @@ require 'php/src/Sale.php';
 require 'php/src/Purchase.php';
 require 'php/src/Payment.php';
 require 'php/src/Cash.php';
+require 'php/src/Tax.php';
 require 'php/src/Costing/MovingAverage.php';
 require 'php/src/Costing/Fifo.php';
 require 'php/src/Costing/BatchSerial.php';
@@ -143,7 +144,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 ## How it is organised
 
 ```
-php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), Costing/MovingAverage.php (moving average cost), Costing/Fifo.php (FIFO layers), Costing/BatchSerial.php (batch and serial cost), Costing/PostedCost.php (posted-cost snapshot and recalculate), Costing/Oversold.php (oversold flag and cover), Costing/Trace.php (cost trace), LedgerException.php
+php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Tax.php (tax summary and tax-filing report), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), Costing/MovingAverage.php (moving average cost), Costing/Fifo.php (FIFO layers), Costing/BatchSerial.php (batch and serial cost), Costing/PostedCost.php (posted-cost snapshot and recalculate), Costing/Oversold.php (oversold flag and cover), Costing/Trace.php (cost trace), LedgerException.php
 php/tests/             unit.php, conformance.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)

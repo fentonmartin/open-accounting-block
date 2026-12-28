@@ -9,6 +9,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Ledger;
+use OpenAccountingBlock\Money;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
@@ -20,6 +21,7 @@ use OpenAccountingBlock\Costing\Trace;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
+use OpenAccountingBlock\Tax;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -271,6 +273,38 @@ function run_case(array $c): void
                         if (($got[$k] ?? null) !== $n) {
                             throw new RuntimeException("document result $k: expected $n, got " . json_encode($got));
                         }
+                    }
+                    break;
+                case 'tax_summary':
+                    $got = Tax::summary($s['documents'], $s['from'] ?? null, $s['to'] ?? null);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('tax summary ' . json_encode($got) . ' != ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'tax_matches_ledger':
+                    foreach ($s['documents'] as $d) {
+                        $posted = $d;
+                        unset($posted['lines']);
+                        $posted['tax'] = Money::format(Tax::documentTax($d));
+                        $isSale = $d['kind'] === 'sale';
+                        $made = $isSale ? Sale::entries($sc, $posted) : Sale::returnEntries($sc, $posted);
+                        $sc->documents()->sync($isSale ? 'sales' : 'sale_returns', (string) $d['id'], 1, $made);
+                    }
+                    $got = Tax::summary($s['documents'])['output_tax'];
+                    $payable = 0;
+                    foreach ($sc->trialBalance()['rows'] as $row) {
+                        if (($sc->accountByRole('tax_payable')['code'] ?? null) === $row['code']) {
+                            $payable = -Money::parse($row['balance']);
+                        }
+                    }
+                    if ($got !== $s['expect_output_tax'] || Money::format($payable) !== $got) {
+                        throw new RuntimeException("output tax $got, ledger tax payable " . Money::format($payable) . ", expected {$s['expect_output_tax']}");
+                    }
+                    break;
+                case 'check_tax_filing':
+                    $got = Tax::filing($sc, $s['from'] ?? null, $s['to'] ?? null, $s['formulas'] ?? []);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('tax filing ' . json_encode($got) . ' != ' . json_encode($s['expect']));
                     }
                     break;
                 case 'check_sale_entries':

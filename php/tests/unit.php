@@ -14,6 +14,8 @@ use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
+use OpenAccountingBlock\Sale;
+use OpenAccountingBlock\Tax;
 
 $n = 0;
 $failed = 0;
@@ -615,6 +617,23 @@ t('costing: oversold flag, cover and cost trace', function () {
     $tr = Trace::sale($book, 's1', [['line' => '1', 'product' => 'Widget', 'quantity' => '8', 'fallback' => '7000']], [], []);
     eq([$tr['lines'][0]['source'], $tr['cost'], $tr['flags']], ['layers', '54000.00', ['not_in_books']]);
     refuses('bad_amount', fn () => Oversold::cover($book, 's1', ['1' => ['quantity' => '8']]));
+});
+
+t('tax: summary equals tax payable, and the filing report', function () {
+    $l = new Ledger();
+    foreach ([['ar', '1100', 'asset', 'receivable', null], ['tax', '2200', 'liability', 'tax_payable', '2191'], ['rev', '4010', 'income', 'revenue', '4021'], ['ret', '4015', 'income', 'returns', '4021'], ['ship', '4020', 'income', 'shipping', null]] as [$id, $code, $type, $role, $tc]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $id, 'type' => $type, 'role' => $role, 'tax_code' => $tc]);
+    }
+    $sale = ['id' => 's1', 'kind' => 'sale', 'status' => 'completed', 'date' => '2026-11-20', 'total' => '22200', 'lines' => [['price' => '10000', 'quantity' => '2', 'rate' => '11']]];
+    eq(Money::format(Tax::lineTax($sale['lines'][0])), '2200.00');
+    $posted = ['date' => '2026-11-20', 'total' => '22200', 'tax' => Money::format(Tax::documentTax($sale))];
+    $l->documents()->sync('sales', 's1', 1, Sale::entries($l, $posted));
+    eq(Tax::summary([$sale])['output_tax'], '2200.00');
+    eq($l->trialBalance()['rows'][1]['balance'], '-2200.00');
+    $f = Tax::filing($l, null, null, [['code' => 'T1', 'label' => 'Sales less tax', 'plus' => ['4021'], 'minus' => ['2191']]]);
+    eq([$f['codes'], $f['formulas']], [['2191' => '2200.00', '4021' => '20000.00'], ['T1' => '17800.00']]);
+    refuses('bad_option', fn () => Tax::filing($l, null, null, [['code' => 'X', 'plus' => ['9999']]]));
+    refuses('bad_document', fn () => Tax::summary([['kind' => 'gift']]));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

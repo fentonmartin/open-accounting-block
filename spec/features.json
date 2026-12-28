@@ -229,21 +229,24 @@
         "name": "Tax and shipping split",
         "what": "A second entry per sale moves tax to tax payable and shipping to its own account.",
         "why": "Revenue stays what the business earned.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/sale-adapter-tax-and-shipping-split.json"
       },
       {
         "id": "E2",
         "name": "Tax summary",
         "what": "Line tax added the same way the till prints it, so the report and the books agree.",
         "why": "Two tax figures in one system is a support call.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/tax-summary-equals-ledger-tax-payable.json"
       },
       {
         "id": "E3",
         "name": "Tax-filing report",
         "what": "Balances grouped by the tax-filing code of the localisation pack.",
         "why": "Filing becomes a report, not a spreadsheet exercise.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/tax-filing-groups-by-tax-code.json"
       }
     ]
   },

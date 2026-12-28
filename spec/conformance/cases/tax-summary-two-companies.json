@@ -1,0 +1,194 @@
+{
+  "id": "tax-summary-two-companies",
+  "title": "Each company has its own tax payable and its own summary",
+  "why": "A sale in one company never moves the tax of another.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "tax_matches_ledger",
+      "company": "co-a",
+      "documents": [
+        {
+          "id": "s1",
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "22200",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ]
+        }
+      ],
+      "expect_output_tax": "2200.00"
+    },
+    {
+      "op": "tax_matches_ledger",
+      "company": "co-b",
+      "documents": [
+        {
+          "id": "s9",
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "11100",
+          "lines": [
+            {
+              "price": "1000",
+              "quantity": "10",
+              "rate": "11"
+            }
+          ]
+        }
+      ],
+      "expect_output_tax": "1100.00"
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-a",
+      "balances": {
+        "1100": "22200.00",
+        "2200": "-2200.00",
+        "4010": "-20000.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1100": "11100.00",
+        "2200": "-1100.00",
+        "4010": "-10000.00"
+      }
+    }
+  ]
+}

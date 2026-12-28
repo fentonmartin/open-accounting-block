@@ -1,0 +1,103 @@
+{
+  "id": "tax-summary-equals-ledger-tax-payable",
+  "title": "The tax summary equals the movement of tax payable in the ledger",
+  "why": "Output tax counted from documents and posted by the sale adapter must be the same number.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "tax_matches_ledger",
+      "documents": [
+        {
+          "id": "s1",
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "22200",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-21",
+          "total": "22700",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ],
+          "tax": "500"
+        },
+        {
+          "id": "r1",
+          "kind": "sale_return",
+          "status": "received",
+          "date": "2026-11-25",
+          "total": "11100",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "1",
+              "rate": "11"
+            }
+          ]
+        }
+      ],
+      "expect_output_tax": "3800.00"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "33800.00",
+        "2200": "-3800.00",
+        "4010": "-40000.00",
+        "4015": "10000.00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "tax-summary-line-tax-and-statuses",
+  "title": "Tax summary counts line tax and only documents that moved stock",
+  "why": "One tax figure: the line tax counts, orders do not, the period filter applies, returns subtract.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "22200",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-21",
+          "total": "22700",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ],
+          "tax": "500"
+        },
+        {
+          "kind": "sale",
+          "status": "ordered",
+          "date": "2026-11-22",
+          "total": "22200",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-10-31",
+          "total": "22200",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "2",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "purchase",
+          "status": "received",
+          "date": "2026-11-10",
+          "total": "33300",
+          "lines": [
+            {
+              "price": "6000",
+              "quantity": "5",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "purchase",
+          "status": "ordered",
+          "date": "2026-11-11",
+          "total": "33300",
+          "lines": [
+            {
+              "price": "6000",
+              "quantity": "5",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "sale_return",
+          "status": "received",
+          "date": "2026-11-25",
+          "total": "11100",
+          "lines": [
+            {
+              "price": "10000",
+              "quantity": "1",
+              "rate": "11"
+            }
+          ]
+        },
+        {
+          "kind": "purchase_return",
+          "status": "completed",
+          "date": "2026-11-26",
+          "total": "6660",
+          "lines": [
+            {
+              "price": "6000",
+              "quantity": "1",
+              "rate": "11"
+            }
+          ]
+        }
+      ],
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "expect": {
+        "taxable_sales": "33800.00",
+        "output_tax": "3800.00",
+        "taxable_purchases": "26640.00",
+        "input_tax": "2640.00",
+        "net_tax": "1160.00"
+      }
+    }
+  ]
+}

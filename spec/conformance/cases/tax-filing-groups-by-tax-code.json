@@ -1,0 +1,172 @@
+{
+  "id": "tax-filing-groups-by-tax-code",
+  "title": "Tax-filing report groups balances by the tax code of the pack",
+  "why": "Many accounts can feed one filing line; accounts with no code are shown apart so nothing is lost.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "tax_code": "1101"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "tax_code": "1122"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "tax_code": "4021"
+    },
+    {
+      "id": "rev2",
+      "code": "4020",
+      "name": "Other sales",
+      "type": "income",
+      "tax_code": "4021"
+    },
+    {
+      "id": "misc",
+      "code": "4030",
+      "name": "Misc income",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "nov",
+        "date": "2026-11-05",
+        "memo": "nov",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "ar",
+            "debit": "1110",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "600"
+          },
+          {
+            "account": "rev2",
+            "debit": "0",
+            "credit": "400"
+          },
+          {
+            "account": "tax",
+            "debit": "0",
+            "credit": "110"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "oct",
+        "date": "2026-10-20",
+        "memo": "oct",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "500",
+            "credit": "0"
+          },
+          {
+            "account": "misc",
+            "debit": "0",
+            "credit": "500"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_tax_filing",
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "formulas": [
+        {
+          "code": "T1",
+          "label": "Sales less tax",
+          "plus": [
+            "4021"
+          ],
+          "minus": [
+            "2191"
+          ]
+        }
+      ],
+      "expect": {
+        "codes": {
+          "1101": "0.00",
+          "1122": "1110.00",
+          "2191": "110.00",
+          "4021": "1000.00"
+        },
+        "untagged": "0.00",
+        "formulas": {
+          "T1": "890.00"
+        }
+      }
+    },
+    {
+      "op": "check_tax_filing",
+      "formulas": [
+        {
+          "code": "T1",
+          "label": "Sales less tax",
+          "plus": [
+            "4021"
+          ],
+          "minus": [
+            "2191"
+          ]
+        }
+      ],
+      "expect": {
+        "codes": {
+          "1101": "500.00",
+          "1122": "1110.00",
+          "2191": "110.00",
+          "4021": "1000.00"
+        },
+        "untagged": "500.00",
+        "formulas": {
+          "T1": "890.00"
+        }
+      }
+    },
+    {
+      "op": "check_tax_filing",
+      "formulas": [
+        {
+          "code": "X",
+          "label": "Bad",
+          "plus": [
+            "9999"
+          ],
+          "minus": []
+        }
+      ],
+      "error": "bad_option"
+    }
+  ]
+}

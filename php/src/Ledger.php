@@ -507,6 +507,29 @@ final class Ledger
         return ['rows' => $rows, 'debit' => Money::format($td), 'credit' => Money::format($tc), 'balanced' => $td === $tc];
     }
 
+    /**
+     * Posted debit and credit totals per account for a period (dates inclusive, either may be null), with the account's
+     * type and tax code. Accounts with no posted line are listed too, with zero totals. Used by the tax-filing report.
+     *
+     * @return list<array{code:string,type:string,tax_code:?string,debit:int,credit:int}>
+     */
+    public function periodTotals(?string $from, ?string $to): array
+    {
+        $sql = "SELECT a.code, a.type, a.tax_code,
+                    COALESCE(SUM(CASE WHEN j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.debit END), 0) AS d,
+                    COALESCE(SUM(CASE WHEN j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '') . " THEN l.credit END), 0) AS c
+                FROM accounts a LEFT JOIN lines l ON l.account = a.id LEFT JOIN journals j ON j.id = l.journal_id
+                WHERE a.company_id = ? AND a.posting = 1 GROUP BY a.id ORDER BY a.code";
+        $args = array_merge($from ? [$from] : [], $to ? [$to] : [], $from ? [$from] : [], $to ? [$to] : [], [$this->company]);
+        $st = $this->db->prepare($sql);
+        $st->execute($args);
+        $rows = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $rows[] = ['code' => $r['code'], 'type' => $r['type'], 'tax_code' => $r['tax_code'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
+        }
+        return $rows;
+    }
+
     public function journal(string $id): ?array
     {
         $st = $this->db->prepare('SELECT * FROM journals WHERE company_id = ? AND id = ?');

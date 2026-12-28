@@ -62,9 +62,9 @@ Tax kept out of revenue, reported by code.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| E1 | Tax and shipping split | planned | A second entry per sale moves tax to tax payable and shipping to its own account. | Revenue stays what the business earned. |
-| E2 | Tax summary | planned | Line tax added the same way the till prints it, so the report and the books agree. | Two tax figures in one system is a support call. |
-| E3 | Tax-filing report | planned | Balances grouped by the tax-filing code of the localisation pack. | Filing becomes a report, not a spreadsheet exercise. |
+| E1 | Tax and shipping split | available | A second entry per sale moves tax to tax payable and shipping to its own account. | Revenue stays what the business earned. |
+| E2 | Tax summary | available | Line tax added the same way the till prints it, so the report and the books agree. | Two tax figures in one system is a support call. |
+| E3 | Tax-filing report | available | Balances grouped by the tax-filing code of the localisation pack. | Filing becomes a report, not a spreadsheet exercise. |
 
 ## Reports
 

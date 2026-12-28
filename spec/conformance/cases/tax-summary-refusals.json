@@ -1,0 +1,88 @@
+{
+  "id": "tax-summary-refusals",
+  "title": "Tax summary refuses bad input",
+  "why": "A report must not guess.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "gift",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "100"
+        }
+      ],
+      "error": "bad_document"
+    },
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "100",
+          "lines": [
+            {
+              "price": "10",
+              "quantity": "1",
+              "rate": "11",
+              "discount": "11"
+            }
+          ]
+        }
+      ],
+      "error": "bad_amount"
+    },
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "sale",
+          "status": "completed",
+          "total": "100"
+        }
+      ],
+      "error": "bad_date"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "tax-summary-tax-never-exceeds-total",
+  "title": "Tax of a document is never more than its total",
+  "why": "Same cap as the sale split, so the summary and the ledger cannot drift apart.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable",
+      "tax_code": "2191"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    }
+  ],
+  "steps": [
+    {
+      "op": "tax_summary",
+      "documents": [
+        {
+          "kind": "sale",
+          "status": "completed",
+          "date": "2026-11-20",
+          "total": "100",
+          "tax": "150"
+        }
+      ],
+      "expect": {
+        "taxable_sales": "100.00",
+        "output_tax": "100.00",
+        "taxable_purchases": "0.00",
+        "input_tax": "0.00",
+        "net_tax": "100.00"
+      }
+    }
+  ]
+}
