@@ -143,21 +143,24 @@
         "name": "Expenses and deposits",
         "what": "A category names the account an expense debits or a deposit credits.",
         "why": "The category decides the ledger account, so the person at the till never picks one.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cash-expense-category-account-overrides-role.json"
       },
       {
         "id": "C5",
         "name": "Cash drawer, till float and transfers",
         "what": "Opening balance, float, and transfers between accounts with their difference.",
         "why": "Cash that moves between drawers and banks must stay balanced.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cash-expense-category-account-overrides-role.json"
       },
       {
         "id": "C6",
         "name": "Opening balances",
         "what": "A new cash or bank account posts its starting balance once, against an equity account.",
         "why": "Money has to be in the books on day one.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cash-expense-category-account-overrides-role.json"
       }
     ]
   },

@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Unit tests for the parts the conformance cases do not reach: money, import conflicts, dry run, file storage.
 require __DIR__ . '/bootstrap.php';
 
+use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
@@ -529,6 +530,24 @@ t('payment: four kinds, split parts, edit and delete', function () {
     eq($pay('sale_return', ['amount' => '0'] + $one), []);
     refuses('bad_document', fn () => $pay('sale', ['amount' => '1.00', 'date' => '2026-03-01']));
     refuses('bad_document', fn () => $pay('refund', $one));
+});
+
+t('cash: expense, opening once, transfer difference', function () {
+    $l = new Ledger();
+    foreach ([['bank', '1020', 'asset', null], ['cash', '1010', 'asset', null], ['rent', '6100', 'expense', null], ['exp', '6900', 'expense', 'expense'], ['eq', '3000', 'equity', 'equity'], ['loss', '6950', 'expense', 'transfer_loss']] as [$i, $c, $ty, $r]) {
+        $l->addAccount(['id' => $i, 'code' => $c, 'name' => $i, 'type' => $ty, 'role' => $r]);
+    }
+    $docs = $l->documents();
+    $open = ['date' => '2026-04-01', 'amount' => '100.00', 'account' => 'bank'];
+    eq($docs->sync(Cash::documentKind('opening'), Cash::documentId('opening', $open, 'a'), 1, Cash::entries($l, 'opening', $open))['created'], 1);
+    eq($docs->sync(Cash::documentKind('opening'), Cash::documentId('opening', $open, 'b'), 1, Cash::entries($l, 'opening', $open))['unchanged'], 1);
+    $ex = ['date' => '2026-04-02', 'amount' => '40.00', 'account' => 'bank', 'category' => 'rent'];
+    eq($docs->sync('expenses', '1', 1, Cash::entries($l, 'expense', $ex))['created'], 1);
+    $tr = ['date' => '2026-04-03', 'amount' => '10.00', 'difference' => '-0.50', 'from' => 'bank', 'to' => 'cash'];
+    eq($docs->sync('transfers', '1', 1, Cash::entries($l, 'transfer', $tr))['created'], 1);
+    $tb = array_column($l->trialBalance()['rows'], 'balance', 'code');
+    eq([$tb['1020'], $tb['1010'], $tb['6100'], $tb['6950'], $tb['3000']], ['50.00', '9.50', '40.00', '0.50', '-100.00']);
+    refuses('bad_amount', fn () => Cash::entries($l, 'expense', ['amount' => '-1'] + $ex));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

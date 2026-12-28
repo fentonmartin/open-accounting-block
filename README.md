@@ -71,6 +71,7 @@ require 'php/src/Documents.php';
 require 'php/src/Sale.php';
 require 'php/src/Purchase.php';
 require 'php/src/Payment.php';
+require 'php/src/Cash.php';
 require 'php/src/CompanyBooks.php';
 require 'php/src/Ledger.php';
 
@@ -135,7 +136,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 ## How it is organised
 
 ```
-php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), LedgerException.php
+php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), LedgerException.php
 php/tests/             unit.php, conformance.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)

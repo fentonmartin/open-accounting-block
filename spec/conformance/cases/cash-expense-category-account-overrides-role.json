@@ -1,0 +1,173 @@
+{
+  "id": "cash-expense-category-account-overrides-role",
+  "title": "An expense debits its category account, else the expense role",
+  "why": "The category picks the ledger account; with none the general expense account is used.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "40.00",
+        "account": "bank",
+        "category": "rent"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "rent",
+              "40.00",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "40.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "40.00",
+        "account": "bank"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "exp",
+              "40.00",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "40.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "deposit",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "15.00",
+        "account": "bank",
+        "category": "sub"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "bank",
+              "15.00",
+              "0"
+            ],
+            [
+              "sub",
+              "0",
+              "15.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "deposit",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "15.00",
+        "account": "bank"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "bank",
+              "15.00",
+              "0"
+            ],
+            [
+              "eq",
+              "0",
+              "15.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "0",
+        "account": "bank"
+      },
+      "expect": []
+    }
+  ]
+}

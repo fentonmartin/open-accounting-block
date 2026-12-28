@@ -4,6 +4,7 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Cash adapter: `Cash::entries()` for expenses, deposits, opening balances, till float and transfers. A category account decides the other side (inactive: the role is used); an opening balance posts once per account; a transfer shows its difference as a gain or loss to new roles `transfer_gain` and `transfer_loss`. New document kind `openings`, `Ledger::accountInfo()`, ops `check_cash_entries` and `sync_cash`, seven conformance cases.
 - Payment adapter: `Payment::entries()` for the four payment kinds (customer payment, supplier payment, and the refund of each), with the paying account given as an input and split payments as `parts`; `Payment::documentKind()` gives each kind its own document kind, so edit reposts and delete reverses. New document kinds `purchase_payments`, `sale_return_payments`, `purchase_return_payments`. Five conformance cases and a unit test.
 
 - Purchase adapter: `Purchase::entries()` posts Dr inventory / Cr payable only when the purchase is received (ordered posts nothing, a status change reverses or posts through the document layer); `Purchase::returnEntries()` posts Dr payable / Cr inventory when completed. Purchase tax stays in inventory. New file `php/src/Purchase.php`, seven conformance cases (one with two companies), ops `check_purchase_entries` and `sync_purchase`, a unit test. Feature C2 is now available.

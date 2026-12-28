@@ -1,0 +1,121 @@
+{
+  "id": "cash-refusals-and-two-companies",
+  "title": "Cash documents are refused when malformed, and roles are per company",
+  "why": "Each company finds its own roles.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "-1",
+        "account": "bank"
+      },
+      "expect": [],
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "amount": "1",
+        "account": "bank"
+      },
+      "expect": [],
+      "error": "bad_date"
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "transfer",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "1",
+        "to": "cash"
+      },
+      "expect": [],
+      "error": "bad_document"
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "barter",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "1"
+      },
+      "expect": [],
+      "error": "bad_document"
+    },
+    {
+      "op": "add_company",
+      "company_def": {"id": "b", "name": "B"},
+      "id": "b",
+      "name": "B"
+    },
+    {
+      "op": "check_cash_entries",
+      "company": "b",
+      "kind": "deposit",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "1",
+        "account": "x"
+      },
+      "expect": [],
+      "error": "role_missing"
+    }
+  ]
+}

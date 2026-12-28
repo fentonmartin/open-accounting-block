@@ -1,0 +1,133 @@
+{
+  "id": "cash-category-inactive-falls-back",
+  "title": "An inactive category account falls back to the role",
+  "why": "A switched-off category must not receive new postings.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    },
+    {
+      "id": "old",
+      "code": "6200",
+      "name": "Old category",
+      "type": "expense",
+      "active": false
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_cash_entries",
+      "kind": "expense",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "5.00",
+        "account": "bank",
+        "category": "old"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "exp",
+              "5.00",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "5.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "deposit",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "5.00",
+        "account": "bank",
+        "category": "old"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "bank",
+              "5.00",
+              "0"
+            ],
+            [
+              "eq",
+              "0",
+              "5.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sync_cash",
+      "kind": "expense",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-04-01",
+        "amount": "5.00",
+        "account": "bank",
+        "category": "nope"
+      },
+      "error": "unknown_account"
+    }
+  ]
+}

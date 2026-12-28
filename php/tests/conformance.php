@@ -11,6 +11,7 @@ require __DIR__ . '/bootstrap.php';
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
+use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
 
@@ -339,6 +340,23 @@ function run_case(array $c): void
                     foreach ($s['result'] ?? [] as $k => $n) {
                         if (($got[$k] ?? null) !== $n) {
                             throw new RuntimeException("payment result $k: expected $n, got " . json_encode($got));
+                        }
+                    }
+                    break;
+                case 'check_cash_entries':
+                    $got = [];
+                    foreach (Cash::entries($sc, $s['kind'], $s['document']) as $e) {
+                        $got[] = ['lines' => array_map(fn ($ln) => [$ln['account'], $ln['debit'], $ln['credit']], $e['lines'])];
+                    }
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('cash entries ' . json_encode($got) . ' != ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'sync_cash':
+                    $got = $sc->documents()->sync(Cash::documentKind($s['kind']), Cash::documentId($s['kind'], $s['document'], (string) $s['id']), $s['revision'], Cash::entries($sc, $s['kind'], $s['document']));
+                    foreach ($s['result'] ?? [] as $k => $n) {
+                        if (($got[$k] ?? null) !== $n) {
+                            throw new RuntimeException("cash result $k: expected $n, got " . json_encode($got));
                         }
                     }
                     break;

@@ -1,0 +1,109 @@
+{
+  "id": "cash-till-float-moves-cash-to-the-till",
+  "title": "A float is a plain move into the till",
+  "why": "Cash handed to a till stays in the business.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_cash_entries",
+      "kind": "float",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "200.00",
+        "from": "cash",
+        "to": "till"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "till",
+              "200.00",
+              "0"
+            ],
+            [
+              "cash",
+              "0",
+              "200.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sync_cash",
+      "kind": "float",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-04-01",
+        "amount": "200.00",
+        "from": "cash",
+        "to": "till"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1015": "200.00",
+        "1010": "-200.00"
+      }
+    }
+  ]
+}

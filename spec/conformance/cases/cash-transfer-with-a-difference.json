@@ -1,0 +1,158 @@
+{
+  "id": "cash-transfer-with-a-difference",
+  "title": "A transfer shows its difference as a gain or a loss",
+  "why": "Money sent 100.00 arrives as 98.50: the 1.50 is a loss, not a hidden mismatch.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    },
+    {
+      "id": "fxg",
+      "code": "4950",
+      "name": "Transfer gain",
+      "type": "income",
+      "role": "transfer_gain"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_cash_entries",
+      "kind": "transfer",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "100.00",
+        "from": "bank",
+        "to": "cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "cash",
+              "100.00",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "100.00"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "transfer",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "100.00",
+        "difference": "-1.50",
+        "from": "bank",
+        "to": "cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "cash",
+              "98.50",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "100.00"
+            ],
+            [
+              "exp",
+              "1.50",
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "op": "check_cash_entries",
+      "kind": "transfer",
+      "document": {
+        "date": "2026-04-01",
+        "amount": "100.00",
+        "difference": "2.00",
+        "from": "bank",
+        "to": "cash"
+      },
+      "expect": [
+        {
+          "lines": [
+            [
+              "cash",
+              "102.00",
+              "0"
+            ],
+            [
+              "bank",
+              "0",
+              "100.00"
+            ],
+            [
+              "fxg",
+              "0",
+              "2.00"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

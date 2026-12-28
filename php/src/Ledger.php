@@ -23,6 +23,7 @@ final class Ledger
         'revenue' => 'income', 'returns' => 'income', 'shipping' => 'income',
         'cogs' => 'expense', 'expense' => 'expense',
         'ic_receivable' => 'asset', 'ic_payable' => 'liability',
+        'transfer_gain' => 'income', 'transfer_loss' => 'expense',
     ];
     private const MANUAL = 'manual';
 
@@ -331,6 +332,12 @@ final class Ledger
             }
             return $report;
         });
+    }
+
+    /** One account of this company as a row (with `active` 1 or 0), or null. */
+    public function accountInfo(string $accountId): ?array
+    {
+        return $this->account($accountId);
     }
 
     public function hasAccount(string $accountId): bool

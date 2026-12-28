@@ -1,0 +1,118 @@
+{
+  "id": "cash-opening-balance-posts-once",
+  "title": "An opening balance posts once per account",
+  "why": "Syncing the same opening twice never doubles the balance; a later revision is a correction.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Bank",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rent",
+      "code": "6100",
+      "name": "Rent",
+      "type": "expense"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "sub",
+      "code": "4100",
+      "name": "Subscriptions",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_cash",
+      "kind": "opening",
+      "id": "a",
+      "revision": 1,
+      "document": {
+        "date": "2026-04-01",
+        "amount": "100.00",
+        "account": "bank"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_cash",
+      "kind": "opening",
+      "id": "b",
+      "revision": 1,
+      "document": {
+        "date": "2026-04-01",
+        "amount": "100.00",
+        "account": "bank"
+      },
+      "result": {
+        "created": 0,
+        "unchanged": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1020": "100.00",
+        "3000": "-100.00"
+      }
+    },
+    {
+      "op": "sync_cash",
+      "kind": "opening",
+      "id": "c",
+      "revision": 2,
+      "document": {
+        "date": "2026-04-01",
+        "amount": "120.00",
+        "account": "bank"
+      },
+      "result": {
+        "reposted": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1020": "120.00",
+        "3000": "-120.00"
+      }
+    }
+  ]
+}
