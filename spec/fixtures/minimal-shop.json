@@ -1,0 +1,399 @@
+{
+  "format": "open-accounting-block",
+  "version": 1,
+  "currency": "IDR",
+  "meta": {
+    "generator": "open-accounting-block/spec-fixture",
+    "note": "Synthetic data for tests and documentation. Not a real business."
+  },
+  "accounts": [
+    {
+      "id": "a-1000",
+      "code": "1000",
+      "name": "Assets",
+      "type": "asset",
+      "posting": false,
+      "active": true
+    },
+    {
+      "id": "a-1010",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "posting": true,
+      "parent": "a-1000",
+      "role": "cash",
+      "active": true
+    },
+    {
+      "id": "a-1100",
+      "code": "1100",
+      "name": "Accounts Receivable",
+      "type": "asset",
+      "posting": true,
+      "parent": "a-1000",
+      "role": "receivable",
+      "active": true
+    },
+    {
+      "id": "a-1200",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "posting": true,
+      "parent": "a-1000",
+      "role": "inventory",
+      "active": true
+    },
+    {
+      "id": "a-2000",
+      "code": "2000",
+      "name": "Liabilities",
+      "type": "liability",
+      "posting": false,
+      "active": true
+    },
+    {
+      "id": "a-2100",
+      "code": "2100",
+      "name": "Accounts Payable",
+      "type": "liability",
+      "posting": true,
+      "parent": "a-2000",
+      "role": "payable",
+      "active": true
+    },
+    {
+      "id": "a-2200",
+      "code": "2200",
+      "name": "Tax Payable",
+      "type": "liability",
+      "posting": true,
+      "parent": "a-2000",
+      "role": "tax_payable",
+      "active": true
+    },
+    {
+      "id": "a-3000",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "posting": false,
+      "active": true
+    },
+    {
+      "id": "a-3100",
+      "code": "3100",
+      "name": "Owner Capital",
+      "type": "equity",
+      "posting": true,
+      "parent": "a-3000",
+      "role": "equity",
+      "active": true
+    },
+    {
+      "id": "a-4000",
+      "code": "4000",
+      "name": "Income",
+      "type": "income",
+      "posting": false,
+      "active": true
+    },
+    {
+      "id": "a-4010",
+      "code": "4010",
+      "name": "Sales Revenue",
+      "type": "income",
+      "posting": true,
+      "parent": "a-4000",
+      "role": "revenue",
+      "active": true
+    },
+    {
+      "id": "a-4020",
+      "code": "4020",
+      "name": "Shipping Income",
+      "type": "income",
+      "posting": true,
+      "parent": "a-4000",
+      "role": "shipping",
+      "active": true
+    },
+    {
+      "id": "a-5000",
+      "code": "5000",
+      "name": "Expenses",
+      "type": "expense",
+      "posting": false,
+      "active": true
+    },
+    {
+      "id": "a-5100",
+      "code": "5100",
+      "name": "Cost of Goods Sold",
+      "type": "expense",
+      "posting": true,
+      "parent": "a-5000",
+      "role": "cogs",
+      "active": true
+    },
+    {
+      "id": "a-5200",
+      "code": "5200",
+      "name": "Rent Expense",
+      "type": "expense",
+      "posting": true,
+      "parent": "a-5000",
+      "role": "expense",
+      "active": true
+    }
+  ],
+  "journals": [
+    {
+      "id": "j-001",
+      "key": "deposit:1:1",
+      "date": "2026-01-02",
+      "status": "posted",
+      "memo": "Owner capital",
+      "source": {
+        "kind": "deposit",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-1010",
+          "debit": "10000000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-3100",
+          "debit": "0",
+          "credit": "10000000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-002",
+      "key": "purchase:1:1",
+      "date": "2026-01-05",
+      "status": "posted",
+      "memo": "Stock received",
+      "source": {
+        "kind": "purchase",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-1200",
+          "debit": "6000000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-2100",
+          "debit": "0",
+          "credit": "6000000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-003",
+      "key": "sale:1:1",
+      "date": "2026-01-10",
+      "status": "posted",
+      "memo": "Sale, whole total to revenue",
+      "source": {
+        "kind": "sale",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-1100",
+          "debit": "2220000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-4010",
+          "debit": "0",
+          "credit": "2220000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-004",
+      "key": "sale_tax:1:1",
+      "date": "2026-01-10",
+      "status": "posted",
+      "memo": "Tax and shipping moved out of revenue",
+      "source": {
+        "kind": "sale",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-4010",
+          "debit": "220000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-2200",
+          "debit": "0",
+          "credit": "200000.00"
+        },
+        {
+          "account": "a-4020",
+          "debit": "0",
+          "credit": "20000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-005",
+      "key": "sale_cost:1:1",
+      "date": "2026-01-10",
+      "status": "posted",
+      "memo": "Cost of goods sold",
+      "source": {
+        "kind": "sale",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-5100",
+          "debit": "1200000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-1200",
+          "debit": "0",
+          "credit": "1200000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-006",
+      "key": "sale_payment:1:1",
+      "date": "2026-01-12",
+      "status": "posted",
+      "memo": "Customer paid",
+      "source": {
+        "kind": "sale_payment",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-1010",
+          "debit": "2220000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-1100",
+          "debit": "0",
+          "credit": "2220000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-007",
+      "key": "purchase_payment:1:1",
+      "date": "2026-01-15",
+      "status": "posted",
+      "memo": "Supplier paid",
+      "source": {
+        "kind": "purchase_payment",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-2100",
+          "debit": "6000000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-1010",
+          "debit": "0",
+          "credit": "6000000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-008",
+      "key": "expense:1:1",
+      "date": "2026-01-20",
+      "status": "posted",
+      "memo": "Rent, entered by mistake",
+      "source": {
+        "kind": "expense",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-5200",
+          "debit": "1500000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-1010",
+          "debit": "0",
+          "credit": "1500000.00"
+        }
+      ]
+    },
+    {
+      "id": "j-009",
+      "key": "expense:1:1:reversal",
+      "date": "2026-01-20",
+      "status": "posted",
+      "memo": "Reversal of j-008, at its own date",
+      "source": {
+        "kind": "expense",
+        "id": "1",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-1010",
+          "debit": "1500000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-5200",
+          "debit": "0",
+          "credit": "1500000.00"
+        }
+      ],
+      "reverses": "j-008"
+    },
+    {
+      "id": "j-010",
+      "key": "expense:2:1",
+      "date": "2026-01-22",
+      "status": "draft",
+      "memo": "Rent, waiting for approval",
+      "source": {
+        "kind": "expense",
+        "id": "2",
+        "revision": 1
+      },
+      "lines": [
+        {
+          "account": "a-5200",
+          "debit": "1500000.00",
+          "credit": "0"
+        },
+        {
+          "account": "a-1010",
+          "debit": "0",
+          "credit": "1500000.00"
+        }
+      ]
+    }
+  ]
+}
