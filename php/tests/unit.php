@@ -324,5 +324,27 @@ t('docs: document layer', function () {
     refuses('not_draft', fn () => $ledger->discardDraft($ledger->journalByKey('sales:1:1')['id']));
 });
 
+t('docs: intercompany link and elimination', function () {
+    $ledger = new Ledger();
+    foreach (['co-a', 'co-b'] as $id) {
+        $ledger->addCompany(['id' => $id, 'name' => $id, 'currency' => 'IDR']);
+        $b = $ledger->company($id);
+        $b->addAccount(['id' => "$id-cash", 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+        $b->addAccount(['id' => "$id-icr", 'code' => '1500', 'name' => 'Due from group', 'type' => 'asset', 'role' => 'ic_receivable']);
+        $b->addAccount(['id' => "$id-icp", 'code' => '2500', 'name' => 'Due to group', 'type' => 'liability', 'role' => 'ic_payable']);
+    }
+    refuses('type_mismatch', fn () => $ledger->company('co-a')->setRole('co-a-cash', 'ic_payable'));
+    refuses('bad_option', fn () => $ledger->company('co-a')->record(['key' => 'x', 'date' => '2026-01-01', 'link' => '', 'lines' => []]));
+    $a = $ledger->company('co-a');
+    $loan = $a->record(['key' => 'loan', 'date' => '2026-01-10', 'link' => 'L1', 'lines' => [['account' => 'co-a-icr', 'debit' => '100.00', 'credit' => '0'], ['account' => 'co-a-cash', 'debit' => '0', 'credit' => '100.00']]]);
+    eq($ledger->intercompanyCheck(['co-a', 'co-b'])[0]['status'], 'one_sided');
+    $ledger->company('co-b')->record(['key' => 'loan', 'date' => '2026-01-10', 'link' => 'L1', 'lines' => [['account' => 'co-b-cash', 'debit' => '100.00', 'credit' => '0'], ['account' => 'co-b-icp', 'debit' => '0', 'credit' => '100.00']]]);
+    eq($ledger->intercompanyCheck(['co-a', 'co-b']), []);
+    // a reversal keeps the link, so the link nets to zero on that side and the sides now disagree
+    $rev = $a->reverse($loan['id']);
+    eq($a->journal($rev)['link'], 'L1');
+    eq($ledger->intercompanyCheck(['co-a', 'co-b'])[0]['status'], 'mismatch');
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

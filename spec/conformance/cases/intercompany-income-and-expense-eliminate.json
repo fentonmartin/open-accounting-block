@@ -1,0 +1,362 @@
+{
+  "id": "intercompany-income-and-expense-eliminate",
+  "title": "Linked income and expense eliminate together",
+  "why": "One company bills the other for a service. Its income and the other's expense are the same money, so both leave the combined result.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-icr",
+        "code": "1500",
+        "name": "1500",
+        "type": "asset",
+        "role": "ic_receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-icp",
+        "code": "2500",
+        "name": "2500",
+        "type": "liability",
+        "role": "ic_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-exp",
+        "code": "5010",
+        "name": "5010",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-fa",
+        "code": "1700",
+        "name": "1700",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-icr",
+        "code": "1500",
+        "name": "1500",
+        "type": "asset",
+        "role": "ic_receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-icp",
+        "code": "2500",
+        "name": "2500",
+        "type": "liability",
+        "role": "ic_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-exp",
+        "code": "5010",
+        "name": "5010",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-fa",
+        "code": "1700",
+        "name": "1700",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "1500",
+        "name": "1500",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "1700",
+        "name": "1700",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "2500",
+        "name": "2500",
+        "type": "liability"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "5010",
+        "name": "5010",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "1010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-icr",
+      "group": "1500"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-icp",
+      "group": "2500"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "4010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-exp",
+      "group": "5010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-fa",
+      "group": "1700"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cash",
+      "group": "1010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-icr",
+      "group": "1500"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-icp",
+      "group": "2500"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-rev",
+      "group": "4010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-exp",
+      "group": "5010"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-fa",
+      "group": "1700"
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "svc",
+        "date": "2026-02-01",
+        "link": "L2",
+        "lines": [
+          {
+            "account": "a-icr",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "svc",
+        "date": "2026-02-01",
+        "link": "L2",
+        "lines": [
+          {
+            "account": "b-exp",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-icp",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_consolidated",
+      "scheme": "group",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "eliminate_intercompany": true,
+      "rows": {}
+    },
+    {
+      "op": "check_consolidated",
+      "scheme": "group",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "rows": {
+        "1500": {
+          "co-a": "100.00",
+          "co-b": "0.00",
+          "total": "100.00"
+        },
+        "2500": {
+          "co-a": "0.00",
+          "co-b": "-100.00",
+          "total": "-100.00"
+        },
+        "4010": {
+          "co-a": "-100.00",
+          "co-b": "0.00",
+          "total": "-100.00"
+        },
+        "5010": {
+          "co-a": "0.00",
+          "co-b": "100.00",
+          "total": "100.00"
+        }
+      }
+    }
+  ]
+}

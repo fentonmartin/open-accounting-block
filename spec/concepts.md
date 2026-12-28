@@ -16,9 +16,9 @@ A child must have the same type as its parent. Otherwise money moves between sta
 
 ## 3. Roles
 
-The engine never looks an account up by code. It looks it up by **role**: `cash`, `receivable`, `inventory`, `payable`, `tax_payable`, `equity`, `revenue`, `returns`, `shipping`, `cogs`, `expense`. One account carries a role at a time.
+The engine never looks an account up by code. It looks it up by **role**: `cash`, `receivable`, `inventory`, `payable`, `tax_payable`, `equity`, `revenue`, `returns`, `shipping`, `cogs`, `expense`, and the intercompany roles `ic_receivable`, `ic_payable`. One account carries a role at a time.
 
-Each role needs an account of one type: `cash`, `receivable`, `inventory` are assets; `payable`, `tax_payable` are liabilities; `equity` is equity; `revenue`, `returns`, `shipping` are income; `cogs`, `expense` are expenses. A role needs a posting account, never a header.
+Each role needs an account of one type: `cash`, `receivable`, `inventory` are assets; `payable`, `tax_payable` are liabilities; `equity` is equity; `revenue`, `returns`, `shipping` are income; `cogs`, `expense` are expenses; `ic_receivable` is an asset and `ic_payable` a liability. A role needs a posting account, never a header.
 
 Why: a business renames and recodes accounts. If the engine followed codes, renaming would split history. When a role moves to another account, only new postings use it; entries already posted stay where they were posted.
 

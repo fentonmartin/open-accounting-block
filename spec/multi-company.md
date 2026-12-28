@@ -1,6 +1,6 @@
 # Multi-company
 
-Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance without elimination or translation) is built; the rest is design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
+Status: the core (companies, scoped books, per-company codes, roles, keys and posting modes, in-place upgrade, group chart and mapping, and the consolidated trial balance, and intercompany links with elimination) is built; currency translation and the exchange format are still design. It is optional: a single-company ledger keeps working exactly as it does today, and every file and case written for one company stays valid.
 
 ## What it is for
 

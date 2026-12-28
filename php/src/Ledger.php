@@ -22,6 +22,7 @@ final class Ledger
         'equity' => 'equity',
         'revenue' => 'income', 'returns' => 'income', 'shipping' => 'income',
         'cogs' => 'expense', 'expense' => 'expense',
+        'ic_receivable' => 'asset', 'ic_payable' => 'liability',
     ];
     private const MANUAL = 'manual';
 
@@ -108,6 +109,18 @@ final class Ledger
     public function consolidatedTrialBalance(array $options): array
     {
         return $this->consolidation->trialBalance($options);
+    }
+
+    /**
+     * Intercompany links whose two sides do not agree, or that are not matched at all. Each row: link, status
+     * ('matched', 'one_sided' or 'mismatch'), difference (sum of the intercompany role lines, debit minus credit,
+     * over the link) and amount per company. Posted entries only. See Consolidation::intercompanyCheck.
+     *
+     * @return array<int,array{link:string,status:string,difference:string,companies:array<string,string>}>
+     */
+    public function intercompanyCheck(array $companies, ?string $asOf = null): array
+    {
+        return $this->consolidation->intercompanyCheck($companies, $asOf);
     }
 
     // ------------------------------------------------------------------ posting modes
@@ -403,7 +416,7 @@ final class Ledger
             return $this->insert([
                 'id' => self::newId('j'), 'key' => $j['key'] . ':reversal', 'date' => $j['date'], 'status' => 'posted',
                 'memo' => 'Reversal of ' . $id, 'reference' => $j['reference'], 'source' => $j['source'],
-                'reverses' => $id, 'amends' => null, 'amend_reason' => null, 'origin' => $j['origin'], 'lines' => $lines,
+                'reverses' => $id, 'amends' => null, 'amend_reason' => null, 'origin' => $j['origin'], 'link' => $j['link'], 'lines' => $lines,
             ]);
         });
     }
@@ -658,7 +671,10 @@ final class Ledger
     {
         $e['id'] = $e['id'] ?? self::newId('j');
         $e['status'] = $e['status'] ?? 'posted';
-        $e += ['memo' => null, 'reference' => null, 'source' => null, 'reverses' => null, 'amends' => null, 'amend_reason' => null, 'origin' => null];
+        $e += ['memo' => null, 'reference' => null, 'source' => null, 'reverses' => null, 'amends' => null, 'amend_reason' => null, 'origin' => null, 'link' => null];
+        if ($e['link'] !== null && (!is_string($e['link']) || $e['link'] === '')) {
+            throw new LedgerException('bad_option', 'an intercompany link is a non-empty string');
+        }
         if (!isset($e['lines']) || !is_array($e['lines'])) {
             $e['lines'] = [];
         }
@@ -724,11 +740,11 @@ final class Ledger
     private function insert(array $e): string
     {
         $now = self::now();
-        $this->db->prepare('INSERT INTO journals (company_id, id, key, date, status, memo, reference, source_kind, source_id, source_revision, reverses, amends, amend_reason, origin, created_at, updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
+        $this->db->prepare('INSERT INTO journals (company_id, id, key, date, status, memo, reference, source_kind, source_id, source_revision, reverses, amends, amend_reason, origin, link, created_at, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
             $this->company, $e['id'], $e['key'], $e['date'], $e['status'], $e['memo'], $e['reference'],
             $e['source']['kind'] ?? null, isset($e['source']['id']) ? (string) $e['source']['id'] : null, $e['source']['revision'] ?? null,
-            $e['reverses'], $e['amends'], $e['amend_reason'], $e['origin'], $now, $now,
+            $e['reverses'], $e['amends'], $e['amend_reason'], $e['origin'], $e['link'], $now, $now,
         ]);
         $ins = $this->db->prepare('INSERT INTO lines (journal_id, n, account, debit, credit, memo) VALUES (?,?,?,?,?,?)');
         foreach ($e['lines'] as $n => $l) {
@@ -747,13 +763,13 @@ final class Ledger
             unset($source['revision']);
         }
         return ['id' => $r['id'], 'key' => $r['key'], 'date' => $r['date'], 'status' => $r['status'], 'memo' => $r['memo'], 'reference' => $r['reference'],
-            'source' => $source, 'reverses' => $r['reverses'], 'amends' => $r['amends'], 'amend_reason' => $r['amend_reason'], 'origin' => $r['origin'], 'lines' => $lines];
+            'source' => $source, 'reverses' => $r['reverses'], 'amends' => $r['amends'], 'amend_reason' => $r['amend_reason'], 'origin' => $r['origin'], 'link' => $r['link'] ?? null, 'lines' => $lines];
     }
 
     private function sameContent(array $old, array $new): bool
     {
         $strip = fn (array $e) => [
-            $e['date'], $e['status'], $e['memo'], $e['reverses'], $e['amends'],
+            $e['date'], $e['status'], $e['memo'], $e['reverses'], $e['amends'], $e['link'] ?? null,
             array_map(fn ($l) => [$l['account'], $l['debit'], $l['credit']], $e['lines']),
         ];
         return $strip($old) === $strip($new);

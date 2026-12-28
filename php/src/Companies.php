@@ -30,7 +30,7 @@ CREATE TABLE %s (
   seq INTEGER PRIMARY KEY AUTOINCREMENT, company_id TEXT NOT NULL DEFAULT 'default' REFERENCES companies(id),
   id TEXT NOT NULL UNIQUE, key TEXT NOT NULL, date TEXT NOT NULL,
   status TEXT NOT NULL, memo TEXT, reference TEXT, source_kind TEXT, source_id TEXT, source_revision INTEGER,
-  reverses TEXT REFERENCES journals(id), amends TEXT REFERENCES journals(id), amend_reason TEXT, origin TEXT,
+  reverses TEXT REFERENCES journals(id), amends TEXT REFERENCES journals(id), amend_reason TEXT, origin TEXT, link TEXT,
   created_at TEXT, updated_at TEXT,
   UNIQUE (company_id, key)
 )
@@ -61,6 +61,9 @@ SQL;
         }
         if ($old !== []) {
             self::migrate($db, $old);
+        }
+        if (!in_array('link', self::columns($db, 'journals'), true)) {
+            $db->exec('ALTER TABLE journals ADD COLUMN link TEXT');
         }
         $db->exec(self::LINES);
         $db->exec('CREATE INDEX IF NOT EXISTS lines_account ON lines(account)');

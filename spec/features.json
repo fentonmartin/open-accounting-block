@@ -511,7 +511,8 @@
         "name": "Intercompany and elimination",
         "what": "Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree.",
         "why": "Otherwise the group counts internal sales and loans as real.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/intercompany-matched-link-eliminates.json"
       },
       {
         "id": "M5",

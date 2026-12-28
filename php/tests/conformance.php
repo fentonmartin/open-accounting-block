@@ -224,8 +224,14 @@ function run_case(array $c): void
                         }
                     }
                     break;
+                case 'check_intercompany':
+                    $got = array_map(fn ($r) => ['link' => $r['link'], 'status' => $r['status'], 'difference' => $r['difference']], $l->intercompanyCheck($s['companies'], $s['as_of'] ?? null));
+                    if ($got !== $s['rows']) {
+                        throw new RuntimeException('intercompany ' . json_encode($got) . ' != ' . json_encode($s['rows']));
+                    }
+                    break;
                 case 'check_consolidated':
-                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill']));
+                    $opts = array_intersect_key($s, array_flip(['companies', 'scheme', 'as_of', 'unmapped', 'types', 'branch', 'drill', 'eliminate_intercompany']));
                     $r = $l->consolidatedTrialBalance($opts);
                     $got = [];
                     foreach ($r['rows'] as $row) {

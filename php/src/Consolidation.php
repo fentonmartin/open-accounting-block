@@ -11,18 +11,25 @@ use PDO;
  * It reads posted entries only and never writes to any company's books. Every combined figure has one column per
  * company and a total, and can be drilled down to company, account and entry ids. Balances are debit minus credit.
  * In this version all chosen companies must keep their books in the same currency; translation is a later layer.
+ *
+ * Intercompany: entries carry an optional link id. A link whose receivable (role ic_receivable) and payable (role
+ * ic_payable) sides cancel is matched. With eliminate_intercompany the lines of matched links on those two roles are
+ * left out, and so are the income and expense lines of the link when they cancel each other across companies. Links
+ * that are one-sided or disagree are never eliminated; intercompanyCheck lists them.
  */
 final class Consolidation
 {
+    private const IC_ROLES = ['ic_receivable', 'ic_payable'];
+
     public function __construct(private PDO $db, private ChartMaps $maps)
     {
     }
 
     /**
      * Options: companies (required), scheme ('group'), as_of (date), unmapped ('refuse' | 'include' | 'only'),
-     * types (list of account types), branch (group code prefix), drill (bool).
+     * types (list of account types), branch (group code prefix), drill (bool), eliminate_intercompany (bool, default false).
      *
-     * @return array{scheme:string,as_of:?string,companies:string[],currency:?string,rows:array,unmapped:?array}
+     * @return array{scheme:string,as_of:?string,companies:string[],currency:?string,rows:array,unmapped:?array,intercompany:array}
      */
     public function trialBalance(array $o): array
     {
@@ -65,11 +72,17 @@ final class Consolidation
             $groups[$g['code']] = $g;
         }
         $lines = $this->lines($scheme, $companies, $asOf);
+        $eliminate = (bool) ($o['eliminate_intercompany'] ?? false);
+        $skip = $eliminate ? $this->eliminations($lines) : [];
+        $intercompany = $this->problems($lines);
         $cells = [];   // key => company => net
         $detail = [];  // key => list
         $keys = [];
         $unmappedTotal = 0;
         foreach ($lines as $l) {
+            if (isset($skip[$l['link'] . "\0" . $l['account']])) {
+                continue;
+            }
             if ($types !== null && !in_array($l['type'], $types, true)) {
                 continue;
             }
@@ -129,14 +142,95 @@ final class Consolidation
         if ($mode !== 'refuse' && isset($keys[''])) {
             $unmapped = ['flagged' => true] + $build('');
         }
-        return ['scheme' => $scheme, 'as_of' => $asOf, 'companies' => $companies, 'currency' => $currency, 'rows' => $rows, 'unmapped' => $unmapped];
+        return ['scheme' => $scheme, 'as_of' => $asOf, 'companies' => $companies, 'currency' => $currency, 'rows' => $rows, 'unmapped' => $unmapped, 'intercompany' => $intercompany];
+    }
+
+    /** Links that are not matched: one-sided or disagreeing, as in Ledger::intercompanyCheck. */
+    public function intercompanyCheck(array $companies, ?string $asOf = null): array
+    {
+        $companies = array_values(array_unique($companies));
+        foreach ($companies as $c) {
+            $st = $this->db->prepare('SELECT 1 FROM companies WHERE id = ?');
+            $st->execute([$c]);
+            if (!$st->fetchColumn()) {
+                throw new LedgerException('unknown_company', "unknown company $c");
+            }
+        }
+        if ($asOf !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $asOf) !== 1) {
+            throw new LedgerException('bad_date', 'as_of must be YYYY-MM-DD');
+        }
+        return $companies === [] ? [] : $this->problems($this->lines('group', $companies, $asOf));
+    }
+
+    /**
+     * Per link: the companies that took part, the net of its intercompany role lines per company, and its status.
+     *
+     * @return array<string,array{status:string,difference:int,companies:array<string,int>,pl:int,plCompanies:array<string,bool>}>
+     */
+    private function links(array $lines): array
+    {
+        $links = [];
+        foreach ($lines as $l) {
+            if ($l['link'] === null) {
+                continue;
+            }
+            $k = &$links[$l['link']];
+            $k ??= ['status' => '', 'difference' => 0, 'companies' => [], 'pl' => 0, 'plCompanies' => []];
+            $k['companies'][$l['company']] ??= 0;
+            if (in_array($l['role'], self::IC_ROLES, true)) {
+                $k['companies'][$l['company']] = Money::add($k['companies'][$l['company']], $l['net']);
+                $k['difference'] = Money::add($k['difference'], $l['net']);
+            } elseif (in_array($l['type'], ['income', 'expense'], true)) {
+                $k['pl'] = Money::add($k['pl'], $l['net']);
+                $k['plCompanies'][$l['company']] = true;
+            }
+            unset($k);
+        }
+        foreach ($links as &$k) {
+            $k['status'] = count($k['companies']) < 2 ? 'one_sided' : ($k['difference'] !== 0 ? 'mismatch' : 'matched');
+        }
+        unset($k);
+        ksort($links, SORT_STRING);
+        return $links;
+    }
+
+    private function problems(array $lines): array
+    {
+        $out = [];
+        foreach ($this->links($lines) as $id => $k) {
+            if ($k['status'] === 'matched') {
+                continue;
+            }
+            $out[] = ['link' => (string) $id, 'status' => $k['status'], 'difference' => Money::format($k['difference']),
+                'companies' => array_map(fn ($n) => Money::format($n), $k['companies'])];
+        }
+        return $out;
+    }
+
+    /** Lines (link + account) to leave out: intercompany role lines of matched links, and cancelling income/expense. */
+    private function eliminations(array $lines): array
+    {
+        $links = $this->links($lines);
+        $skip = [];
+        foreach ($lines as $l) {
+            $k = $links[$l['link'] ?? ''] ?? null;
+            if ($k === null || $k['status'] !== 'matched') {
+                continue;
+            }
+            $ic = in_array($l['role'], self::IC_ROLES, true);
+            $pl = in_array($l['type'], ['income', 'expense'], true) && $k['pl'] === 0 && count($k['plCompanies']) >= 2;
+            if ($ic || $pl) {
+                $skip[$l['link'] . "\0" . $l['account']] = true;
+            }
+        }
+        return $skip;
     }
 
     /** One row per company account and entry: the net (debit minus credit) of that entry on that account. */
     private function lines(string $scheme, array $companies, ?string $asOf): array
     {
         $in = implode(',', array_fill(0, count($companies), '?'));
-        $sql = "SELECT a.company_id AS company, a.id AS account, a.code, a.name, a.type, m.group_code AS grp, j.id AS journal,
+        $sql = "SELECT a.company_id AS company, a.id AS account, a.code, a.name, a.type, a.role, m.group_code AS grp, j.id AS journal, j.link,
                        COALESCE(SUM(l.debit), 0) AS d, COALESCE(SUM(l.credit), 0) AS c
                 FROM accounts a
                 JOIN lines l ON l.account = a.id
@@ -150,7 +244,7 @@ final class Consolidation
         $st->execute(array_merge($args, $companies));
         $out = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $out[] = ['company' => $r['company'], 'account' => $r['account'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'],
+            $out[] = ['company' => $r['company'], 'account' => $r['account'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'role' => $r['role'], 'link' => $r['link'],
                 'group' => $r['grp'], 'journal' => $r['journal'], 'net' => (int) $r['d'] - (int) $r['c']];
         }
         return $out;
