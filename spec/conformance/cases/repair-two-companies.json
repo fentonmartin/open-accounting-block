@@ -1,0 +1,165 @@
+{
+  "id": "repair-two-companies",
+  "title": "A repair stays inside its company",
+  "why": "Both companies have the same kind of mistake. Repairing company A moves only A. An account of company B cannot be the target.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "oth",
+      "code": "4020",
+      "name": "4020",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-oth",
+        "code": "4020",
+        "name": "4020",
+        "type": "income"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "m:1",
+        "id": "e1",
+        "date": "2026-01-10",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "b:1",
+        "id": "eb1",
+        "date": "2026-01-10",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "70.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "70.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "repair_reclassify",
+      "lines": [
+        {
+          "entry": "e1",
+          "line": 2
+        }
+      ],
+      "to": "b-oth",
+      "error": "cross_company"
+    },
+    {
+      "op": "repair_reclassify",
+      "lines": [
+        {
+          "entry": "eb1",
+          "line": 2
+        }
+      ],
+      "to": "oth",
+      "error": "unknown_entry"
+    },
+    {
+      "op": "repair_reclassify",
+      "lines": [
+        {
+          "entry": "e1",
+          "line": 2
+        }
+      ],
+      "to": "oth",
+      "result": {
+        "moved": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "100.00",
+        "4010": "0.00",
+        "4020": "-100.00"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1010": "70.00",
+        "4010": "-70.00"
+      }
+    }
+  ]
+}

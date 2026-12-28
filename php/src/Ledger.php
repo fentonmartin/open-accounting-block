@@ -637,6 +637,62 @@ final class Ledger
         return Health::scan($this->db, $this->company, $options);
     }
 
+    /**
+     * Run a change and take it back: nothing it posts is kept. Returns what the change returned (result), how many entries it
+     * posted (entries) and its effect per account (changes), net = debit minus credit and effect = the change in the account's
+     * own balance (assets and expenses grow on the debit side, the rest on the credit side). A refusal is raised as usual.
+     *
+     * @return array{result:mixed,entries:int,changes:list<array{account:string,code:string,name:string,type:string,net:string,effect:string}>}
+     */
+    public function preview(callable $change): array
+    {
+        $nested = $this->db->inTransaction();
+        $nested ? $this->db->exec('SAVEPOINT preview') : $this->db->beginTransaction();
+        try {
+            $after = (int) $this->scalar('SELECT COALESCE(MAX(seq), 0) FROM journals', []);
+            $result = $change();
+            $st = $this->db->prepare("SELECT a.id, a.code, a.name, a.type, SUM(l.debit) AS d, SUM(l.credit) AS c
+                FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
+                WHERE j.seq > ? AND j.status = 'posted' AND j.company_id = ? GROUP BY a.id ORDER BY a.code");
+            $st->execute([$after, $this->company]);
+            $changes = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $net = (int) $r['d'] - (int) $r['c'];
+                if ($net === 0) {
+                    continue;
+                }
+                $effect = in_array($r['type'], ['asset', 'expense'], true) ? $net : -$net;
+                $changes[] = ['account' => $r['id'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'net' => Money::format($net), 'effect' => Money::format($effect)];
+            }
+            $n = (int) $this->scalar("SELECT COUNT(*) FROM journals WHERE seq > ? AND status = 'posted' AND company_id = ?", [$after, $this->company]);
+            return ['result' => $result, 'entries' => $n, 'changes' => $changes];
+        } finally {
+            if ($nested) {
+                $this->db->exec('ROLLBACK TO preview');
+                $this->db->exec('RELEASE preview');
+            } else {
+                $this->db->rollBack();
+            }
+        }
+    }
+
+    /**
+     * Every entry a source (kind and id) produced, reversals not listed, oldest first: id, status, reversed. Unlike
+     * documentEntries() it does not need the entry key to follow the document pattern, so it also finds old or foreign entries.
+     *
+     * @return list<array{id:string,status:string,reversed:bool}>
+     */
+    public function sourceEntries(string $kind, string $id): array
+    {
+        $st = $this->db->prepare('SELECT id, status FROM journals WHERE company_id = ? AND source_kind = ? AND source_id = ? AND reverses IS NULL ORDER BY seq');
+        $st->execute([$this->company, $kind, $id]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[] = ['id' => $r['id'], 'status' => $r['status'], 'reversed' => $this->reversalOf($r['id']) !== null];
+        }
+        return $out;
+    }
+
     /** Delete a draft that is no longer wanted. A posted entry is never deleted; it is reversed. */
     public function discardDraft(string $id): void
     {

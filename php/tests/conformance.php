@@ -27,6 +27,7 @@ use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\YearClose;
 use OpenAccountingBlock\Assets;
+use OpenAccountingBlock\Repair;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -382,6 +383,32 @@ function run_case(array $c): void
                                     }
                                 }
                             }
+                        }
+                    }
+                    break;
+                case 'repair_reclassify':
+                case 'repair_reverse':
+                    $do = $s['op'] === 'repair_reclassify'
+                        ? fn () => Repair::reclassify($sc, $s['lines'], $s['to'], array_intersect_key($s, array_flip(['date', 'reason'])))
+                        : fn () => Repair::reverse($sc, $s['kind'], (string) $s['id']);
+                    if ($s['preview'] ?? false) {
+                        $p = $sc->preview($do);
+                        $got = $p['result'];
+                        $effects = array_column($p['changes'], 'net', 'code');
+                        $wantFx = $s['changes'] ?? [];
+                        ksort($effects);
+                        ksort($wantFx);
+                        if ($effects !== $wantFx) {
+                            throw new RuntimeException('preview effect ' . json_encode($effects) . ' != ' . json_encode($wantFx));
+                        }
+                    } else {
+                        $got = $do();
+                    }
+                    foreach ($s['result'] ?? [] as $k => $n) {
+                        $v = $got[$k] ?? null;
+                        $v = is_array($v) ? count($v) : $v;
+                        if ($v !== $n) {
+                            throw new RuntimeException("repair result $k: expected $n, got " . json_encode($got));
                         }
                     }
                     break;

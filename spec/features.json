@@ -315,14 +315,16 @@
         "name": "Preview before repair",
         "what": "A change runs inside a rolled-back transaction and its effect is shown per account.",
         "why": "The owner reads the effect before confirming.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/repair-preview-changes-nothing.json"
       },
       {
         "id": "G4",
         "name": "Repair by correcting entry",
         "what": "Reclassify, reverse, recalculate, or leave to a person. Nothing is edited or deleted.",
         "why": "The trail stays complete.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/repair-is-idempotent.json"
       },
       {
         "id": "G5",

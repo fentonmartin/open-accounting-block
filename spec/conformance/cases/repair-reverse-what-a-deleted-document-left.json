@@ -1,0 +1,124 @@
+{
+  "id": "repair-reverse-what-a-deleted-document-left",
+  "title": "Reversing what a deleted document left",
+  "why": "Sale 9 was deleted by the host but its entry still counts. The repair reverses it at its own date. The preview shows the effect first; a second run does nothing.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "oth",
+      "code": "4020",
+      "name": "4020",
+      "type": "income"
+    }
+  ],
+  "steps": [
+    {
+      "op": "plant",
+      "journal": {
+        "id": "o1",
+        "date": "2026-01-10",
+        "lines": [
+          {
+            "account": "ar",
+            "debit": "40.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "40.00"
+          }
+        ],
+        "source_kind": "sales",
+        "source_id": "9"
+      }
+    },
+    {
+      "op": "repair_reverse",
+      "preview": true,
+      "kind": "sales",
+      "id": "9",
+      "result": {
+        "reversed": 1
+      },
+      "changes": {
+        "1100": "-40.00",
+        "4010": "40.00"
+      }
+    },
+    {
+      "op": "check_health",
+      "documents": {
+        "sales": [
+          "1"
+        ]
+      },
+      "expect": [
+        [
+          "orphan_posting",
+          "sales:9",
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "op": "repair_reverse",
+      "kind": "sales",
+      "id": "9",
+      "result": {
+        "reversed": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-01-31",
+      "balances": {
+        "1100": "0.00",
+        "4010": "0.00"
+      }
+    },
+    {
+      "op": "check_health",
+      "documents": {
+        "sales": [
+          "1"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "op": "repair_reverse",
+      "kind": "sales",
+      "id": "9",
+      "result": {
+        "reversed": 0
+      }
+    },
+    {
+      "op": "repair_reverse",
+      "kind": "nonsense",
+      "id": "9",
+      "error": "unknown_kind"
+    }
+  ]
+}

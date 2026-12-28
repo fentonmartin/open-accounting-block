@@ -19,6 +19,7 @@ use OpenAccountingBlock\SaleProfit;
 use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\YearClose;
 use OpenAccountingBlock\Assets;
+use OpenAccountingBlock\Repair;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -800,6 +801,29 @@ t('bank accounts: link, pocket, adjustment history, transfer with difference', f
     eq(array_column($b->accounts(), 'virtual', 'id'), ['main' => false, 'tax' => true, 'till' => false]);
     eq(count($b->adjustments('main')), 1);
     refuses('reason_required', fn () => $b->adjust('main', '5.00', '2026-05-04', ''));
+});
+
+t('repair: preview, reclassify and repeat (the worked example of the reference)', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset'], ['sales', '4010', 'income'], ['other', '4020', 'income']] as [$id, $code, $type]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $id, 'type' => $type]);
+    }
+    $l->record(['key' => 'm:1', 'id' => 'e1', 'date' => '2026-01-10', 'lines' => [
+        ['account' => 'cash', 'debit' => '100.00', 'credit' => '0'], ['account' => 'sales', 'debit' => '0', 'credit' => '100.00']]]);
+    $p = $l->preview(fn () => Repair::reclassify($l, [['entry' => 'e1', 'line' => 2]], 'other'));
+    eq(array_column($p['changes'], 'net', 'code'), ['4010' => '100.00', '4020' => '-100.00']);
+    eq(array_column($p['changes'], 'effect', 'code'), ['4010' => '-100.00', '4020' => '100.00']);
+    eq($p['entries'], 1);
+    eq(count($l->export('XXX')['journals']), 1);
+    $r = Repair::reclassify($l, [['entry' => 'e1', 'line' => 2]], 'other', ['reason' => 'wrong account']);
+    eq([$r['moved'], $r['skipped'], count($r['entries'])], [1, 0, 1]);
+    eq($l->journal($r['entries'][0])['date'], '2026-01-10');
+    $again = Repair::reclassify($l, [['entry' => 'e1', 'line' => 2]], 'other');
+    eq([$again['moved'], $again['skipped'], count($again['entries'])], [0, 1, 0]);
+    eq(count($l->export('XXX')['journals']), 2);
+    $tb = array_column($l->trialBalance('2026-01-31')['rows'], 'balance', 'code');
+    eq($tb, ['1010' => '100.00', '4010' => '0.00', '4020' => '-100.00']);
+    refuses('unknown_entry', fn () => Repair::reclassify($l, [['entry' => 'nope', 'line' => 1]], 'other'));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
