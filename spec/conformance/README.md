@@ -57,6 +57,11 @@ A case has:
 | `recon_ignore` | Ignore `line` of `statement_id` | `company`, `error` |
 | `recon_finish` | Finish `statement_id` | `company`, `error` |
 | `check_recon` | Assert parts of the report in `expect`: `status`, `counts`, `difference`, `matched_total`, `ignored_total`, `outstanding` (entry keys), `matches` (line number to entry key) | `company` |
+| `round_trip_csv` | Export the company as three CSV files, import them into an empty ledger, and assert the same entries, trial balance and CSV text, and that a second import changes nothing. |
+| `check_csv_header` | `files`: the expected header row of `accounts`, `entries` and `lines`. |
+| `check_csv_rows` | `counts`: the expected number of data rows of `accounts`, `entries` and `lines`. |
+| `import_csv` | Import `files` (`accounts`, `entries`, `lines` as CSV text). `result` asserts every account and entry outcome. Errors: `bad_document`. |
+| `check_text_export` | Export the plain-text ledger in `currency` and assert every string in `contains` is a whole line of it. |
 | `sync_cash` | Run the cash adapter and sync the entry as document `id` at `revision`; kinds `expenses`, `deposits`, `openings` (the id is always the account, so it posts once) and `transfers` (float and transfer); `result` as for `sync_document` | `company`, `error` |
 | `check_cost` | Run the moving average cost arithmetic (`fn` `receive`: `on_hand`, `cost`, `quantity`, `price`, optional `service`; `revise`: `on_hand`, `cost`, `remove` and `add` lists of `{quantity, price, service?}`; `landed`: `unit_cost`, `line_total`, `quantity`, `grand_total`, `line_totals`) and assert the new cost as `expect`, a string with four decimals. Pure arithmetic: no company, no entries | `error` |
 | `set_cost_method` | Choose the cost method (`method`: off, manual, average, fifo) of the bound company | `error` |

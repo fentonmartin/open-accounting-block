@@ -1,0 +1,28 @@
+{
+  "id": "csv-import-plain",
+  "title": "A hand-written CSV set imports, empty cells meaning absent",
+  "why": "Someone fills three sheets in a spreadsheet. Only the required columns are needed; extra columns are ignored; lines are ordered by position.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "import_csv",
+      "files": {
+        "accounts": "id,code,name,type,note\r\na1,1010,Cash,asset,x\r\na2,4010,Sales,income,y\r\n",
+        "entries": "id,key,date,status\r\nj1,k1,2026-01-01,posted\r\n",
+        "lines": "entry,position,account,debit,credit\r\nj1,2,a2,0,7.25\r\nj1,1,a1,7.25,0\r\n"
+      },
+      "result": {
+        "accounts": "created",
+        "journals": "created"
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "as_of": "2026-12-31",
+      "balances": {
+        "1010": "7.25",
+        "4010": "-7.25"
+      }
+    }
+  ]
+}

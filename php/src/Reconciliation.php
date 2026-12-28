@@ -351,7 +351,7 @@ final class Reconciliation
     }
 
     /** @return list<list<string>> */
-    private static function parseCsv(string $csv): array
+    public static function parseCsv(string $csv): array
     {
         $rows = [];
         $row = [];

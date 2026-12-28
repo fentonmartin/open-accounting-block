@@ -882,6 +882,32 @@ final class Ledger
         return Exchange::importAll($this, $this->db, $this->maps, $this->rates, $doc, $dryRun);
     }
 
+    // ------------------------------------------------------------------ flat formats
+
+    /**
+     * This company's books as three CSV texts: ['accounts' => ..., 'entries' => ..., 'lines' => ...] (see Tables).
+     * Drafts and reversals are included, like the JSON export.
+     */
+    public function exportCsv(): array
+    {
+        return Tables::csv($this->export('XXX'));
+    }
+
+    /**
+     * Import the three CSV texts made by exportCsv() (or written by hand). Same matching, conflicts and report as
+     * import(); a set that does not fit together is refused with bad_document before anything is written.
+     */
+    public function importCsv(array $files, bool $dryRun = false): array
+    {
+        return $this->import(Tables::document($files), $dryRun);
+    }
+
+    /** This company's books as plain text, dialect 1 (see Tables::text). Export only. */
+    public function exportText(string $currency): string
+    {
+        return Tables::text($this->export($currency), $currency);
+    }
+
     // ------------------------------------------------------------------ internals
 
     private function importAccount(array $a): string

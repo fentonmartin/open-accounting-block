@@ -1,0 +1,192 @@
+{
+  "id": "csv-two-companies",
+  "title": "A CSV export holds one company and nothing of the other",
+  "why": "The three files are one company. The same codes and keys in a second company must not leak in, and each company round-trips on its own.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b"
+      }
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "Cash, \"main\" till",
+        "type": "asset",
+        "role": "cash",
+        "tax_code": "T1"
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "a-hdr",
+        "code": "4000",
+        "name": "Income",
+        "type": "income",
+        "posting": false
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "parent": "a-hdr"
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-03-01",
+        "memo": "Line one,\nline two with \"quotes\"",
+        "reference": "INV-1",
+        "source": {
+          "kind": "sales",
+          "id": "1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "10.50",
+            "credit": "0",
+            "memo": "cash, in"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "10.50"
+          }
+        ]
+      },
+      "save_as": "e1",
+      "company": "co-a"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "draft:1",
+        "date": "2026-03-02",
+        "status": "draft",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "5",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "5"
+          }
+        ]
+      },
+      "company": "co-a"
+    },
+    {
+      "op": "reverse",
+      "id": "$e1",
+      "via_document": true,
+      "company": "co-a"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "Cash, \"main\" till",
+        "type": "asset",
+        "role": "cash",
+        "tax_code": "T1"
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "b-hdr",
+        "code": "4000",
+        "name": "Income",
+        "type": "income",
+        "posting": false
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "parent": "b-hdr"
+      },
+      "company": "co-b"
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-03-05",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "99",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "99"
+          }
+        ]
+      }
+    },
+    {
+      "op": "round_trip_csv",
+      "company": "co-a"
+    },
+    {
+      "op": "round_trip_csv",
+      "company": "co-b"
+    },
+    {
+      "op": "check_csv_rows",
+      "company": "co-b",
+      "counts": {
+        "accounts": 3,
+        "entries": 1,
+        "lines": 2
+      }
+    },
+    {
+      "op": "check_csv_rows",
+      "company": "co-a",
+      "counts": {
+        "accounts": 3,
+        "entries": 3,
+        "lines": 6
+      }
+    }
+  ]
+}

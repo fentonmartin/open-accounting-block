@@ -447,7 +447,8 @@
         "name": "CSV and plain-text ledger export",
         "what": "Accounts, entries and lines as CSV, and a plain-text ledger file.",
         "why": "Spreadsheets and plain-text accounting tools read them.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/csv-round-trip.json"
       },
       {
         "id": "L4",

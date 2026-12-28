@@ -1,0 +1,103 @@
+{
+  "id": "csv-round-trip",
+  "title": "Three CSV files carry a ledger out and back in",
+  "why": "CSV is the format spreadsheets and other tools read. Commas, quotes and line breaks in text must survive, and a second import must change nothing.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_account",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash, \"main\" till",
+        "type": "asset",
+        "role": "cash",
+        "tax_code": "T1"
+      }
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "hdr",
+        "code": "4000",
+        "name": "Income",
+        "type": "income",
+        "posting": false
+      }
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "parent": "hdr"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-03-01",
+        "memo": "Line one,\nline two with \"quotes\"",
+        "reference": "INV-1",
+        "source": {
+          "kind": "sales",
+          "id": "1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.50",
+            "credit": "0",
+            "memo": "cash, in"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.50"
+          }
+        ]
+      },
+      "save_as": "e1"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "draft:1",
+        "date": "2026-03-02",
+        "status": "draft",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5"
+          }
+        ]
+      }
+    },
+    {
+      "op": "reverse",
+      "id": "$e1",
+      "via_document": true
+    },
+    {
+      "op": "round_trip_csv"
+    },
+    {
+      "op": "check_csv_header",
+      "files": {
+        "accounts": "id,code,name,type,posting,parent,role,active,tax_code",
+        "entries": "id,key,date,status,memo,reference,source_kind,source_id,source_revision,reverses,amends,amend_reason,origin,link",
+        "lines": "entry,position,account,debit,credit,memo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "text-export-dialect",
+  "title": "The plain-text export follows the documented dialect",
+  "why": "Plain-text accounting tools read dated entries with signed amounts. Debits are positive, credits negative, a draft is marked !, a posted entry *.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_account",
+      "account": {
+        "id": "cash",
+        "code": "1010",
+        "name": "Cash, \"main\" till",
+        "type": "asset",
+        "role": "cash",
+        "tax_code": "T1"
+      }
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "hdr",
+        "code": "4000",
+        "name": "Income",
+        "type": "income",
+        "posting": false
+      }
+    },
+    {
+      "op": "add_account",
+      "account": {
+        "id": "rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "parent": "hdr"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "sale:1:1",
+        "date": "2026-03-01",
+        "memo": "Line one,\nline two with \"quotes\"",
+        "reference": "INV-1",
+        "source": {
+          "kind": "sales",
+          "id": "1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10.50",
+            "credit": "0",
+            "memo": "cash, in"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10.50"
+          }
+        ]
+      },
+      "save_as": "e1"
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "draft:1",
+        "date": "2026-03-02",
+        "status": "draft",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5"
+          }
+        ]
+      }
+    },
+    {
+      "op": "reverse",
+      "id": "$e1",
+      "via_document": true
+    },
+    {
+      "op": "check_text_export",
+      "currency": "IDR",
+      "contains": [
+        "account Assets:Cash, \"main\" till",
+        "    ; id: cash",
+        "    ; code: 1010",
+        "account Income:Income:Sales",
+        "2026-03-01 * (sale:1:1) Line one, line two with \"quotes\"",
+            "    Assets:Cash, \"main\" till  10.50 IDR",
+        "    Income:Income:Sales  -10.50 IDR",
+        "2026-03-02 ! (draft:1)"
+      ]
+    }
+  ]
+}

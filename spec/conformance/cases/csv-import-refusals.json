@@ -1,0 +1,40 @@
+{
+  "id": "csv-import-refusals",
+  "title": "A broken CSV set is refused as a whole",
+  "why": "A line for an entry that is not in the entries file, a missing column, or an unclosed quote means the files do not belong together. Nothing is imported.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "import_csv",
+      "files": {
+        "accounts": "id,code,name,type\r\na1,1010,Cash,asset\r\n",
+        "entries": "id,key,date,status\r\nj1,k1,2026-01-01,posted\r\n",
+        "lines": "entry,position,account,debit,credit\r\nj9,1,a1,5,0\r\n"
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "import_csv",
+      "files": {
+        "accounts": "id,code,name\r\na1,1010,Cash\r\n",
+        "entries": "id,key,date,status\r\n",
+        "lines": "entry,position,account,debit,credit\r\n"
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "import_csv",
+      "files": {
+        "accounts": "id,code,name,type\r\na1,1010,\"Cash,asset\r\n",
+        "entries": "id,key,date,status\r\n",
+        "lines": "entry,position,account,debit,credit\r\n"
+      },
+      "error": "bad_document"
+    },
+    {
+      "op": "check_account_exists",
+      "account": "a1",
+      "exists": false
+    }
+  ]
+}

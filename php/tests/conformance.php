@@ -872,6 +872,62 @@ function run_case(array $c): void
                         }
                     }
                     break;
+                case 'round_trip_csv':
+                    $files = $sc->exportCsv();
+                    $copy = new Ledger();
+                    $rep = $copy->importCsv($files);
+                    foreach (array_merge($rep['accounts'], $rep['journals']) as $k => $v) {
+                        if ($v !== 'created') {
+                            throw new RuntimeException("csv import of $k gave $v");
+                        }
+                    }
+                    if ($copy->exportCsv() !== $files) {
+                        throw new RuntimeException('the CSV files differ after a round trip');
+                    }
+                    if ($copy->export('XXX')['journals'] !== $sc->export('XXX')['journals'] || $copy->trialBalance() !== $sc->trialBalance()) {
+                        throw new RuntimeException('the ledger differs after a CSV round trip');
+                    }
+                    $again = $copy->importCsv($files);
+                    foreach (array_merge($again['accounts'], $again['journals']) as $k => $v) {
+                        if ($v !== 'unchanged') {
+                            throw new RuntimeException("second csv import of $k gave $v");
+                        }
+                    }
+                    break;
+                case 'check_csv_header':
+                    foreach ($sc->exportCsv() as $name => $text) {
+                        $first = explode("\r\n", $text)[0];
+                        if ($first !== $s['files'][$name]) {
+                            throw new RuntimeException("header of $name is $first");
+                        }
+                    }
+                    break;
+                case 'check_csv_rows':
+                    foreach ($sc->exportCsv() as $name => $text) {
+                        $rows = count(\OpenAccountingBlock\Reconciliation::parseCsv($text)) - 1;
+                        if ($rows !== $s['counts'][$name]) {
+                            throw new RuntimeException("$name has $rows rows, expected {$s['counts'][$name]}");
+                        }
+                    }
+                    break;
+                case 'import_csv':
+                    $rep = $sc->importCsv($s['files']);
+                    foreach (['accounts', 'journals'] as $part) {
+                        foreach ($rep[$part] as $k => $v) {
+                            if (isset($s['result'][$part]) && $v !== $s['result'][$part]) {
+                                throw new RuntimeException("csv import of $k gave $v");
+                            }
+                        }
+                    }
+                    break;
+                case 'check_text_export':
+                    $have = explode("\n", $sc->exportText($s['currency']));
+                    foreach ($s['contains'] as $want_line) {
+                        if (!in_array($want_line, $have, true)) {
+                            throw new RuntimeException('plain text lacks the line: ' . $want_line);
+                        }
+                    }
+                    break;
                 default:
                     throw new RuntimeException('unknown op ' . $s['op']);
             }

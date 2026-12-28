@@ -915,5 +915,22 @@ t('health nightly: info is not counted, each run is kept, a bad time is refused'
     refuses('bad_date', fn () => $l->healthNightly([], 'last night'));
 });
 
+t('csv and plain text: the documented example runs, text survives, bad sets are refused', function () {
+    $l = new Ledger();
+    $l->addAccount(['id' => 'cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
+    $l->addAccount(['id' => 'sales', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $l->record(['id' => 'e1', 'key' => 'sale:1:1', 'date' => '2026-03-01', 'memo' => 'Coffee, 2 "cups"', 'lines' => [
+        ['account' => 'cash', 'debit' => '10.50', 'credit' => '0'], ['account' => 'sales', 'debit' => '0', 'credit' => '10.50']]]);
+    $f = $l->exportCsv();
+    eq($f['lines'], "entry,position,account,debit,credit,memo\r\ne1,1,cash,10.50,0.00,\r\ne1,2,sales,0.00,10.50,\r\n");
+    ok(str_contains($f['entries'], '"Coffee, 2 ""cups"""'));
+    $copy = new Ledger();
+    eq(array_values(array_unique($copy->importCsv($f)['journals'])), ['created']);
+    eq($copy->exportCsv(), $f);
+    eq($copy->importCsv($f, true)['journals'], ['sale:1:1' => 'unchanged']);
+    ok(str_contains($l->exportText('USD'), "2026-03-01 * (sale:1:1) Coffee, 2 \"cups\"\n    ; id: e1\n    Assets:Cash  10.50 USD\n    Income:Sales  -10.50 USD\n"));
+    refuses('bad_document', fn () => (new Ledger())->importCsv(['accounts' => "id,code\r\n", 'entries' => '', 'lines' => '']));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);
