@@ -1,0 +1,257 @@
+{
+  "id": "sale-profit-two-companies",
+  "title": "The same sale id in two companies has its own profit in each",
+  "why": "Sale 1 of company a is 1,000 with cost 600; sale 1 of company b is 200 with cost 50. Each company reads only its own entries and its own profit and loss.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "Company b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "Inventory",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cap",
+        "code": "3010",
+        "name": "Capital",
+        "type": "equity",
+        "role": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cogs",
+        "code": "5100",
+        "name": "Cost of goods sold",
+        "type": "expense",
+        "role": "cogs"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rent",
+        "code": "6010",
+        "name": "Rent",
+        "type": "expense",
+        "role": "expense"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000",
+        "status": "completed",
+        "cost": "600"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "200",
+        "status": "completed",
+        "cost": "50"
+      },
+      "company": "b"
+    },
+    {
+      "op": "check_sale_profit",
+      "equals_profit_loss": {
+        "from": "2026-01-01",
+        "to": "2026-01-31"
+      },
+      "sales": [
+        {
+          "id": "1",
+          "expect": {
+            "sales": "1000.00",
+            "net_profit": "400.00",
+            "margin": "40.0"
+          }
+        }
+      ]
+    },
+    {
+      "op": "check_sale_profit",
+      "company": "b",
+      "equals_profit_loss": {
+        "from": "2026-01-01",
+        "to": "2026-01-31"
+      },
+      "sales": [
+        {
+          "id": "1",
+          "expect": {
+            "sales": "200.00",
+            "net_profit": "150.00",
+            "margin": "75.0"
+          }
+        }
+      ]
+    }
+  ]
+}

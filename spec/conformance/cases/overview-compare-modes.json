@@ -1,0 +1,281 @@
+{
+  "id": "overview-compare-modes",
+  "title": "Overview: whole month, same-length period, same period a year ago, and no comparison",
+  "why": "A period that is a whole calendar month is set against the whole month before. Any other period is set against the days just before it, same length. A year back moves 29 February to 28 February. Bad periods are refused.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2028-02-29",
+        "memo": "a",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "b",
+        "date": "2027-02-28",
+        "memo": "b",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "60",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "60"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "c",
+        "date": "2028-02-20",
+        "memo": "c",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "30",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "30"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "d",
+        "date": "2028-02-10",
+        "memo": "d",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "10",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "10"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "e",
+        "date": "2028-02-05",
+        "memo": "e",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "f",
+        "date": "2028-01-30",
+        "memo": "f",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "7",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "7"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_overview",
+      "want": {
+        "previous_from": "2028-02-10",
+        "previous_to": "2028-02-19",
+        "current": {
+          "income": "130.00"
+        },
+        "previous": {
+          "income": "10.00"
+        }
+      },
+      "from": "2028-02-20",
+      "to": "2028-02-29",
+      "compare": "previous"
+    },
+    {
+      "op": "check_overview",
+      "want": {
+        "previous_from": "2028-01-01",
+        "previous_to": "2028-01-31",
+        "previous": {
+          "income": "7.00"
+        }
+      },
+      "from": "2028-02-01",
+      "to": "2028-02-29",
+      "compare": "previous"
+    },
+    {
+      "op": "check_overview",
+      "want": {
+        "previous_from": "2027-02-28",
+        "previous_to": "2027-02-28",
+        "previous": {
+          "income": "60.00"
+        }
+      },
+      "from": "2028-02-29",
+      "to": "2028-02-29",
+      "compare": "year"
+    },
+    {
+      "op": "check_overview",
+      "want": {
+        "previous_from": null,
+        "previous_to": null,
+        "previous": null,
+        "previous_balances": null
+      },
+      "from": "2028-02-29",
+      "to": "2028-02-29",
+      "compare": "none"
+    },
+    {
+      "op": "check_overview",
+      "want": {},
+      "from": "2028-03-01",
+      "to": "2028-02-01",
+      "error": "bad_option"
+    },
+    {
+      "op": "check_overview",
+      "want": {},
+      "from": "2028-02-01",
+      "to": "2028-02-29",
+      "compare": "weekly",
+      "error": "bad_option"
+    },
+    {
+      "op": "check_overview",
+      "want": {},
+      "from": "2028-02-30",
+      "to": "2028-03-01",
+      "error": "bad_date"
+    }
+  ]
+}

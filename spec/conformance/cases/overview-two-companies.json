@@ -1,0 +1,269 @@
+{
+  "id": "overview-two-companies",
+  "title": "Overview reads one company only",
+  "why": "Both companies sold in March. Each overview shows its own income and its own cash, not the sum.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "Company b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "Inventory",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cap",
+        "code": "3010",
+        "name": "Capital",
+        "type": "equity",
+        "role": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cogs",
+        "code": "5100",
+        "name": "Cost of goods sold",
+        "type": "expense",
+        "role": "cogs"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rent",
+        "code": "6010",
+        "name": "Rent",
+        "type": "expense",
+        "role": "expense"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2026-03-05",
+        "memo": "a",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "500",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "500"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "b",
+        "date": "2026-03-05",
+        "memo": "b",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "90",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "90"
+          }
+        ]
+      },
+      "company": "b"
+    },
+    {
+      "op": "check_overview",
+      "want": {
+        "current": {
+          "income": "500.00"
+        },
+        "balances": {
+          "cash_bank": "500.00"
+        }
+      },
+      "from": "2026-03-01",
+      "to": "2026-03-31",
+      "compare": "none"
+    },
+    {
+      "op": "check_overview",
+      "company": "b",
+      "from": "2026-03-01",
+      "to": "2026-03-31",
+      "compare": "none",
+      "want": {
+        "current": {
+          "income": "90.00"
+        },
+        "balances": {
+          "cash_bank": "90.00"
+        }
+      }
+    }
+  ]
+}

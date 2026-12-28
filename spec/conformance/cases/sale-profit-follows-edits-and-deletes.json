@@ -1,0 +1,156 @@
+{
+  "id": "sale-profit-follows-edits-and-deletes",
+  "title": "Profit per sale follows an edit, and a deleted sale shows nothing",
+  "why": "Sale 1 is edited from 1,000 to 800 (cost 600 to 500): the old entries are reversed, so only the new figures count. Sale 3 is posted and deleted: it nets to zero and is no longer in the books. An id that never existed has zeros and no margin. A sale at zero sales has no margin.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000",
+        "status": "completed",
+        "cost": "600"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-01-10",
+        "total": "800",
+        "status": "completed",
+        "cost": "500"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "3",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "300",
+        "status": "completed",
+        "cost": "100"
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "3"
+    },
+    {
+      "op": "check_sale_profit",
+      "sales": [
+        {
+          "id": "1",
+          "expect": {
+            "sales": "800.00",
+            "cost_of_goods": "500.00",
+            "gross_profit": "300.00",
+            "net_profit": "300.00",
+            "in_books": true,
+            "margin": "37.5"
+          }
+        },
+        {
+          "id": "3",
+          "expect": {
+            "sales": "0.00",
+            "cost_of_goods": "0.00",
+            "gross_profit": "0.00",
+            "net_profit": "0.00",
+            "in_books": false,
+            "margin": null
+          }
+        },
+        {
+          "id": "nope",
+          "expect": {
+            "sales": "0.00",
+            "net_profit": "0.00",
+            "in_books": false,
+            "margin": null
+          }
+        }
+      ]
+    }
+  ]
+}

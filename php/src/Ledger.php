@@ -549,7 +549,7 @@ final class Ledger
     {
         $on = "j.status = 'posted'" . ($from ? ' AND j.date >= ?' : '') . ($to ? ' AND j.date <= ?' : '')
             . ($withClose ? '' : " AND (j.source_kind IS NULL OR j.source_kind <> 'year_close')");
-        $sql = "SELECT a.code, a.name, a.type, a.active, COALESCE(SUM(CASE WHEN $on THEN l.debit END), 0) AS d, COALESCE(SUM(CASE WHEN $on THEN l.credit END), 0) AS c
+        $sql = "SELECT a.id, a.code, a.name, a.type, a.role, a.active, COALESCE(SUM(CASE WHEN $on THEN l.debit END), 0) AS d, COALESCE(SUM(CASE WHEN $on THEN l.credit END), 0) AS c
                 FROM accounts a LEFT JOIN lines l ON l.account = a.id LEFT JOIN journals j ON j.id = l.journal_id
                 WHERE a.company_id = ? AND a.posting = 1 GROUP BY a.id ORDER BY a.code";
         $range = array_merge($from ? [$from] : [], $to ? [$to] : []);
@@ -557,9 +557,27 @@ final class Ledger
         $st->execute(array_merge($range, $range, [$this->company]));
         $rows = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $rows[] = ['code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'active' => (bool) $r['active'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
+            $rows[] = ['id' => $r['id'], 'code' => $r['code'], 'name' => $r['name'], 'type' => $r['type'], 'role' => $r['role'], 'active' => (bool) $r['active'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
         }
         return $rows;
+    }
+
+    /**
+     * Debit and credit per account of the posted entries a document produced, reversals included (so a withdrawn
+     * entry nets to zero). Each row: account, code, type, role, debit, credit (millionths).
+     *
+     * @return list<array{account:string,code:string,type:string,role:?string,debit:int,credit:int}>
+     */
+    public function sourceTotals(string $kind, string $id): array
+    {
+        $st = $this->db->prepare("SELECT a.id, a.code, a.type, a.role, SUM(l.debit) AS d, SUM(l.credit) AS c FROM journals j JOIN lines l ON l.journal_id = j.id JOIN accounts a ON a.id = l.account
+            WHERE j.company_id = ? AND j.status = 'posted' AND j.source_kind = ? AND j.source_id = ? GROUP BY a.id ORDER BY a.code");
+        $st->execute([$this->company, $kind, $id]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[] = ['account' => $r['id'], 'code' => $r['code'], 'type' => $r['type'], 'role' => $r['role'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
+        }
+        return $out;
     }
 
     public function journal(string $id): ?array

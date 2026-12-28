@@ -1,0 +1,116 @@
+{
+  "id": "sale-profit-loss-and-refusals",
+  "title": "A sale sold below cost shows a negative profit; a negative commission is refused",
+  "why": "Sold for 100 with goods costing 160 and a 10 commission: gross -60, net -70, margin -70.0. The margin rounds half away from zero to one decimal.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100",
+        "status": "completed",
+        "cost": "160"
+      }
+    },
+    {
+      "op": "check_sale_profit",
+      "sales": [
+        {
+          "id": "1",
+          "commission": "10",
+          "expect": {
+            "sales": "100.00",
+            "gross_profit": "-60.00",
+            "net_profit": "-70.00",
+            "margin": "-70.0"
+          }
+        }
+      ]
+    },
+    {
+      "op": "check_sale_profit",
+      "error": "bad_amount",
+      "sales": [
+        {
+          "id": "1",
+          "commission": "-1"
+        }
+      ]
+    }
+  ]
+}

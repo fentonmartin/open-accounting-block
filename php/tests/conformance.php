@@ -23,6 +23,8 @@ use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 use OpenAccountingBlock\Reports;
+use OpenAccountingBlock\SaleProfit;
+use OpenAccountingBlock\BusinessOverview;
 
 $dir = __DIR__ . '/../../spec/conformance/cases';
 $only = $argv[1] ?? '';
@@ -300,6 +302,41 @@ function run_case(array $c): void
                     }
                     if ($got !== $s['expect_output_tax'] || Money::format($payable) !== $got) {
                         throw new RuntimeException("output tax $got, ledger tax payable " . Money::format($payable) . ", expected {$s['expect_output_tax']}");
+                    }
+                    break;
+                case 'check_sale_profit':
+                    $net = 0;
+                    $commissions = 0;
+                    foreach ($s['sales'] as $sale) {
+                        $got = SaleProfit::figures($sc, (string) $sale['id'], array_intersect_key($sale, array_flip(['returns', 'expenses', 'commission'])));
+                        foreach ($sale['expect'] ?? [] as $k => $v) {
+                            if ($got[$k] !== $v) {
+                                throw new RuntimeException("sale {$sale['id']} $k: expected " . json_encode($v) . ', got ' . json_encode($got[$k]));
+                            }
+                        }
+                        $net = Money::add($net, Money::parse($got['net_profit']));
+                        $commissions = Money::add($commissions, Money::parse($got['commission']));
+                    }
+                    if (isset($s['equals_profit_loss'])) {
+                        $pl = Reports::profitAndLoss($sc, $s['equals_profit_loss']['from'], $s['equals_profit_loss']['to']);
+                        $sum = Money::format(Money::add($net, $commissions));
+                        if ($sum !== $pl['net_profit']) {
+                            throw new RuntimeException("per-sale profit plus commissions $sum != profit and loss {$pl['net_profit']}");
+                        }
+                    }
+                    break;
+                case 'check_overview':
+                    $got = BusinessOverview::overview($sc, array_intersect_key($s, array_flip(['from', 'to', 'compare', 'cash'])));
+                    foreach ($s['want'] as $k => $exp) {
+                        $sub = $got[$k] ?? null;
+                        if (is_array($exp) && !array_is_list($exp) && is_array($sub)) {
+                            $sub = array_intersect_key($sub, $exp);
+                            ksort($sub);
+                            ksort($exp);
+                        }
+                        if ($sub !== $exp) {
+                            throw new RuntimeException("overview $k: expected " . json_encode($exp) . ', got ' . json_encode($sub));
+                        }
                     }
                     break;
                 case 'check_profit_loss':

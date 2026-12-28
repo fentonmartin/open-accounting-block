@@ -284,7 +284,8 @@
         "name": "Business overview and profit per sale",
         "what": "A summary, and per sale: sales, cost of goods, linked costs, commission, net profit.",
         "why": "The owner's question is \"did I make money on this?\"",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/sale-profit-worked-example.json"
       }
     ]
   },

@@ -39,6 +39,7 @@ Early. The core engine works and is tested. Cost of goods, tax, document adapter
 - **Exchange format v1.** A JSON schema, a worked example, a reference checker (`oab validate`) and import and export with a dry run.
 - **Conformance cases.** Twenty behaviours written as data that any implementation can run, so two systems that pass them post the same books.
 - **AI pack.** A ten-rule agent contract, a Hermes skill and eleven prompts that work today against an exchange file.
+- **Profit per sale and a business overview.** `SaleProfit::figures()` gives one sale's sales, cost of goods, gross profit, linked costs, commission and net profit from the books, so the sales add up to the profit and loss. `BusinessOverview::overview()` gives a period's totals against the period before, the top accounts, twelve months and the balances.
 - **Several companies.** One installation holds the books of several companies, each with its own chart, roles and keys. A group chart and a mapping give a consolidated trial balance, profit and loss and balance sheet with intercompany elimination and currency translation, computed as a report that never writes to a company's books.
 - **One folder, one data file.** PHP and SQLite, no queue, no service, no build step.
 
@@ -74,6 +75,8 @@ require 'php/src/Payment.php';
 require 'php/src/Cash.php';
 require 'php/src/Tax.php';
 require 'php/src/Reports.php';
+require 'php/src/SaleProfit.php';
+require 'php/src/BusinessOverview.php';
 require 'php/src/Costing/MovingAverage.php';
 require 'php/src/Costing/Fifo.php';
 require 'php/src/Costing/BatchSerial.php';
@@ -145,7 +148,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 ## How it is organised
 
 ```
-php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance; the consolidated statements are in Reports.php), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Tax.php (tax summary and tax-filing report), Reports.php (profit and loss, balance sheet), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), Costing/MovingAverage.php (moving average cost), Costing/Fifo.php (FIFO layers), Costing/BatchSerial.php (batch and serial cost), Costing/PostedCost.php (posted-cost snapshot and recalculate), Costing/Oversold.php (oversold flag and cover), Costing/Trace.php (cost trace), LedgerException.php
+php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance; the consolidated statements are in Reports.php), Exchange.php (export and import of the whole installation), Rates.php (translation rates), Tax.php (tax summary and tax-filing report), Reports.php (profit and loss, balance sheet), SaleProfit.php (profit per sale), BusinessOverview.php (the owner's summary), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), Costing/MovingAverage.php (moving average cost), Costing/Fifo.php (FIFO layers), Costing/BatchSerial.php (batch and serial cost), Costing/PostedCost.php (posted-cost snapshot and recalculate), Costing/Oversold.php (oversold flag and cover), Costing/Trace.php (cost trace), LedgerException.php
 php/tests/             unit.php, conformance.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)

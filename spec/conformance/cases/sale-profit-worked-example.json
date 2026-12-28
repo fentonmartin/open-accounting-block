@@ -1,0 +1,170 @@
+{
+  "id": "sale-profit-worked-example",
+  "title": "Profit per sale: sales less cost, linked costs and commission",
+  "why": "Sale 1: 1,000 sold, goods cost 600. A return of 100 (goods back at 60) comes in February and still lowers sale 1. A delivery bill of 20 is tied to it and a commission of 10 is given. Net profit 330. Sale 2 is untouched. Net profit of both plus the commission equals profit and loss.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "1000",
+        "status": "completed",
+        "cost": "600"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "2",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-20",
+        "total": "500",
+        "status": "completed",
+        "cost": "200"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale_return",
+      "id": "r1",
+      "revision": 1,
+      "document": {
+        "date": "2026-02-05",
+        "total": "100",
+        "status": "received",
+        "cost": "60"
+      }
+    },
+    {
+      "op": "sync_cash",
+      "kind": "expense",
+      "id": "e1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-12",
+        "amount": "20",
+        "account": "cash",
+        "category": "rent"
+      }
+    },
+    {
+      "op": "check_sale_profit",
+      "equals_profit_loss": {
+        "from": "2026-01-01",
+        "to": "2026-02-28"
+      },
+      "sales": [
+        {
+          "id": "1",
+          "returns": [
+            "r1"
+          ],
+          "expenses": [
+            "e1"
+          ],
+          "commission": "10",
+          "expect": {
+            "sales": "900.00",
+            "cost_of_goods": "540.00",
+            "other_sale_costs": "0.00",
+            "gross_profit": "360.00",
+            "linked_costs": "20.00",
+            "commission": "10.00",
+            "net_profit": "330.00",
+            "in_books": true,
+            "margin": "36.7"
+          }
+        },
+        {
+          "id": "2",
+          "expect": {
+            "sales": "500.00",
+            "cost_of_goods": "200.00",
+            "gross_profit": "300.00",
+            "linked_costs": "0.00",
+            "commission": "0.00",
+            "net_profit": "300.00",
+            "in_books": true,
+            "margin": "60.0"
+          }
+        }
+      ]
+    }
+  ]
+}

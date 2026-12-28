@@ -15,6 +15,8 @@ use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
 use OpenAccountingBlock\Reports;
+use OpenAccountingBlock\SaleProfit;
+use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -677,6 +679,27 @@ t('consolidated reports: profit and loss and balance sheet per company', functio
     $bs = Reports::consolidatedBalanceSheet($l, $o + ['as_of' => '2026-01-31']);
     eq([$bs['total_assets']['total'], $bs['current_year_profit']['total'], $bs['total_equity']['total'], $bs['balanced']], ['130.50', '130.50', '130.50', true]);
     refuses('bad_option', fn () => Reports::consolidatedProfitAndLoss($l, $o + ['from' => '2026-02-01', 'to' => '2026-01-01']));
+});
+
+t('profit per sale and business overview: the worked examples', function () {
+    $l = new Ledger();
+    foreach ([['ar', '1100', 'asset', 'receivable'], ['cash', '1010', 'asset', 'cash'], ['inv', '1200', 'asset', 'inventory'], ['tax', '2200', 'liability', 'tax_payable'],
+        ['rev', '4010', 'income', 'revenue'], ['ret', '4015', 'income', 'returns'], ['ship', '4020', 'income', 'shipping'], ['cogs', '5100', 'expense', 'cogs'], ['rent', '6010', 'expense', 'expense']] as [$id, $code, $type, $role]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $code, 'type' => $type, 'role' => $role]);
+    }
+    $d = $l->documents();
+    $d->sync('sales', '1', 1, Sale::entries($l, ['date' => '2026-01-10', 'total' => '1000.00', 'status' => 'completed', 'cost' => '600.00']));
+    $d->sync('sale_returns', 'r1', 1, Sale::returnEntries($l, ['date' => '2026-02-05', 'total' => '100.00', 'status' => 'received', 'cost' => '60.00']));
+    $d->sync('expenses', 'e1', 1, Cash::entries($l, 'expense', ['date' => '2026-01-12', 'amount' => '20.00', 'account' => 'cash', 'category' => 'rent']));
+    $p = SaleProfit::figures($l, '1', ['returns' => ['r1'], 'expenses' => ['e1'], 'commission' => '10.00']);
+    eq([$p['sales'], $p['cost_of_goods'], $p['gross_profit'], $p['linked_costs'], $p['net_profit'], $p['margin'], $p['in_books']], ['900.00', '540.00', '360.00', '20.00', '330.00', '36.7', true]);
+    $pl = Reports::profitAndLoss($l, '2026-01-01', '2026-02-28');
+    eq($pl['net_profit'], '340.00'); // the books hold no commission: 330.00 + 10.00
+    $o = BusinessOverview::overview($l, ['from' => '2026-02-01', 'to' => '2026-02-28']);
+    eq([$o['current']['income'], $o['current']['net_profit'], $o['previous_from'], $o['previous']['net_profit']], ['-100.00', '-40.00', '2026-01-01', '380.00']);
+    eq(count($o['by_month']), 12);
+    refuses('bad_amount', fn () => SaleProfit::figures($l, '1', ['commission' => '-1']));
+    refuses('bad_option', fn () => BusinessOverview::overview($l, ['from' => '2026-02-02', 'to' => '2026-02-01']));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

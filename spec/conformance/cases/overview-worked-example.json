@@ -1,0 +1,304 @@
+{
+  "id": "overview-worked-example",
+  "title": "Business overview: a whole month against the month before",
+  "why": "March: income 5,000, goods 3,000, rent 500, so gross profit 2,000 (40.0%) and net 1,500 (30.0%). February is the comparison month. At the end of March cash is 18,000 (20,000 capital, less 10,000 stock, plus 9,000 sales, less 1,000 rent) and inventory is 4,200.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "cap",
+      "code": "3010",
+      "name": "Capital",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense",
+      "role": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "cap",
+        "date": "2026-01-01",
+        "memo": "cap",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "20000",
+            "credit": "0"
+          },
+          {
+            "account": "cap",
+            "debit": "0",
+            "credit": "20000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "stock",
+        "date": "2026-01-02",
+        "memo": "stock",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "inv",
+            "debit": "10000",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "10000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "fs",
+        "date": "2026-02-10",
+        "memo": "fs",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "4000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "4000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "fc",
+        "date": "2026-02-10",
+        "memo": "fc",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cogs",
+            "debit": "2800",
+            "credit": "0"
+          },
+          {
+            "account": "inv",
+            "debit": "0",
+            "credit": "2800"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "fr",
+        "date": "2026-02-10",
+        "memo": "fr",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "ms",
+        "date": "2026-03-12",
+        "memo": "ms",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "5000",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "5000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "mc",
+        "date": "2026-03-12",
+        "memo": "mc",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "cogs",
+            "debit": "3000",
+            "credit": "0"
+          },
+          {
+            "account": "inv",
+            "debit": "0",
+            "credit": "3000"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "mr",
+        "date": "2026-03-12",
+        "memo": "mr",
+        "status": "posted",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_overview",
+      "from": "2026-03-01",
+      "to": "2026-03-31",
+      "want": {
+        "current": {
+          "income": "5000.00",
+          "cogs": "3000.00",
+          "gross_profit": "2000.00",
+          "expense": "500.00",
+          "net_profit": "1500.00",
+          "gross_margin": "40.0",
+          "net_margin": "30.0"
+        },
+        "previous_from": "2026-02-01",
+        "previous_to": "2026-02-28",
+        "previous": {
+          "income": "4000.00",
+          "cogs": "2800.00",
+          "gross_profit": "1200.00",
+          "expense": "500.00",
+          "net_profit": "700.00",
+          "gross_margin": "30.0",
+          "net_margin": "17.5"
+        },
+        "top_income": [
+          {
+            "code": "4010",
+            "name": "Sales",
+            "amount": "5000.00",
+            "cogs": false
+          }
+        ],
+        "top_expense": [
+          {
+            "code": "5100",
+            "name": "Cost of goods sold",
+            "amount": "3000.00",
+            "cogs": true
+          },
+          {
+            "code": "6010",
+            "name": "Rent",
+            "amount": "500.00",
+            "cogs": false
+          }
+        ],
+        "balances": {
+          "cash_bank": "18000.00",
+          "inventory": "4200.00",
+          "assets": "22200.00",
+          "receivable": "0.00",
+          "payable": "0.00",
+          "liabilities": "0.00"
+        }
+      }
+    }
+  ]
+}
