@@ -154,5 +154,30 @@ t('fixture: the worked example imports and gives the same trial balance as the J
     eq($out['accounts'][0]['code'], '1000');
 });
 
+t('docs: the worked correction example in the API reference behaves as documented', function () {
+    $ledger = new Ledger();
+    $ledger->addAccount(['id' => 'a-1010', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
+    $ledger->addAccount(['id' => 'a-5200', 'code' => '5200', 'name' => 'Rent', 'type' => 'expense', 'role' => 'expense']);
+    $ledger->record([
+        'id' => 'm1', 'key' => 'manual:1:1', 'date' => '2026-01-20',
+        'lines' => [
+            ['account' => 'a-5200', 'debit' => '1500.00', 'credit' => '0'],
+            ['account' => 'a-1010', 'debit' => '0', 'credit' => '1500.00'],
+        ],
+    ]);
+    $newId = $ledger->amend('m1', [
+        'date' => '2026-01-20',
+        'lines' => [
+            ['account' => 'a-5200', 'debit' => '1200.00', 'credit' => '0'],
+            ['account' => 'a-1010', 'debit' => '0', 'credit' => '1200.00'],
+        ],
+    ], 'Wrong amount');
+    refuses('already_reversed', fn () => $ledger->reverse('m1'));
+    eq($ledger->journal($newId)['amend_reason'], 'Wrong amount');
+    $tb = $ledger->trialBalance();
+    $rent = array_values(array_filter($tb['rows'], fn ($r) => $r['code'] === '5200'))[0];
+    eq($rent['balance'], '1200.00');
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

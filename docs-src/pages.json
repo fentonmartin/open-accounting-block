@@ -6,6 +6,12 @@
     "desc": "A small, exact accounting ledger you can run anywhere, hand to an AI safely, and export in a standard format."
   },
   {
+    "slug": "how-it-works",
+    "title": "How it works \u00b7 Open Accounting Block",
+    "nav": "How it works",
+    "desc": "Double-entry bookkeeping in plain words: accounts, drafts, reversal, roles, keys and exact money."
+  },
+  {
     "slug": "features",
     "title": "Features \u00b7 Open Accounting Block",
     "nav": "Features",
@@ -22,6 +28,12 @@
     "title": "Install \u00b7 Open Accounting Block",
     "nav": "Install",
     "desc": "What runs today, the planned install targets, how to back up and update."
+  },
+  {
+    "slug": "reference",
+    "title": "API reference \u00b7 Open Accounting Block",
+    "nav": "Reference",
+    "desc": "Every method of the PHP engine, the shape of an entry, and every refusal code with what to do."
   },
   {
     "slug": "data",

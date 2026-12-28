@@ -139,3 +139,31 @@ test('repository: no secrets or real contact data', async () => {
   }
   assert.ok(relative(ROOT, ROOT) === '');
 });
+
+test('reference: lists every refusal code the engine can throw, and nothing else', async () => {
+  const src = (await read('php/src/Ledger.php')) + (await read('php/src/Money.php'));
+  const inCode = new Set([...src.matchAll(/new LedgerException\('([a-z_]+)'/g)].map((m) => m[1]));
+  const html = await read('docs/reference.html');
+  const table = html.slice(html.indexOf('id="codes"'));
+  const inDocs = new Set([...table.matchAll(/<tr><td><code>([a-z_]+)<\/code><\/td>/g)].map((m) => m[1]));
+  for (const c of inCode) assert.ok(inDocs.has(c), `code ${c} is thrown but not documented`);
+  for (const c of inDocs) assert.ok(inCode.has(c), `code ${c} is documented but never thrown`);
+});
+
+test('docs: every page is listed in the nav of every other page', async () => {
+  for (const p of pages) {
+    const h = await read(`docs/${p.slug}.html`);
+    for (const q of pages) assert.ok(h.includes(`>${q.nav.replace(/&/g, '&amp;')}</a>`), `${p.slug}: nav is missing ${q.nav}`);
+  }
+});
+
+test('readme: carries the standard badges and links every docs page that exists', async () => {
+  const r = await read('README.md');
+  for (const b of ['img.shields.io/github/v/release/fentonmartin/open-accounting-block', 'license-MIT', 'actions/workflows/test.yml/badge.svg', 'php-%3E%3D8.1', 'node-%3E%3D18', 'no%20dependencies', 'status-early']) {
+    assert.ok(r.includes(b), `README is missing badge ${b}`);
+  }
+  assert.match(r, /^# Open Accounting Block/m);
+  assert.match(r, /Part of \*\*open-\\\*\*/);
+  for (const p of pages) if (p.slug !== 'index') assert.ok(r.includes(`/${p.slug}.html`), `README does not link ${p.slug}`);
+  assert.ok(await exists('docs/screenshot.png'));
+});

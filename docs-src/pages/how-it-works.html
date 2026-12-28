@@ -1,0 +1,61 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>How it works</h1>
+  <p class="hero-sub">Double-entry bookkeeping in plain words, and the few rules that keep the books trustworthy.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Double entry in a minute</h2>
+<p>Every movement of money is written twice: once where it came from, once where it went. Each line of an entry is either a <b>debit</b> or a <b>credit</b>, and in every entry the debits add up to the credits. If they do not, the entry is refused. That one rule is what makes mistakes visible.</p>
+<p>Example. The owner puts 1,000 into the business bank account.</p>
+<pre><code>Debit   Cash            1,000.00     the business now has more cash
+Credit  Owner Capital   1,000.00     and the owner is owed that much as equity</code></pre>
+<p>Later the business pays 400 rent from the same account.</p>
+<pre><code>Debit   Rent Expense      400.00     a cost
+Credit  Cash              400.00     less cash</code></pre>
+<p>The <b>trial balance</b> adds every account's debits and credits. Its two totals must be equal. It is the first thing to look at when a number seems wrong.</p>
+
+<h2>The five kinds of account</h2>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Type</th><th>What it holds</th><th>Grows with</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>Asset</td><td>What the business owns or is owed</td><td>Debit</td><td>Cash, receivables, inventory</td></tr>
+    <tr><td>Liability</td><td>What the business owes</td><td>Credit</td><td>Payables, tax payable</td></tr>
+    <tr><td>Equity</td><td>What belongs to the owner</td><td>Credit</td><td>Owner capital, retained earnings</td></tr>
+    <tr><td>Income</td><td>What the business earned</td><td>Credit</td><td>Sales revenue, shipping income</td></tr>
+    <tr><td>Expense</td><td>What the business spent</td><td>Debit</td><td>Rent, cost of goods sold</td></tr>
+  </tbody>
+</table></div>
+<div class="prose">
+<p>Accounts sit in a tree. A <b>header</b> groups others (for example &ldquo;Assets&rdquo;) and never takes entries itself. Entries go to <b>posting accounts</b>. A child keeps the type of its parent, otherwise money would move between reports by accident.</p>
+
+<h2>Drafts and posting</h2>
+<p>An entry is a <b>draft</b> or <b>posted</b>. A draft is a proposal: it is held to the same rules, but it is <b>outside every report</b>. Posting is the step that makes it count. This is where a person reviews, and it is the only place an AI assistant is not allowed to go.</p>
+
+<h2>You never edit a posted entry</h2>
+<p>If a posted entry is wrong, the engine does not change it. It writes a second entry that cancels it: every debit and credit swapped, on the same date. Then you write the right one. Both stay in the books, so anyone can see what happened and why.</p>
+<pre><code>m1   2026-01-20  Debit Rent Expense 1,500.00   Credit Cash 1,500.00     entered by mistake
+r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   reversal of m1</code></pre>
+<ul>
+<li><b>Reverse</b> cancels an entry, once, at its own date. A reversal is never reversed; write a new entry instead.</li>
+<li><b>Amend</b> does both steps together: reverse the old entry, post the corrected one, link them, and keep a reason. The reason is required.</li>
+<li>An entry that a <b>document</b> produced (a sale, a purchase) is corrected on that document. Editing or deleting the document reverses what it posted.</li>
+</ul>
+
+<h2>Roles instead of codes</h2>
+<p>The engine needs to know which account is &ldquo;cash&rdquo; or &ldquo;revenue&rdquo;. It looks them up by <b>role</b>, not by account number. You can rename or renumber an account, or move the role to a different account, and nothing is split: entries already posted stay where they were posted, and only new entries use the new account.</p>
+
+<h2>The same entry never posts twice</h2>
+<p>Every entry carries a <b>key</b> built from where it came from, such as <code>sale:1042:1</code>. Recording the same key again with the same content does nothing. A draft with that key is replaced. A <em>posted</em> entry with that key and different content is a conflict: it is refused and reported, never merged. This makes retries, imports and sync safe to repeat.</p>
+
+<h2>Money is exact</h2>
+<p>Amounts are text such as <code>"1250.50"</code>, never floating-point numbers, because floats cannot hold 0.1 exactly. Inside the engine an amount is a whole number of millionths. Up to six decimal places are accepted; more, a thousands separator, or an amount that does not fit 64 bits is refused.</p>
+
+<h2>What it deliberately does not do</h2>
+<ul>
+<li>It gives no tax or legal advice. Where a rule depends on policy, such as how stock is costed or whether prices include tax, your accountant decides.</li>
+<li>It does not let anything but a person turn a draft into the books.</li>
+<li>It does not erase. Ever.</li>
+</ul>
+<p>Next: the <a href="reference.html">API reference</a> shows each of these as code, and <a href="features.html">Features</a> lists what is built and what is planned.</p>
+</div></section>

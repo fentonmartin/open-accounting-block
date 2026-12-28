@@ -1,0 +1,126 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>API reference</h1>
+  <p class="hero-sub">The PHP engine: every method, the shape of an entry, and every refusal with what to do about it.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>Setup</h2>
+<p>PHP 8.1 or newer with <code>pdo_sqlite</code>. Three files, no autoloader needed.</p>
+<pre><code>require 'php/src/LedgerException.php';
+require 'php/src/Money.php';
+require 'php/src/Ledger.php';
+
+use OpenAccountingBlock\Ledger;
+use OpenAccountingBlock\LedgerException;
+
+$ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omit the argument for an in-memory ledger</code></pre>
+<p>Every refusal is a <code>LedgerException</code> with a stable <code>errorCode</code> (see <a href="#codes">refusal codes</a>). Nothing is written when an operation is refused.</p>
+
+<h2>The shape of an entry</h2>
+<pre><code>[
+  'key'    =&gt; 'sale:1042:1',            // required, unique: &lt;kind&gt;:&lt;source id&gt;:&lt;revision&gt;
+  'date'   =&gt; '2026-01-10',             // required, a real date
+  'status' =&gt; 'posted',                 // 'posted' (default) or 'draft'
+  'memo'   =&gt; 'Sale 1042',              // optional
+  'source' =&gt; ['kind' =&gt; 'sale', 'id' =&gt; '1042', 'revision' =&gt; 1],   // optional; absent or kind 'manual' = a person's entry
+  'id'     =&gt; 'j-001',                  // optional; generated if absent
+  'lines'  =&gt; [                         // two or more
+    ['account' =&gt; 'a-1100', 'debit' =&gt; '2220000.00', 'credit' =&gt; '0'],
+    ['account' =&gt; 'a-4010', 'debit' =&gt; '0',          'credit' =&gt; '2220000.00', 'memo' =&gt; 'optional'],
+  ],
+]</code></pre>
+<p>Each line has exactly one non-zero side. Amounts are strings. Debits must equal credits.</p>
+
+<h2>Accounts</h2>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Method</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>addAccount(array $a): string</code></td><td>Create an account and return its id. Keys: <code>code</code>, <code>name</code>, <code>type</code> (asset, liability, equity, income, expense), optional <code>id</code>, <code>posting</code> (false for a header), <code>parent</code>, <code>role</code>, <code>active</code>, <code>tax_code</code>. The code must be unique; a child must share its parent's type; a parent that already has postings cannot gain children.</td></tr>
+    <tr><td><code>setRole(string $accountId, string $role): void</code></td><td>Give a role to a posting account of the right type. If another account held the role it moves; entries already posted stay where they were.</td></tr>
+    <tr><td><code>setActive(string $accountId, bool $active): void</code></td><td>Switch an account off or on. An inactive account takes no new posted line.</td></tr>
+    <tr><td><code>accountByRole(string $role): ?array</code></td><td>The account that carries a role, or null.</td></tr>
+  </tbody>
+</table></div>
+<div class="prose">
+<p><b>Roles and their types.</b> <code>cash</code>, <code>receivable</code>, <code>inventory</code>: asset. <code>payable</code>, <code>tax_payable</code>: liability. <code>equity</code>: equity. <code>revenue</code>, <code>returns</code>, <code>shipping</code>: income. <code>cogs</code>, <code>expense</code>: expense.</p>
+
+<h2>Entries</h2>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Method</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>record(array $entry): array</code></td><td>Record an entry by key. Returns <code>['result' =&gt; ..., 'id' =&gt; ...]</code>. <code>created</code>: new. <code>unchanged</code>: same key and content, nothing done. <code>replaced</code>: the key held a draft, now replaced. A posted entry with the same key and different content is refused with <code>key_conflict</code>.</td></tr>
+    <tr><td><code>postDraft(string $id): void</code></td><td>Post a draft. Accounts are checked again at this moment: one may have been switched off, or become a header, since.</td></tr>
+    <tr><td><code>reverse(string $id, bool $viaDocument = false): string</code></td><td>Write the mirror entry at the original's date and return its id. Posted entries only, once. A manual entry can be reversed by a person; an entry from a document only by its document (<code>$viaDocument = true</code>).</td></tr>
+    <tr><td><code>amend(string $id, array $replacement, string $reason): string</code></td><td>Reverse a posted manual entry and post the replacement, linked, with the reason. Returns the new entry's id. A blank reason is refused.</td></tr>
+    <tr><td><code>journal(string $id): ?array</code>, <code>journalByKey(string $key): ?array</code></td><td>Read one entry back, with its lines.</td></tr>
+  </tbody>
+</table></div>
+<div class="prose">
+<h2>Reading the books</h2>
+<p><code>trialBalance(?string $asOf = null): array</code> returns <code>rows</code> (code, name, type, debit, credit, balance), the totals, and <code>balanced</code>. It counts posted entries only, up to and including <code>$asOf</code>. Balance is debit minus credit, so a credit balance is negative.</p>
+
+<h2>Export and import</h2>
+<p><code>export(string $currency, array $meta = []): array</code> returns the whole ledger as an <a href="data.html">exchange document</a>. <code>import(array $doc, bool $dryRun = false): array</code> brings one in. Accounts are matched by id and entries by key. The report lists, per account id and per entry key, <code>created</code>, <code>unchanged</code>, <code>replaced</code> or <code>rejected: &lt;code&gt;</code>. With <code>$dryRun</code> the same report is returned and nothing is written. A reversal that does not mirror its target is rejected with <code>bad_reversal</code>; it appears in that report, not as an exception.</p>
+
+<h2>Worked example: fix a mistake</h2>
+<pre><code>$wrong = $ledger-&gt;record([
+    'id' =&gt; 'm1', 'key' =&gt; 'manual:1:1', 'date' =&gt; '2026-01-20',
+    'lines' =&gt; [
+        ['account' =&gt; 'a-5200', 'debit' =&gt; '1500.00', 'credit' =&gt; '0'],
+        ['account' =&gt; 'a-1010', 'debit' =&gt; '0', 'credit' =&gt; '1500.00'],
+    ],
+]);
+
+// The amount was 1,200, not 1,500. Amend it, and say why.
+$newId = $ledger-&gt;amend('m1', [
+    'date' =&gt; '2026-01-20',
+    'lines' =&gt; [
+        ['account' =&gt; 'a-5200', 'debit' =&gt; '1200.00', 'credit' =&gt; '0'],
+        ['account' =&gt; 'a-1010', 'debit' =&gt; '0', 'credit' =&gt; '1200.00'],
+    ],
+], 'Wrong amount');
+
+$ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code></pre>
+
+<h2 id="codes">Refusal codes</h2>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Code</th><th>Means</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><code>unbalanced</code></td><td>Debits and credits differ</td><td>Fix the amounts. Drafts must balance too</td></tr>
+    <tr><td><code>bad_amount</code></td><td>Not a decimal string, negative, more than 6 places, or too large</td><td>Use <code>"1250.50"</code>; use the other side instead of a negative</td></tr>
+    <tr><td><code>two_sided</code></td><td>A line has both sides non-zero, or neither</td><td>One side non-zero, the other <code>"0"</code></td></tr>
+    <tr><td><code>too_few_lines</code></td><td>Fewer than two lines</td><td>An entry needs at least two</td></tr>
+    <tr><td><code>unknown_account</code></td><td>A line names an account that does not exist</td><td>Create it first, or fix the id</td></tr>
+    <tr><td><code>header_account</code></td><td>A posted line on a header, or a role on a header</td><td>Use a posting account (a child)</td></tr>
+    <tr><td><code>inactive_account</code></td><td>A posted line on an inactive account</td><td>Switch it on, or use another account</td></tr>
+    <tr><td><code>has_postings</code></td><td>Adding a child to an account that already has entries</td><td>Add the child under a different parent</td></tr>
+    <tr><td><code>type_mismatch</code></td><td>A child of another type than its parent, or a role on the wrong type</td><td>Match the type</td></tr>
+    <tr><td><code>unknown_role</code></td><td>The role name is not one of the eleven</td><td>See the role list above</td></tr>
+    <tr><td><code>duplicate_account</code></td><td>The id or code is already used</td><td>Choose another</td></tr>
+    <tr><td><code>bad_account</code></td><td>An account is missing a code, name or valid type</td><td>Supply them</td></tr>
+    <tr><td><code>key_required</code></td><td>An entry has no key</td><td>Give it one built from its source</td></tr>
+    <tr><td><code>key_conflict</code></td><td>A posted entry already holds this key with different content</td><td>Post a correction (reverse or amend); never overwrite</td></tr>
+    <tr><td><code>bad_date</code></td><td>Not a real date</td><td>Use <code>YYYY-MM-DD</code></td></tr>
+    <tr><td><code>bad_status</code></td><td>Status is not draft or posted</td><td>Use one of them</td></tr>
+    <tr><td><code>unknown_entry</code></td><td>No entry has that id</td><td>Check the id</td></tr>
+    <tr><td><code>not_posted</code></td><td>Reversing a draft</td><td>Edit or replace the draft instead</td></tr>
+    <tr><td><code>already_reversed</code></td><td>The entry was reversed or amended already</td><td>Work on the new entry</td></tr>
+    <tr><td><code>is_reversal</code></td><td>Reversing a reversal</td><td>Post a new entry</td></tr>
+    <tr><td><code>document_entry</code></td><td>A person tried to reverse or amend an entry a document made</td><td>Correct the document; it reverses its own entries</td></tr>
+    <tr><td><code>reason_required</code></td><td>Amending without a reason</td><td>Say why</td></tr>
+    <tr><td><code>bad_reversal</code></td><td>On import: an entry that claims to reverse another does not mirror it, or its target is missing</td><td>Fix the file, or import the target first</td></tr>
+    <tr><td><code>bad_document</code></td><td>Import of a file that is not format <code>open-accounting-block</code> version 1</td><td>Run <code>oab validate</code> on it</td></tr>
+  </tbody>
+</table></div>
+<div class="prose">
+<h2>Limits</h2>
+<ul>
+<li>Storage is SQLite. Other databases are not supported yet.</li>
+<li>An amount must fit a 64-bit integer of millionths: up to 9,223,372,036,854.775807.</li>
+<li>There is no user or permission model in the engine. The application around it decides who may call what.</li>
+<li>The engine does not post for documents (sale, purchase, payment). The adapters are planned.</li>
+</ul>
+</div></section>
