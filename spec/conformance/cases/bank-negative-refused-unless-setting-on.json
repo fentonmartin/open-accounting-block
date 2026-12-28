@@ -1,0 +1,135 @@
+{
+  "id": "bank-negative-refused-unless-setting-on",
+  "title": "Going below zero is refused until the setting is on",
+  "why": "Overdrawing is usually a mistake; some businesses allow it.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "pocket",
+      "code": "1021",
+      "name": "Tax pocket",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "loss",
+      "code": "6910",
+      "name": "Transfer loss",
+      "type": "expense"
+    },
+    {
+      "id": "liab",
+      "code": "2000",
+      "name": "Payable",
+      "type": "liability"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "till",
+        "account": "till"
+      }
+    },
+    {
+      "op": "bank_adjust",
+      "bank": "main",
+      "balance": "-5.00",
+      "date": "2026-05-01",
+      "reason": "Try",
+      "error": "negative_balance"
+    },
+    {
+      "op": "bank_adjust",
+      "bank": "main",
+      "balance": "20.00",
+      "date": "2026-05-01",
+      "reason": "Start"
+    },
+    {
+      "op": "bank_transfer",
+      "transfer": {
+        "id": "t1",
+        "from": "main",
+        "to": "till",
+        "amount": "25.00",
+        "date": "2026-05-02"
+      },
+      "error": "negative_balance"
+    },
+    {
+      "op": "check_bank",
+      "balances": {
+        "main": "20.00",
+        "till": "0.00"
+      }
+    },
+    {
+      "op": "bank_allow_negative",
+      "allow": true
+    },
+    {
+      "op": "bank_transfer",
+      "transfer": {
+        "id": "t1",
+        "from": "main",
+        "to": "till",
+        "amount": "25.00",
+        "date": "2026-05-02"
+      }
+    },
+    {
+      "op": "check_bank",
+      "balances": {
+        "main": "-5.00",
+        "till": "25.00"
+      }
+    }
+  ]
+}

@@ -396,14 +396,16 @@
         "name": "One ledger account per bank account",
         "what": "A bank or cash account, real or virtual, links to exactly one ledger account.",
         "why": "Two would split the journals from the reports.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/bank-link-one-ledger-account-each.json"
       },
       {
         "id": "J2",
         "name": "Balance adjustments and transfers",
         "what": "Recorded as entries, with the difference of a transfer shown.",
         "why": "Money should never appear or disappear.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/bank-adjust-posts-difference-with-history.json"
       },
       {
         "id": "K1",
@@ -521,7 +523,8 @@
         "name": "Group chart and chart mapping",
         "what": "A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping.",
         "why": "Companies keep their own charts. The owner still gets one combined language.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/consolidated-different-charts-one-line.json"
       },
       {
         "id": "M3",

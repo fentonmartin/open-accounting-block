@@ -178,6 +178,14 @@ final class Ledger
         return (new Costing\CostMethod($this->db, $this->company))->current();
     }
 
+    // ------------------------------------------------------------------ bank accounts
+
+    /** Bank and cash accounts of this company and their ledger accounts (see BankAccounts). */
+    public function bankAccounts(): BankAccounts
+    {
+        return new BankAccounts($this->db, $this->company, $this);
+    }
+
     // ------------------------------------------------------------------ accounts
 
     /** @param array{id?:string,code:string,name:string,type:string,posting?:bool,parent?:?string,role?:?string,active?:bool,tax_code?:?string} $a */

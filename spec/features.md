@@ -110,8 +110,8 @@ What the books show for equipment and buildings.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| J1 | One ledger account per bank account | planned | A bank or cash account, real or virtual, links to exactly one ledger account. | Two would split the journals from the reports. |
-| J2 | Balance adjustments and transfers | planned | Recorded as entries, with the difference of a transfer shown. | Money should never appear or disappear. |
+| J1 | One ledger account per bank account | available | A bank or cash account, real or virtual, links to exactly one ledger account. | Two would split the journals from the reports. |
+| J2 | Balance adjustments and transfers | available | Recorded as entries, with the difference of a transfer shown. | Money should never appear or disappear. |
 | K1 | Bank reconciliation | planned | Import a statement, auto-match, match or unmatch by hand, ignore a line, finish. | The bank is the outside witness to the books. |
 
 ## Data and sync
@@ -145,7 +145,7 @@ Optional. Several companies in one installation, each with its own books, viewab
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
 | M1 | Companies in one ledger | available | Each company has its own accounts, roles, entries, keys, posting modes and year close. An entry never spans two companies. A new ledger has one company, so single-company files and code are unchanged. | Legal entities need separate books that balance on their own, and one installation to run them. |
-| M2 | Group chart and chart mapping | planned | A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping. | Companies keep their own charts. The owner still gets one combined language. |
+| M2 | Group chart and chart mapping | available | A group chart, and a mapping from each company's accounts to group accounts (many to one, same type, several named schemes). A coverage report lists balances that have no mapping. | Companies keep their own charts. The owner still gets one combined language. |
 | M3 | Consolidated and filtered views | available | Combine posted entries of the chosen companies by group account, with per-company columns, filters (companies, period, group branch, account type, mapped or not) and drill-down to the entry. | The group figure is only useful if every number can be traced. |
 | M4 | Intercompany and elimination | available | Two linked entries, one in each company, posted to intercompany roles. Consolidation eliminates the linked balances. A check lists links whose two sides disagree. | Otherwise the group counts internal sales and loans as real. |
 | M5 | Currency translation | available | A rate table. Closing rate for assets and liabilities, average for income and expense, historical for equity, with the difference in a translation account. No rate for the period: refused. | Companies in different currencies cannot be added up without a stated rate. |

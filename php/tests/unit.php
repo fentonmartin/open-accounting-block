@@ -778,5 +778,29 @@ t('health part 2: inventory against stock, cost shortfall, coverage', function (
     eq([count($f), $f[0]['subject'], $f[0]['cause'], $f[0]['severity'], $f[0]['fix']], [1, 'sales:9', 'posting_failed', 'error', 'repost']);
 });
 
+t('bank accounts: link, pocket, adjustment history, transfer with difference', function () {
+    $l = new Ledger();
+    foreach ([['bank', '1020', 'asset'], ['pocket', '1021', 'asset'], ['till', '1015', 'asset'], ['eq', '3000', 'equity'], ['exp', '6900', 'expense']] as [$id, $code, $type]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $id, 'type' => $type]);
+    }
+    $l->setRole('eq', 'equity');
+    $l->setRole('exp', 'expense');
+    $b = $l->bankAccounts();
+    $b->link(['id' => 'main', 'account' => 'bank', 'name' => 'Main bank']);
+    $b->link(['id' => 'tax', 'account' => 'pocket', 'parent' => 'main']);
+    $b->link(['id' => 'till', 'account' => 'till']);
+    $r = $b->adjust('main', '100.00', '2026-05-01', 'Opening count');
+    eq([$r['before'], $r['after'], $r['delta'], $r['posted']], ['0.00', '100.00', '100.00', true]);
+    $b->transfer(['id' => 't1', 'from' => 'main', 'to' => 'tax', 'amount' => '30.00', 'date' => '2026-05-02', 'difference' => '-1.00']);
+    eq([$b->balance('main'), $b->balance('tax')], ['70.00', '29.00']);
+    refuses('negative_balance', fn () => $b->transfer(['id' => 't2', 'from' => 'main', 'to' => 'till', 'amount' => '70.01', 'date' => '2026-05-03']));
+    $b->setAllowNegative(true);
+    $b->transfer(['id' => 't2', 'from' => 'main', 'to' => 'till', 'amount' => '70.01', 'date' => '2026-05-03']);
+    eq($b->balance('main'), '-0.01');
+    eq(array_column($b->accounts(), 'virtual', 'id'), ['main' => false, 'tax' => true, 'till' => false]);
+    eq(count($b->adjustments('main')), 1);
+    refuses('reason_required', fn () => $b->adjust('main', '5.00', '2026-05-04', ''));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

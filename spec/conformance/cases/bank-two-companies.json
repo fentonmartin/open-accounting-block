@@ -1,0 +1,125 @@
+{
+  "id": "bank-two-companies",
+  "title": "Bank ids, links and the negative-balance setting belong to one company",
+  "why": "Both companies have a bank account called main. Only company a allows a negative balance; a ledger account of another company is unknown to the other one.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "a",
+        "name": "A"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-bank",
+        "code": "1020",
+        "name": "Bank",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-eq",
+        "code": "3000",
+        "name": "Equity",
+        "type": "equity",
+        "role": "equity"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-bank",
+        "code": "1020",
+        "name": "Bank",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-eq",
+        "code": "3000",
+        "name": "Equity",
+        "type": "equity",
+        "role": "equity"
+      }
+    },
+    {
+      "op": "bank_link",
+      "company": "a",
+      "bank": {
+        "id": "main",
+        "account": "a-bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "company": "b",
+      "bank": {
+        "id": "main",
+        "account": "b-bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "company": "b",
+      "bank": {
+        "id": "x",
+        "account": "a-bank"
+      },
+      "error": "unknown_account"
+    },
+    {
+      "op": "bank_allow_negative",
+      "company": "a",
+      "allow": true
+    },
+    {
+      "op": "bank_adjust",
+      "company": "a",
+      "bank": "main",
+      "balance": "-5.00",
+      "date": "2026-05-01",
+      "reason": "Overdraft"
+    },
+    {
+      "op": "bank_adjust",
+      "company": "b",
+      "bank": "main",
+      "balance": "-5.00",
+      "date": "2026-05-01",
+      "reason": "Overdraft",
+      "error": "negative_balance"
+    },
+    {
+      "op": "check_bank",
+      "company": "a",
+      "balances": {
+        "main": "-5.00"
+      }
+    },
+    {
+      "op": "check_bank",
+      "company": "b",
+      "balances": {
+        "main": "0.00"
+      }
+    }
+  ]
+}

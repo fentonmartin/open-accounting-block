@@ -329,6 +329,43 @@ function run_case(array $c): void
                     }
                     $db->exec('PRAGMA foreign_keys = ON');
                     break;
+                case 'bank_link':
+                    $sc->bankAccounts()->link($s['bank']);
+                    break;
+                case 'bank_allow_negative':
+                    $sc->bankAccounts()->setAllowNegative($s['allow']);
+                    break;
+                case 'bank_adjust':
+                    $got = $sc->bankAccounts()->adjust($s['bank'], $s['balance'], $s['date'], $s['reason'] ?? '', $s['options'] ?? []);
+                    foreach ($s['want'] ?? [] as $k => $v) {
+                        if ($got[$k] !== $v) {
+                            throw new RuntimeException("adjust $k: expected " . json_encode($v) . ', got ' . json_encode($got[$k]));
+                        }
+                    }
+                    break;
+                case 'bank_transfer':
+                    $sc->bankAccounts()->transfer($s['transfer']);
+                    break;
+                case 'check_bank':
+                    $b = $sc->bankAccounts();
+                    foreach ($s['balances'] ?? [] as $bid => $v) {
+                        if ($b->balance($bid) !== $v) {
+                            throw new RuntimeException("bank $bid balance " . $b->balance($bid) . ", expected $v");
+                        }
+                    }
+                    foreach ($s['history'] ?? [] as $bid => $rows) {
+                        $got = array_map(fn ($r) => array_intersect_key($r, $rows[0] ?? []), $b->adjustments($bid));
+                        if ($got !== $rows) {
+                            throw new RuntimeException("history $bid " . json_encode($got) . ' != ' . json_encode($rows));
+                        }
+                    }
+                    if (isset($s['virtual'])) {
+                        $v = array_column($b->accounts(), 'virtual', 'id');
+                        if ($v !== $s['virtual']) {
+                            throw new RuntimeException('virtual flags ' . json_encode($v));
+                        }
+                    }
+                    break;
                 case 'check_health':
                     $opts = array_intersect_key($s, array_flip(['documents', 'inventory', 'stock_value', 'sale_costs', 'should_have']));
                     $found = $sc->health($opts)['findings'];

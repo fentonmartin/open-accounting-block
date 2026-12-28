@@ -1,0 +1,104 @@
+{
+  "id": "bank-link-one-ledger-account-each",
+  "title": "A ledger account carries one bank account, and one bank account has one ledger account",
+  "why": "Two would mix balances or split entries from reports.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "pocket",
+      "code": "1021",
+      "name": "Tax pocket",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "loss",
+      "code": "6910",
+      "name": "Transfer loss",
+      "type": "expense"
+    },
+    {
+      "id": "liab",
+      "code": "2000",
+      "name": "Payable",
+      "type": "liability"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "other",
+        "account": "bank"
+      },
+      "error": "bad_link"
+    },
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "till"
+      }
+    },
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "other",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "third",
+        "account": "nope"
+      },
+      "error": "unknown_account"
+    }
+  ]
+}

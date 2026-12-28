@@ -1,0 +1,75 @@
+{
+  "id": "bank-unknown-account-refused",
+  "title": "An unknown bank account is refused",
+  "why": "",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "pocket",
+      "code": "1021",
+      "name": "Tax pocket",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "loss",
+      "code": "6910",
+      "name": "Transfer loss",
+      "type": "expense"
+    },
+    {
+      "id": "liab",
+      "code": "2000",
+      "name": "Payable",
+      "type": "liability"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_adjust",
+      "bank": "ghost",
+      "balance": "1.00",
+      "date": "2026-05-01",
+      "reason": "x",
+      "error": "unknown_bank_account"
+    }
+  ]
+}

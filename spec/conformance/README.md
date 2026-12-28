@@ -45,6 +45,11 @@ A case has:
 | `check_payment_entries` | Run the payment adapter (`kind` `sale`, `purchase`, `sale_return` or `purchase_return`, `document`: date and either amount and account, or parts) and assert the `expect` entries, each `lines` of `[account id, debit, credit]` | `company`, `error` |
 | `sync_payment` | Run the payment adapter and sync the entry as document `id` at `revision`; the document kind comes from the payment kind (`payments`, `purchase_payments`, `sale_return_payments`, `purchase_return_payments`); `result` checks counts as for `sync_document` | `company`, `error` |
 | `check_cash_entries` | Run the cash adapter (`kind` `expense`, `deposit`, `opening`, `float` or `transfer`, `document`) and assert the `expect` entries, each `lines` of `[account id, debit, credit]` | `company`, `error` |
+| `bank_link` | Link a bank account to a ledger account (`bank`: `id`, `account`, optional `name`, `parent`) | `company`, `error` |
+| `bank_allow_negative` | Switch the negative-balance setting (`allow`) | `company` |
+| `bank_adjust` | Set the balance of bank account `bank` to `balance` on `date` with a `reason`; optional `options` (`counter`, `post`); `want` checks `before`, `after`, `delta`, `posted` | `company`, `error` |
+| `bank_transfer` | Transfer between two linked accounts (`transfer`: `id`, `from`, `to`, `amount`, `date`, optional `difference`) | `company`, `error` |
+| `check_bank` | Assert `balances` (bank id to balance), `history` (adjustments, compared on the keys given) and `virtual` flags | `company` |
 | `sync_cash` | Run the cash adapter and sync the entry as document `id` at `revision`; kinds `expenses`, `deposits`, `openings` (the id is always the account, so it posts once) and `transfers` (float and transfer); `result` as for `sync_document` | `company`, `error` |
 | `check_cost` | Run the moving average cost arithmetic (`fn` `receive`: `on_hand`, `cost`, `quantity`, `price`, optional `service`; `revise`: `on_hand`, `cost`, `remove` and `add` lists of `{quantity, price, service?}`; `landed`: `unit_cost`, `line_total`, `quantity`, `grand_total`, `line_totals`) and assert the new cost as `expect`, a string with four decimals. Pure arithmetic: no company, no entries | `error` |
 | `set_cost_method` | Choose the cost method (`method`: off, manual, average, fifo) of the bound company | `error` |
@@ -80,7 +85,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`, `bad_link`, `unknown_bank_account`, `negative_balance`.
 
 ## Running
 

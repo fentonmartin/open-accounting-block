@@ -1,0 +1,125 @@
+{
+  "id": "bank-adjust-posts-difference-with-history",
+  "title": "An adjustment posts the difference and keeps the reason",
+  "why": "Money should never appear without a reason.",
+  "accounts": [
+    {
+      "id": "bank",
+      "code": "1020",
+      "name": "Main bank",
+      "type": "asset"
+    },
+    {
+      "id": "pocket",
+      "code": "1021",
+      "name": "Tax pocket",
+      "type": "asset"
+    },
+    {
+      "id": "till",
+      "code": "1015",
+      "name": "Till",
+      "type": "asset"
+    },
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "eq",
+      "code": "3000",
+      "name": "Equity",
+      "type": "equity",
+      "role": "equity"
+    },
+    {
+      "id": "rev",
+      "code": "4900",
+      "name": "Other income",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "exp",
+      "code": "6900",
+      "name": "General expense",
+      "type": "expense",
+      "role": "expense"
+    },
+    {
+      "id": "loss",
+      "code": "6910",
+      "name": "Transfer loss",
+      "type": "expense"
+    },
+    {
+      "id": "liab",
+      "code": "2000",
+      "name": "Payable",
+      "type": "liability"
+    }
+  ],
+  "steps": [
+    {
+      "op": "bank_link",
+      "bank": {
+        "id": "main",
+        "account": "bank"
+      }
+    },
+    {
+      "op": "bank_adjust",
+      "bank": "main",
+      "balance": "100.00",
+      "date": "2026-05-01",
+      "reason": "Opening count",
+      "want": {
+        "before": "0.00",
+        "after": "100.00",
+        "delta": "100.00",
+        "posted": true
+      }
+    },
+    {
+      "op": "bank_adjust",
+      "bank": "main",
+      "balance": "80.50",
+      "date": "2026-05-02",
+      "reason": "Bank fee found",
+      "want": {
+        "delta": "-19.50",
+        "posted": true
+      }
+    },
+    {
+      "op": "check_bank",
+      "balances": {
+        "main": "80.50"
+      },
+      "history": {
+        "main": [
+          {
+            "n": 1,
+            "delta": "100.00",
+            "reason": "Opening count"
+          },
+          {
+            "n": 2,
+            "delta": "-19.50",
+            "reason": "Bank fee found"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1020": "80.50",
+        "3000": "-80.50"
+      }
+    }
+  ]
+}

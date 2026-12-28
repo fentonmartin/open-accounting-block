@@ -16,7 +16,7 @@ use PDO;
 final class PostingPolicy
 {
     public const KINDS = ['sales', 'sale_returns', 'purchases', 'purchase_returns', 'payments', 'purchase_payments', 'sale_return_payments', 'purchase_return_payments', 'expenses', 'deposits', 'openings', 'transfers',
-        'assets', 'asset_costs', 'asset_in_service', 'asset_payments', 'asset_openings', 'asset_disposals', 'asset_depreciation'];
+        'assets', 'asset_costs', 'asset_in_service', 'asset_payments', 'asset_openings', 'asset_disposals', 'asset_depreciation', 'bank_adjustments'];
     public const MODES = ['auto', 'draft'];
 
     /** The settings table is created by Companies::install(); every setting belongs to one company. */
