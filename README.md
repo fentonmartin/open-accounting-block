@@ -38,7 +38,8 @@ Early. The core engine works and is tested. Cost of goods, tax, document adapter
 - **Exact money.** Decimal strings in, integers of millionths inside. No floats, ever. Amounts beyond 64-bit are refused.
 - **Exchange format v1.** A JSON schema, a worked example, a reference checker (`oab validate`) and import and export with a dry run.
 - **Conformance cases.** Twenty behaviours written as data that any implementation can run, so two systems that pass them post the same books.
-- **AI pack.** A ten-rule agent contract, a Hermes skill and nine prompts that work today against an exchange file.
+- **AI pack.** A ten-rule agent contract, a Hermes skill and eleven prompts that work today against an exchange file.
+- **Several companies.** One installation holds the books of several companies, each with its own chart, roles and keys. A group chart and a mapping give a consolidated trial balance with intercompany elimination and currency translation, computed as a report that never writes to a company's books.
 - **One folder, one data file.** PHP and SQLite, no queue, no service, no build step.
 
 Planned and not built: document adapters (sale, purchase, payment), cost methods, tax split, full reports, the ledger health checker, year close, fixed assets, bank reconciliation, CSV and plain-text export, sync service, agent tools and approval queue. Details in [spec/features.md](spec/features.md).
@@ -107,7 +108,7 @@ Paste [ai/agent-contract.md](ai/agent-contract.md) into any assistant, attach an
 | [Overview](https://fen.my.id/open-accounting-block/) | What it is, why, and what works today |
 | [How it works](https://fen.my.id/open-accounting-block/how-it-works.html) | Double entry in plain words, drafts, reversal, roles, keys |
 | [Features](https://fen.my.id/open-accounting-block/features.html) | Every feature, why it exists, available or planned |
-| [Use cases](https://fen.my.id/open-accounting-block/use-cases.html) | A shop, a bookkeeper, a bank statement, a migration, a sync, an audit |
+| [Use cases](https://fen.my.id/open-accounting-block/use-cases.html) | A shop, a bookkeeper, a bank statement, a migration, a sync, an audit, two companies in one view |
 | [Install](https://fen.my.id/open-accounting-block/install.html) | What runs today, planned targets, backup and update |
 | [API reference](https://fen.my.id/open-accounting-block/reference.html) | Every method and refusal code of the PHP engine |
 | [Data and sync](https://fen.my.id/open-accounting-block/data.html) | Exchange format, export, migration, sync contract |

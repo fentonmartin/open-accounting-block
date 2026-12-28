@@ -391,5 +391,47 @@ t('docs: rates and translation', function () {
     refuses('bad_date', fn () => $ledger->consolidatedTrialBalance(['companies' => ['co-b'], 'group_currency' => 'IDR']));
 });
 
+t('docs: use case, two companies and one consolidated trial balance', function () {
+    $ledger = new Ledger();
+    $ledger->addCompany(['id' => 'shop', 'name' => 'Alpha Shop', 'currency' => 'IDR']);
+    $ledger->addCompany(['id' => 'svc', 'name' => 'Beta Services', 'currency' => 'IDR']);
+    $shop = $ledger->company('shop');
+    $svc = $ledger->company('svc');
+    // Different charts: the shop has a till, the service company a bank account.
+    $shop->addAccount(['id' => 's-cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
+    $shop->addAccount(['id' => 's-icr', 'code' => '1500', 'name' => 'Due from Beta', 'type' => 'asset', 'role' => 'ic_receivable']);
+    $shop->addAccount(['id' => 's-rev', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $svc->addAccount(['id' => 'v-bank', 'code' => '1100', 'name' => 'Bank', 'type' => 'asset', 'role' => 'cash']);
+    $svc->addAccount(['id' => 'v-icp', 'code' => '2500', 'name' => 'Due to Alpha', 'type' => 'liability', 'role' => 'ic_payable']);
+    $svc->addAccount(['id' => 'v-fee', 'code' => '5010', 'name' => 'Fees', 'type' => 'expense']);
+    $line = fn (string $a, string $d, string $c) => ['account' => $a, 'debit' => $d, 'credit' => $c];
+    // The shop sells for cash, then lends 300.00 to the service company.
+    $shop->record(['key' => 'sale:1:1', 'date' => '2026-03-01', 'lines' => [$line('s-cash', '1000.00', '0'), $line('s-rev', '0', '1000.00')]]);
+    $shop->record(['key' => 'loan:1', 'date' => '2026-03-05', 'link' => 'IC-1', 'lines' => [$line('s-icr', '300.00', '0'), $line('s-cash', '0', '300.00')]]);
+    $svc->record(['key' => 'loan:1', 'date' => '2026-03-05', 'link' => 'IC-1', 'lines' => [$line('v-bank', '300.00', '0'), $line('v-icp', '0', '300.00')]]);
+    $svc->record(['key' => 'fee:1', 'date' => '2026-03-07', 'lines' => [$line('v-fee', '50.00', '0'), $line('v-bank', '0', '50.00')]]);
+    foreach ([['G-1000', 'Cash and bank', 'asset'], ['G-1500', 'Due between companies (asset)', 'asset'], ['G-2500', 'Due between companies (liability)', 'liability'], ['G-4000', 'Revenue', 'income'], ['G-5000', 'Costs', 'expense']] as [$code, $name, $type]) {
+        $ledger->addGroupAccount(['code' => $code, 'name' => $name, 'type' => $type]);
+    }
+    foreach ([['shop', 's-cash', 'G-1000'], ['svc', 'v-bank', 'G-1000'], ['shop', 's-icr', 'G-1500'], ['svc', 'v-icp', 'G-2500'], ['shop', 's-rev', 'G-4000'], ['svc', 'v-fee', 'G-5000']] as [$c, $a, $g]) {
+        $ledger->mapAccount('group', $c, $a, $g);
+    }
+    eq($ledger->unmapped('group', ['shop', 'svc']), []);
+    eq($ledger->intercompanyCheck(['shop', 'svc']), []);
+    $opts = ['companies' => ['shop', 'svc'], 'as_of' => '2026-03-31'];
+    $plain = $ledger->consolidatedTrialBalance($opts);
+    $by = fn (array $r) => array_column($r['rows'], null, 'code');
+    $p = $by($plain);
+    eq($p['G-1000']['columns'], ['shop' => '700.00', 'svc' => '250.00']);
+    eq($p['G-1000']['total'], '950.00');
+    eq($p['G-1500']['total'], '300.00');
+    eq($p['G-2500']['total'], '-300.00');
+    $elim = $by($ledger->consolidatedTrialBalance($opts + ['eliminate_intercompany' => true]));
+    eq(isset($elim['G-1500']) || isset($elim['G-2500']), false);
+    eq($elim['G-1000']['total'], '950.00');
+    eq($elim['G-4000']['total'], '-1000.00');
+    eq($elim['G-5000']['total'], '50.00');
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

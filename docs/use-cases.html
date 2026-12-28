@@ -48,7 +48,11 @@
 <main id="main-content">
 <section class="tool-hero"><div class="wrap">
   <h1>Use cases</h1>
-  <p class="hero-sub">Six situations, what happens in each, and which features carry it.</p>
+  <p class="hero-sub">Seven situations, what happens in each, and which features carry it.</p>
+
+<h2>7. An owner with two companies and one view</h2>
+<p><b>Situation.</b> A shop and a service company have the same owner. Each keeps its own books and chart. The shop lent the service company 300.00.</p>
+<p><b>What happens.</b> Each company posts to its own accounts. The loan is two entries with the link <code>IC-1</code>. A group chart has lines such as <code>G-1000 Cash and bank</code>, and each company account is mapped to one. The consolidated trial balance then shows, for <code>G-1000</code>: shop 700.00, service company 250.00, total 950.00. With elimination on, the loan and the debt drop out and what remains is revenue 1,000.00 and costs 50.00. The numbers above are run by a test in this repository (<code>php/tests/unit.php</code>). Features M1 to M6.</p>
 </div></section>
 
 <section class="sec wrap"><div class="prose">

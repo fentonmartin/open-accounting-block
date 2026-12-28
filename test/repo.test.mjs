@@ -104,7 +104,7 @@ test('features: ids are unique, statuses are valid, the available ones exist in 
 
 test('ai: every prompt has front matter and no leftover placeholder; the skill carries every rule of the contract', async () => {
   const files = (await readdir(join(ROOT, 'ai', 'prompts'))).filter((f) => f.endsWith('.md'));
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 11);
   for (const f of files) {
     const s = (await read(`ai/prompts/${f}`)).replace(/\r\n/g, '\n');
     const m = s.match(/^---\ntitle: .+\nuse: .+\nneeds: .+\n---\n([\s\S]+)$/);
