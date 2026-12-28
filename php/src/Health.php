@@ -22,6 +22,21 @@ use PDO;
  *                     named there are checked.                              fix: reverse
  *  - wrong_side:      inventory with a credit balance, receivable with a credit balance (the customer is owed money).
  *                                                                           fix: review
+ *
+ * Part 2 (each is switched on by an option, because it needs facts only the caller has):
+ *  - inventory_source: option inventory = true. The inventory accounts (role inventory), by source of the entry. A source that
+ *                     should not touch inventory (an expense, a payment, a hand-made entry ...) and whose net there is not zero
+ *                     is a finding: subject = the source kind or "manual"; details lines, debit, credit, net and suggested (the
+ *                     role the amount probably belongs to). Normal sources: INVENTORY_SOURCES.   fix: reclassify
+ *  - inventory_gap:   option stock_value = "123.45" (stock on hand at cost, counted by the caller). Reports the difference when
+ *                     the inventory in the books is not equal to it: details ledger, stock, difference.   fix: review
+ *  - sale_cost_short: option sale_costs = [{id, posted, after}]: completed sales with the cost they were posted at and the cost
+ *                     they would get now. Listed when posted is less than after (a sale posted at zero cost is the usual
+ *                     case). Skipped while the cost method is off.                      fix: recalculate
+ *  - missing_posting: option should_have = [{kind, id, amount}]: documents that should have an entry. Listed when no live
+ *                     entry (not reversed) of that kind and id exists. A zero amount posts nothing and is skipped. details:
+ *                     cause (auto_journal_off when automation is off, else posting_failed), severity error for a failed
+ *                     posting, warning when automation is off.   fix: repost (sales, purchases, expenses), else resave
  * Fix kinds: reclassify (move the lines to the right account), reverse (reverse what a deleted document left),
  * recalculate (repost a computed amount; used by later checks), review (a person decides).
  *
@@ -29,10 +44,24 @@ use PDO;
  */
 final class Health
 {
-    public const FIXES = ['reclassify', 'reverse', 'recalculate', 'review'];
+    public const FIXES = ['reclassify', 'reverse', 'recalculate', 'review', 'repost', 'resave'];
+
+    /** Sources that rightly move inventory. */
+    public const INVENTORY_SOURCES = ['purchases', 'purchase_returns', 'sales', 'sale_returns', 'openings', 'reclass', 'inventory_true_up'];
+
+    /** Where an entry of each source probably belongs when it landed on inventory by mistake: a posting role. */
+    public const INVENTORY_SUGGESTIONS = [
+        'expenses' => 'expense', 'deposits' => 'owner_capital', 'payments' => 'receivable', 'sale_return_payments' => 'receivable',
+        'purchase_payments' => 'payable', 'purchase_return_payments' => 'payable', 'transfers' => 'cash',
+        'assets' => 'fixed_asset', 'asset_in_service' => 'fixed_asset', 'asset_costs' => 'construction_in_progress',
+        'asset_depreciation' => 'accumulated_depreciation',
+    ];
+
+    /** Documents that can be posted again by the host from the document itself. */
+    public const REPOSTABLE = ['sales', 'purchases', 'expenses'];
 
     /**
-     * @param array{documents?:array<string,array<int,string|int>>} $options
+     * @param array{documents?:array<string,array<int,string|int>>,inventory?:bool,stock_value?:string,sale_costs?:list<array<string,string>>,should_have?:list<array<string,string>>} $options
      * @return array{ok:bool,findings:list<array<string,mixed>>}
      */
     public static function scan(PDO $db, string $company, array $options = []): array
@@ -41,6 +70,19 @@ final class Health
         foreach ([self::unbalanced($db, $company), self::missingAccounts($db, $company), self::headerPostings($db, $company),
             self::typeMismatches($db, $company), self::orphans($db, $company, $options['documents'] ?? null), self::wrongSide($db, $company)] as $part) {
             array_push($findings, ...$part);
+        }
+        $stock = isset($options['stock_value']) ? Money::parse((string) $options['stock_value']) : null;
+        if (($options['inventory'] ?? false) === true || $stock !== null) {
+            array_push($findings, ...self::inventorySources($db, $company, ($options['inventory'] ?? false) === true));
+            if ($stock !== null) {
+                array_push($findings, ...self::inventoryGap($db, $company, $stock));
+            }
+        }
+        if (isset($options['sale_costs'])) {
+            array_push($findings, ...self::saleCosts($db, $company, $options['sale_costs']));
+        }
+        if (isset($options['should_have'])) {
+            array_push($findings, ...self::missingPostings($db, $company, $options['should_have']));
         }
         return ['ok' => $findings === [], 'findings' => $findings];
     }
@@ -130,6 +172,94 @@ final class Health
         foreach (self::rows($db, "SELECT a.id, a.code, a.role, SUM(l.debit) - SUM(l.credit) AS net FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
             WHERE j.company_id = ? AND a.company_id = ? AND j.status = 'posted' AND a.role IN ('inventory', 'receivable') GROUP BY a.id HAVING SUM(l.debit) < SUM(l.credit) ORDER BY a.code", [$company, $company]) as $r) {
             $out[] = self::finding('wrong_side', 'warning', 'review', $r['id'], ['code' => $r['code'], 'role' => $r['role'], 'balance' => Money::format((int) $r['net'])]);
+        }
+        return $out;
+    }
+
+    /** Net of the inventory accounts, by source. @return array<string,array{lines:int,debit:int,credit:int}> */
+    private static function inventoryBySource(PDO $db, string $company): array
+    {
+        $by = [];
+        foreach (self::rows($db, "SELECT COALESCE(j.source_kind, 'manual') AS k, COUNT(*) AS n, SUM(l.debit) AS d, SUM(l.credit) AS c FROM lines l JOIN journals j ON j.id = l.journal_id
+            JOIN accounts a ON a.id = l.account WHERE j.company_id = ? AND a.company_id = ? AND j.status = 'posted' AND a.role = 'inventory' GROUP BY k ORDER BY k", [$company, $company]) as $r) {
+            $by[$r['k']] = ['lines' => (int) $r['n'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
+        }
+        return $by;
+    }
+
+    private static function inventorySources(PDO $db, string $company, bool $report): array
+    {
+        $out = [];
+        if (!$report) {
+            return $out;
+        }
+        foreach (self::inventoryBySource($db, $company) as $source => $v) {
+            $net = $v['debit'] - $v['credit'];
+            if (in_array($source, self::INVENTORY_SOURCES, true) || $net === 0) {
+                continue;
+            }
+            $out[] = self::finding('inventory_source', 'warning', 'reclassify', $source, [
+                'lines' => $v['lines'], 'debit' => Money::format($v['debit']), 'credit' => Money::format($v['credit']), 'net' => Money::format($net),
+                'suggested' => self::INVENTORY_SUGGESTIONS[$source] ?? null,
+            ]);
+        }
+        return $out;
+    }
+
+    private static function inventoryGap(PDO $db, string $company, int $stock): array
+    {
+        $acc = self::rows($db, "SELECT id FROM accounts WHERE company_id = ? AND role = 'inventory' ORDER BY code", [$company]);
+        if ($acc === []) {
+            return [];
+        }
+        $ledger = 0;
+        foreach (self::inventoryBySource($db, $company) as $v) {
+            $ledger += $v['debit'] - $v['credit'];
+        }
+        if ($ledger === $stock) {
+            return [];
+        }
+        return [self::finding('inventory_gap', 'warning', 'review', $acc[0]['id'], [
+            'ledger' => Money::format($ledger), 'stock' => Money::format($stock), 'difference' => Money::format($ledger - $stock),
+        ])];
+    }
+
+    /** @param list<array<string,string>> $sales */
+    private static function saleCosts(PDO $db, string $company, array $sales): array
+    {
+        if ((new Costing\CostMethod($db, $company))->current() === 'off') {
+            return [];
+        }
+        $out = [];
+        foreach ($sales as $s) {
+            $posted = Money::parse((string) $s['posted']);
+            $after = Money::parse((string) $s['after']);
+            if ($posted < $after) {
+                $out[] = self::finding('sale_cost_short', 'warning', 'recalculate', (string) $s['id'], ['posted' => Money::format($posted), 'after' => Money::format($after)]);
+            }
+        }
+        return $out;
+    }
+
+    /** @param list<array<string,string>> $documents */
+    private static function missingPostings(PDO $db, string $company, array $documents): array
+    {
+        $st = $db->prepare('SELECT value FROM settings WHERE company_id = ? AND name = ?');
+        $st->execute([$company, 'automation']);
+        $off = $st->fetchColumn() === 'off';
+        $out = [];
+        foreach ($documents as $d) {
+            if (Money::parse((string) ($d['amount'] ?? '0')) <= 0) {
+                continue;
+            }
+            $live = self::rows($db, "SELECT 1 FROM journals j WHERE j.company_id = ? AND j.source_kind = ? AND j.source_id = ? AND j.reverses IS NULL AND j.status IN ('posted', 'draft')
+                AND NOT EXISTS (SELECT 1 FROM journals r WHERE r.reverses = j.id AND r.status = 'posted') LIMIT 1", [$company, $d['kind'], (string) $d['id']]);
+            if ($live !== []) {
+                continue;
+            }
+            $out[] = self::finding('missing_posting', $off ? 'warning' : 'error', in_array($d['kind'], self::REPOSTABLE, true) ? 'repost' : 'resave', $d['kind'] . ':' . $d['id'], [
+                'cause' => $off ? 'auto_journal_off' : 'posting_failed', 'amount' => Money::format(Money::parse((string) $d['amount'])),
+            ]);
         }
         return $out;
     }

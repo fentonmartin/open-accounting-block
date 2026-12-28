@@ -330,9 +330,22 @@ function run_case(array $c): void
                     $db->exec('PRAGMA foreign_keys = ON');
                     break;
                 case 'check_health':
-                    $got = array_map(fn ($f) => [$f['check'], $f['subject'], $f['fix']], $sc->health(isset($s['documents']) ? ['documents' => $s['documents']] : [])['findings']);
+                    $opts = array_intersect_key($s, array_flip(['documents', 'inventory', 'stock_value', 'sale_costs', 'should_have']));
+                    $found = $sc->health($opts)['findings'];
+                    $got = array_map(fn ($f) => [$f['check'], $f['subject'], $f['fix']], $found);
                     if ($got !== $s['expect']) {
                         throw new RuntimeException('health gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    foreach ($s['detail'] ?? [] as $subject => $fields) {
+                        foreach ($found as $f) {
+                            if ($f['subject'] === $subject) {
+                                foreach ($fields as $k => $v) {
+                                    if (($f[$k] ?? null) !== $v) {
+                                        throw new RuntimeException("finding $subject: $k is " . json_encode($f[$k] ?? null) . ', expected ' . json_encode($v));
+                                    }
+                                }
+                            }
+                        }
                     }
                     break;
                 case 'sync_asset':

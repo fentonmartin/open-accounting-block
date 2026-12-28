@@ -763,5 +763,20 @@ t('health: finds planted damage, quiet on a clean ledger', function () {
     eq(count($l->health(['documents' => ['sales' => []]])['findings']), 1);
 });
 
+t('health part 2: inventory against stock, cost shortfall, coverage', function () {
+    $l = new Ledger();
+    foreach ([['cash', '1010', 'asset', 'cash'], ['inv', '1200', 'asset', 'inventory'], ['rev', '4010', 'income', 'revenue']] as [$id, $code, $type, $role]) {
+        $l->addAccount(['id' => $id, 'code' => $code, 'name' => $code, 'type' => $type, 'role' => $role]);
+    }
+    $l->documents()->sync('purchases', 'p1', 1, [['date' => '2026-03-01', 'lines' => [['account' => 'inv', 'debit' => '50.00', 'credit' => '0'], ['account' => 'cash', 'debit' => '0', 'credit' => '50.00']]]]);
+    $l->documents()->sync('expenses', 'e1', 1, [['date' => '2026-03-02', 'lines' => [['account' => 'inv', 'debit' => '10.00', 'credit' => '0'], ['account' => 'cash', 'debit' => '0', 'credit' => '10.00']]]]);
+    $f = $l->health(['inventory' => true, 'stock_value' => '50.00'])['findings'];
+    eq([$f[0]['check'], $f[0]['subject'], $f[0]['suggested'], $f[1]['check'], $f[1]['difference']], ['inventory_source', 'expenses', 'expense', 'inventory_gap', '10.00']);
+    $f = $l->health(['sale_costs' => [['id' => 's1', 'posted' => '0', 'after' => '12.00'], ['id' => 's2', 'posted' => '5.00', 'after' => '5.00']]])['findings'];
+    eq([count($f), $f[0]['subject'], $f[0]['fix']], [1, 's1', 'recalculate']);
+    $f = $l->health(['should_have' => [['kind' => 'sales', 'id' => '9', 'amount' => '4.00'], ['kind' => 'purchases', 'id' => 'p1', 'amount' => '50.00']]])['findings'];
+    eq([count($f), $f[0]['subject'], $f[0]['cause'], $f[0]['severity'], $f[0]['fix']], [1, 'sales:9', 'posting_failed', 'error', 'repost']);
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

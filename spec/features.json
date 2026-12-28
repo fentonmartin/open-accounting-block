@@ -299,14 +299,16 @@
         "name": "Checks",
         "what": "Unbalanced entries, postings on headers, type mismatches, leftovers of deleted documents, inventory against stock, balances on the wrong side, sales posted at zero cost.",
         "why": "Each of these makes a report wrong without raising an error.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/health-inventory-by-source-and-stock.json"
       },
       {
         "id": "G2",
         "name": "Coverage",
         "what": "Documents that should have an entry and have none.",
         "why": "A failed posting must not be a silent hole.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/health-document-without-entry.json"
       },
       {
         "id": "G3",

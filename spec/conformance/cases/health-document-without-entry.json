@@ -1,0 +1,180 @@
+{
+  "id": "health-document-without-entry",
+  "title": "Documents that should have an entry and have none are listed",
+  "why": "A document saved but never posted is a silent hole. The caller lists the documents; zero amounts post nothing and are not missing; a document whose only entry was reversed counts as missing.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5010",
+      "name": "5010",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "ar",
+              "debit": "10.00",
+              "credit": "0"
+            },
+            {
+              "account": "rev",
+              "debit": "0",
+              "credit": "10.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "4",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "ar",
+              "debit": "7.00",
+              "credit": "0"
+            },
+            {
+              "account": "rev",
+              "debit": "0",
+              "credit": "7.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "delete_document",
+      "kind": "sales",
+      "id": "4",
+      "result": {
+        "reversed": 1
+      }
+    },
+    {
+      "op": "check_health",
+      "should_have": [
+        {
+          "kind": "sales",
+          "id": "1",
+          "amount": "10.00"
+        },
+        {
+          "kind": "sales",
+          "id": "2",
+          "amount": "0"
+        },
+        {
+          "kind": "purchase_payments",
+          "id": "3",
+          "amount": "5.00"
+        },
+        {
+          "kind": "sales",
+          "id": "4",
+          "amount": "7.00"
+        }
+      ],
+      "expect": [
+        [
+          "missing_posting",
+          "purchase_payments:3",
+          "resave"
+        ],
+        [
+          "missing_posting",
+          "sales:4",
+          "repost"
+        ]
+      ],
+      "detail": {
+        "purchase_payments:3": {
+          "cause": "posting_failed",
+          "severity": "error"
+        }
+      }
+    },
+    {
+      "op": "set_automation",
+      "enabled": false
+    },
+    {
+      "op": "check_health",
+      "should_have": [
+        {
+          "kind": "sales",
+          "id": "5",
+          "amount": "3.00"
+        }
+      ],
+      "expect": [
+        [
+          "missing_posting",
+          "sales:5",
+          "repost"
+        ]
+      ],
+      "detail": {
+        "sales:5": {
+          "cause": "auto_journal_off",
+          "severity": "warning"
+        }
+      }
+    }
+  ]
+}

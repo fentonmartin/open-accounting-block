@@ -83,8 +83,8 @@ A checker that reads the books and says what is wrong in plain words.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| G1 | Checks | planned | Unbalanced entries, postings on headers, type mismatches, leftovers of deleted documents, inventory against stock, balances on the wrong side, sales posted at zero cost. | Each of these makes a report wrong without raising an error. |
-| G2 | Coverage | planned | Documents that should have an entry and have none. | A failed posting must not be a silent hole. |
+| G1 | Checks | available | Unbalanced entries, postings on headers, type mismatches, leftovers of deleted documents, inventory against stock, balances on the wrong side, sales posted at zero cost. | Each of these makes a report wrong without raising an error. |
+| G2 | Coverage | available | Documents that should have an entry and have none. | A failed posting must not be a silent hole. |
 | G3 | Preview before repair | planned | A change runs inside a rolled-back transaction and its effect is shown per account. | The owner reads the effect before confirming. |
 | G4 | Repair by correcting entry | planned | Reclassify, reverse, recalculate, or leave to a person. Nothing is edited or deleted. | The trail stays complete. |
 | G5 | Nightly check | planned | Runs every night and keeps a summary the dashboard can show. | Problems are found before the accountant finds them. |

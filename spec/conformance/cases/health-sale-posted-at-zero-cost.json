@@ -1,0 +1,103 @@
+{
+  "id": "health-sale-posted-at-zero-cost",
+  "title": "Completed sales posted below today's cost are listed",
+  "why": "The caller gives each completed sale with the cost it was posted at and the cost it would get now. A sale that was short is listed for recalculation; with the cost method off nothing is listed.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5010",
+      "name": "5010",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_health",
+      "sale_costs": [
+        {
+          "id": "s1",
+          "posted": "0",
+          "after": "12.00"
+        },
+        {
+          "id": "s2",
+          "posted": "5.00",
+          "after": "5.00"
+        },
+        {
+          "id": "s3",
+          "posted": "4.00",
+          "after": "6.50"
+        }
+      ],
+      "expect": [
+        [
+          "sale_cost_short",
+          "s1",
+          "recalculate"
+        ],
+        [
+          "sale_cost_short",
+          "s3",
+          "recalculate"
+        ]
+      ],
+      "detail": {
+        "s3": {
+          "posted": "4.00",
+          "after": "6.50"
+        }
+      }
+    },
+    {
+      "op": "set_cost_method",
+      "method": "off"
+    },
+    {
+      "op": "check_health",
+      "sale_costs": [
+        {
+          "id": "s1",
+          "posted": "0",
+          "after": "12.00"
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

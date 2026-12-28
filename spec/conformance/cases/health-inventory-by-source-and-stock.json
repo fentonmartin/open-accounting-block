@@ -1,0 +1,174 @@
+{
+  "id": "health-inventory-by-source-and-stock",
+  "title": "Inventory is split by source and compared with the stock",
+  "why": "Stock value is what the caller counted. Sources that should never touch inventory (an expense, a hand-made entry) are named, and a gap to the stock is reported.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5010",
+      "name": "5010",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "purchases",
+      "id": "p1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "inv",
+              "debit": "50.00",
+              "credit": "0"
+            },
+            {
+              "account": "cash",
+              "debit": "0",
+              "credit": "50.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "expenses",
+      "id": "e1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "inv",
+              "debit": "10.00",
+              "credit": "0"
+            },
+            {
+              "account": "cash",
+              "debit": "0",
+              "credit": "10.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "m",
+        "date": "2026-03-02",
+        "lines": [
+          {
+            "account": "inv",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "inventory": true,
+      "stock_value": "50.00",
+      "expect": [
+        [
+          "inventory_source",
+          "expenses",
+          "reclassify"
+        ],
+        [
+          "inventory_source",
+          "manual",
+          "reclassify"
+        ],
+        [
+          "inventory_gap",
+          "inv",
+          "review"
+        ]
+      ],
+      "detail": {
+        "expenses": {
+          "suggested": "expense",
+          "net": "10.00"
+        },
+        "inv": {
+          "ledger": "65.00",
+          "stock": "50.00",
+          "difference": "15.00"
+        }
+      }
+    },
+    {
+      "op": "check_health",
+      "inventory": true,
+      "expect": [
+        [
+          "inventory_source",
+          "expenses",
+          "reclassify"
+        ],
+        [
+          "inventory_source",
+          "manual",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "check_health",
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "health-inventory-matching-stock-is-clean",
+  "title": "Inventory that agrees with the stock has no finding",
+  "why": "Purchases, sales cost and returns are the normal movers; when the books equal the stock nothing is reported.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "cogs",
+      "code": "5010",
+      "name": "5010",
+      "type": "expense",
+      "role": "cogs"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_document",
+      "kind": "purchases",
+      "id": "p1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "inv",
+              "debit": "50.00",
+              "credit": "0"
+            },
+            {
+              "account": "cash",
+              "debit": "0",
+              "credit": "50.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "kind": "sales",
+      "id": "s1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-02",
+          "lines": [
+            {
+              "account": "cogs",
+              "debit": "20.00",
+              "credit": "0"
+            },
+            {
+              "account": "inv",
+              "debit": "0",
+              "credit": "20.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "check_health",
+      "inventory": true,
+      "stock_value": "30.00",
+      "expect": []
+    }
+  ]
+}

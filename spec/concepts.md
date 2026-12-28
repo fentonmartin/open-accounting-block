@@ -71,7 +71,7 @@ Year close is one balanced entry that zeroes every income and expense account in
 
 ## 11. Health
 
-A checker reads the books (it never writes) and reports postings that make a report wrong: entries that do not balance, postings on headers, type mismatches, entries left behind by a deleted document, balances on the wrong side, inventory that disagrees with stock, completed sales posted at zero cost, and documents that should have an entry and have none. Every finding names its fix: reclassify, reverse, recalculate, or review by a person. Fixes are correcting entries; nothing is edited. A "what would change" step shows the effect per account before anything is confirmed.
+A checker reads the books (it never writes; where it needs facts such as the stock value or the list of documents, the caller supplies them) and reports postings that make a report wrong: entries that do not balance, postings on headers, type mismatches, entries left behind by a deleted document, balances on the wrong side, inventory that disagrees with stock, completed sales posted at zero cost, and documents that should have an entry and have none. Every finding names its fix: reclassify, reverse, recalculate, or review by a person. Fixes are correcting entries; nothing is edited. A "what would change" step shows the effect per account before anything is confirmed.
 
 ## 12. Who decides
 
