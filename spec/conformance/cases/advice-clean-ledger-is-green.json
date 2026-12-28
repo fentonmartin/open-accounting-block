@@ -1,0 +1,68 @@
+{
+  "id": "advice-clean-ledger-is-green",
+  "title": "A clean ledger gets a green light and no advice",
+  "why": "Nothing to explain means nothing to show.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_advice",
+      "lang": "en",
+      "light": "green",
+      "expect": []
+    }
+  ]
+}

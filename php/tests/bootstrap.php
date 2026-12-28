@@ -27,6 +27,8 @@ require __DIR__ . '/../src/BusinessOverview.php';
 require __DIR__ . '/../src/YearClose.php';
 require __DIR__ . '/../src/Assets.php';
 require __DIR__ . '/../src/Health.php';
+require __DIR__ . '/../src/HealthAdvice.php';
+require __DIR__ . '/../src/HealthNightly.php';
 require __DIR__ . '/../src/Repair.php';
 require __DIR__ . '/../src/BankAccounts.php';
 require __DIR__ . '/../src/Exchange.php';

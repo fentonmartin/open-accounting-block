@@ -20,6 +20,9 @@ use OpenAccountingBlock\BusinessOverview;
 use OpenAccountingBlock\YearClose;
 use OpenAccountingBlock\Assets;
 use OpenAccountingBlock\Repair;
+use OpenAccountingBlock\Health;
+use OpenAccountingBlock\HealthAdvice;
+use OpenAccountingBlock\HealthNightly;
 use OpenAccountingBlock\Sale;
 use OpenAccountingBlock\Tax;
 
@@ -42,6 +45,10 @@ function eq(mixed $a, mixed $b, string $m = ''): void
     if ($a !== $b) {
         throw new RuntimeException(($m ? "$m: " : '') . 'expected ' . var_export($b, true) . ', got ' . var_export($a, true));
     }
+}
+function ok(bool $cond, string $m = ''): void
+{
+    eq($cond, true, $m);
 }
 function refuses(string $code, callable $f): void
 {
@@ -824,6 +831,70 @@ t('repair: preview, reclassify and repeat (the worked example of the reference)'
     $tb = array_column($l->trialBalance('2026-01-31')['rows'], 'balance', 'code');
     eq($tb, ['1010' => '100.00', '4010' => '0.00', '4020' => '-100.00']);
     refuses('unknown_entry', fn () => Repair::reclassify($l, [['entry' => 'nope', 'line' => 1]], 'other'));
+});
+
+t('health advice: every check has English and Indonesian wording with the same keys and placeholders', function () {
+    $en = HealthAdvice::texts('en');
+    $id = HealthAdvice::texts('id');
+    $flat = function (array $a, string $p = '') use (&$flat): array {
+        $out = [];
+        foreach ($a as $k => $v) {
+            is_array($v) ? $out += $flat($v, "$p$k.") : $out["$p$k"] = $v;
+        }
+        return $out;
+    };
+    $fe = $flat($en);
+    $fi = $flat($id);
+    eq(array_keys($fe), array_keys($fi), 'same keys');
+    foreach ($fe as $k => $text) {
+        preg_match_all('/:[a-z]+/', $text, $a);
+        preg_match_all('/:[a-z]+/', $fi[$k], $b);
+        eq($a[0], $b[0], "placeholders of $k");
+        ok($text !== '' && $fi[$k] !== '' && $text !== $fi[$k], "wording of $k");
+    }
+    // Every check Health can make, every fix and every cause is covered.
+    $src = file_get_contents(__DIR__ . '/../src/Health.php');
+    preg_match_all("/self::finding\\('([a-z_]+)'/", $src, $m);
+    foreach (array_unique($m[1]) as $check) {
+        ok(isset($en['checks'][$check]), "advice for $check");
+        foreach (['title', 'what', 'why', 'impact', 'how'] as $part) {
+            ok(isset($en['checks'][$check][$part]), "$check $part");
+        }
+    }
+    foreach (Health::FIXES as $fix) {
+        ok(isset($en['fixes'][$fix]), "fix label $fix");
+    }
+    eq(HealthAdvice::checks(), array_keys($id['checks']));
+    refuses('bad_option', fn () => HealthAdvice::texts('fr'));
+});
+
+t('health advice: lights, amounts and a check with no wording of its own', function () {
+    $f = [
+        ['check' => 'unbalanced', 'severity' => 'error', 'fix' => 'review', 'subject' => 'e1', 'debit' => '1234.50', 'credit' => '0'],
+        ['check' => 'made_up', 'severity' => 'info', 'fix' => 'review', 'subject' => 'x'],
+    ];
+    $en = HealthAdvice::advise($f, 'en');
+    eq([$en['light'], $en['healthy'], $en['counts']], ['red', false, ['red' => 1, 'yellow' => 0, 'blue' => 1]]);
+    eq($en['checks'][0]['amount'], '1234.50');
+    ok(str_contains($en['checks'][0]['impact'], '1,234.50'));
+    ok(str_contains(HealthAdvice::advise($f, 'id')['checks'][0]['impact'], '1.234,50'));
+    eq([$en['checks'][1]['light'], $en['checks'][1]['title']], ['blue', 'Check: made_up']);
+    $info = HealthAdvice::advise([$f[1]]);
+    eq([$info['light'], $info['healthy']], ['green', true]);
+});
+
+t('health nightly: info is not counted, each run is kept, a bad time is refused', function () {
+    $l = new Ledger();
+    eq($l->lastHealth(), null);
+    $n = new HealthNightly((new ReflectionProperty(Ledger::class, 'db'))->getValue($l), 'default');
+    $s = $n->record([
+        ['check' => 'wrong_side', 'severity' => 'warning'], ['check' => 'wrong_side', 'severity' => 'warning'],
+        ['check' => 'inventory_source', 'severity' => 'info'],
+    ], '2026-05-01T01:00:00');
+    eq($s, ['checked_at' => '2026-05-01T01:00:00', 'ok' => false, 'problems' => 2, 'checks' => ['wrong_side' => 2]]);
+    $l->healthNightly([], '2026-05-02T01:00:00');
+    eq($l->lastHealth(), ['checked_at' => '2026-05-02T01:00:00', 'ok' => true, 'problems' => 0, 'checks' => []]);
+    refuses('bad_date', fn () => $l->healthNightly([], 'last night'));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";

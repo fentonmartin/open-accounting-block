@@ -386,6 +386,40 @@ function run_case(array $c): void
                         }
                     }
                     break;
+                case 'check_advice':
+                    $opts = array_intersect_key($s, array_flip(['documents', 'inventory', 'stock_value', 'sale_costs', 'should_have']));
+                    $adv = $sc->advice($s['lang'] ?? 'en', $opts);
+                    $got = array_map(fn ($c) => [$c['check'], $c['light']], $adv['checks']);
+                    if ($got !== $s['expect'] || $adv['light'] !== $s['light']) {
+                        throw new RuntimeException('advice gave ' . $adv['light'] . ' ' . json_encode($got) . ', expected ' . $s['light'] . ' ' . json_encode($s['expect']));
+                    }
+                    foreach ($s['detail'] ?? [] as $check => $fields) {
+                        $c = array_values(array_filter($adv['checks'], fn ($x) => $x['check'] === $check))[0];
+                        foreach ($fields as $k => $v) {
+                            if (($c[$k] ?? null) !== $v) {
+                                throw new RuntimeException("advice $check: $k is " . json_encode($c[$k] ?? null) . ', expected ' . json_encode($v));
+                            }
+                        }
+                    }
+                    foreach ($s['says'] ?? [] as $check => $parts) {
+                        $c = array_values(array_filter($adv['checks'], fn ($x) => $x['check'] === $check))[0];
+                        foreach ($parts as $part => $needle) {
+                            if (!str_contains($c[$part], $needle)) {
+                                throw new RuntimeException("advice $check $part lacks \"$needle\": {$c[$part]}");
+                            }
+                        }
+                    }
+                    break;
+                case 'check_nightly':
+                    $opts = array_intersect_key($s, array_flip(['documents', 'inventory', 'stock_value', 'sale_costs', 'should_have']));
+                    $got = $sc->healthNightly($opts, $s['at'] ?? null);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('nightly gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    if ($sc->lastHealth() !== $s['expect']) {
+                        throw new RuntimeException('last summary is ' . json_encode($sc->lastHealth()));
+                    }
+                    break;
                 case 'repair_reclassify':
                 case 'repair_reverse':
                     $do = $s['op'] === 'repair_reclassify'

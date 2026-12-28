@@ -331,14 +331,16 @@
         "name": "Nightly check",
         "what": "Runs every night and keeps a summary the dashboard can show.",
         "why": "Problems are found before the accountant finds them.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/nightly-stores-a-summary.json"
       },
       {
         "id": "G6",
         "name": "Plain-language advisor",
         "what": "For each check: what is wrong, why it usually happens, what it does to the reports, what to do. English and Indonesian; wording lives in language files an accountant can review.",
         "why": "An owner who does not know accounting can act on it.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/advice-unbalanced-indonesian.json"
       }
     ]
   },

@@ -638,6 +638,27 @@ final class Ledger
     }
 
     /**
+     * The health of the bound company in plain language (see HealthAdvice): runs Health::scan with the same options and
+     * explains each check in $lang ('en' or 'id'). Read only.
+     */
+    public function advice(string $lang = 'en', array $options = []): array
+    {
+        return HealthAdvice::advise($this->health($options)['findings'], $lang);
+    }
+
+    /** The nightly run (see HealthNightly): scan, store the summary, return it. Writes nothing to the books. */
+    public function healthNightly(array $options = [], ?string $at = null): array
+    {
+        return (new HealthNightly($this->db, $this->company))->record($this->health($options)['findings'], $at);
+    }
+
+    /** The newest nightly summary of the bound company, or null before the first run. */
+    public function lastHealth(): ?array
+    {
+        return (new HealthNightly($this->db, $this->company))->last();
+    }
+
+    /**
      * Run a change and take it back: nothing it posts is kept. Returns what the change returned (result), how many entries it
      * posted (entries) and its effect per account (changes), net = debit minus credit and effect = the change in the account's
      * own balance (assets and expenses grow on the debit side, the rest on the credit side). A refusal is raised as usual.

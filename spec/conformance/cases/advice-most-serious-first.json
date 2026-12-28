@@ -1,0 +1,125 @@
+{
+  "id": "advice-most-serious-first",
+  "title": "Checks are ordered red, then yellow, then by amount",
+  "why": "The owner sees the worst first.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "w1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "ar",
+            "debit": "0",
+            "credit": "5.00"
+          },
+          {
+            "account": "rev",
+            "debit": "5.00",
+            "credit": "0"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "journal": {
+        "id": "bad1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "1010.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "1007.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_advice",
+      "lang": "en",
+      "light": "red",
+      "expect": [
+        [
+          "unbalanced",
+          "red"
+        ],
+        [
+          "wrong_side",
+          "yellow"
+        ]
+      ],
+      "detail": {
+        "wrong_side": {
+          "amount": "5.00",
+          "fix": {
+            "type": "review",
+            "label": "A person has to decide; share this with your accountant",
+            "guided": false
+          }
+        }
+      }
+    }
+  ]
+}

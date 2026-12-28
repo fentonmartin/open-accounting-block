@@ -1,0 +1,144 @@
+{
+  "id": "nightly-two-companies",
+  "title": "Each company keeps its own last summary",
+  "why": "A clean night in one company must not hide a problem in the other.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "record",
+      "entry": {
+        "key": "a",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "company": "co-b",
+      "journal": {
+        "id": "badb",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "20.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_nightly",
+      "at": "2026-03-02T01:00:00",
+      "expect": {
+        "checked_at": "2026-03-02T01:00:00",
+        "ok": true,
+        "problems": 0,
+        "checks": {}
+      }
+    },
+    {
+      "op": "check_nightly",
+      "company": "co-b",
+      "at": "2026-03-02T01:05:00",
+      "expect": {
+        "checked_at": "2026-03-02T01:05:00",
+        "ok": false,
+        "problems": 1,
+        "checks": {
+          "unbalanced": 1
+        }
+      }
+    },
+    {
+      "op": "check_nightly",
+      "at": "2026-03-03T01:00:00",
+      "expect": {
+        "checked_at": "2026-03-03T01:00:00",
+        "ok": true,
+        "problems": 0,
+        "checks": {}
+      }
+    }
+  ]
+}

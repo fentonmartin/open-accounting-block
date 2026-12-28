@@ -1,0 +1,111 @@
+{
+  "id": "advice-missing-posting-causes",
+  "title": "A missing posting explains its likely cause and a fix the host can prepare",
+  "why": "The cause tells the owner whether a setting or a failure is to blame.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "1010",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "1100",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "1200",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "4010",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "6010",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "check_advice",
+      "lang": "en",
+      "light": "red",
+      "should_have": [
+        {
+          "kind": "sales",
+          "id": "9",
+          "amount": "12.50"
+        }
+      ],
+      "expect": [
+        [
+          "missing_posting",
+          "red"
+        ]
+      ],
+      "detail": {
+        "missing_posting": {
+          "amount": "12.50",
+          "causes": [
+            {
+              "key": "posting_failed",
+              "count": 1,
+              "text": "Posting failed or was skipped. The application kept working when it failed, so look for the error in its log."
+            }
+          ],
+          "fix": {
+            "type": "repost",
+            "label": "Post it again (shown first; adds an entry, deletes nothing)",
+            "guided": true
+          }
+        }
+      }
+    },
+    {
+      "op": "set_automation",
+      "enabled": false
+    },
+    {
+      "op": "check_advice",
+      "lang": "en",
+      "light": "yellow",
+      "should_have": [
+        {
+          "kind": "sales",
+          "id": "9",
+          "amount": "12.50"
+        }
+      ],
+      "expect": [
+        [
+          "missing_posting",
+          "yellow"
+        ]
+      ],
+      "detail": {
+        "missing_posting": {
+          "causes": [
+            {
+              "key": "auto_journal_off",
+              "count": 1,
+              "text": "Automatic posting is switched off, so new documents are not posted."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
