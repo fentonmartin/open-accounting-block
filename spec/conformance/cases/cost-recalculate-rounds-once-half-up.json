@@ -1,0 +1,50 @@
+{
+  "id": "cost-recalculate-rounds-once-half-up",
+  "title": "The total is rounded once to two decimals, half up",
+  "why": "Three lines of 0.003334 are 0.010002, so 0.01; 0.005 rounds up to 0.01.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "0.003334",
+        "b": "0.003334",
+        "c": "0.003334"
+      },
+      "today": {
+        "a": "1",
+        "b": "1",
+        "c": "1"
+      },
+      "expect": {
+        "lines": {
+          "a": "0.003334",
+          "b": "0.003334",
+          "c": "0.003334"
+        },
+        "total": "0.01",
+        "filled": [],
+        "unknown": [],
+        "changed": false
+      }
+    },
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "0.005"
+      },
+      "today": {
+        "a": "1"
+      },
+      "expect": {
+        "lines": {
+          "a": "0.005"
+        },
+        "total": "0.01",
+        "filled": [],
+        "unknown": [],
+        "changed": false
+      }
+    }
+  ]
+}

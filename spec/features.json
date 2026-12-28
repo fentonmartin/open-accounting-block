@@ -190,14 +190,16 @@
         "name": "Posted-cost snapshot",
         "what": "Each line keeps the cost it was posted at. A later change of product cost never restates an old sale.",
         "why": "Otherwise every sale looks wrong after the next purchase.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/cost-posted-snapshot-survives-cost-change.json"
       },
       {
         "id": "D4",
         "name": "Recalculate a sale's cost",
         "what": "Reverses and reposts a sale's cost entry at the sale's own date.",
         "why": "A sale made before its product had a cost can be repaired without editing the sale.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/sale-recalculate-reposts-cost-at-the-sale-date.json"
       },
       {
         "id": "D5",

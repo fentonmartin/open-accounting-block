@@ -1,0 +1,140 @@
+{
+  "id": "sale-recalculate-reposts-cost-at-the-sale-date",
+  "title": "Recalculate reposts the cost on the sale's own date",
+  "why": "The sale was posted with cost zero. Recalculate fills the line, reverses and reposts the cost entry; pressing twice posts once.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed",
+        "cost": "0"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "recalculate_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed"
+      },
+      "posted": {
+        "l1": "0"
+      },
+      "today": {
+        "l1": "60.00"
+      },
+      "expect": {
+        "changed": true,
+        "total": "60.00"
+      },
+      "result": {
+        "created": 1,
+        "unchanged": 1
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "100.00",
+        "1200": "-60.00",
+        "4010": "-100.00",
+        "5100": "60.00"
+      }
+    },
+    {
+      "op": "recalculate_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 3,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed"
+      },
+      "posted": {
+        "l1": "60.00"
+      },
+      "today": {
+        "l1": "75.00"
+      },
+      "expect": {
+        "changed": false,
+        "total": "60.00"
+      },
+      "result": {
+        "unchanged": 2
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1100": "100.00",
+        "1200": "-60.00",
+        "4010": "-100.00",
+        "5100": "60.00"
+      }
+    }
+  ]
+}

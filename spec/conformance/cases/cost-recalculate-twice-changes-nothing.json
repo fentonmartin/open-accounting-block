@@ -1,0 +1,46 @@
+{
+  "id": "cost-recalculate-twice-changes-nothing",
+  "title": "Recalculating again finds nothing to fill",
+  "why": "After the fill no line is at zero, so a second press changes nothing.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "0"
+      },
+      "today": {
+        "a": "80.00"
+      },
+      "expect": {
+        "lines": {
+          "a": "80.00"
+        },
+        "total": "80.00",
+        "filled": [
+          "a"
+        ],
+        "unknown": [],
+        "changed": true
+      }
+    },
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "80.00"
+      },
+      "today": {
+        "a": "95.00"
+      },
+      "expect": {
+        "lines": {
+          "a": "80.00"
+        },
+        "total": "80.00",
+        "filled": [],
+        "unknown": [],
+        "changed": false
+      }
+    }
+  ]
+}

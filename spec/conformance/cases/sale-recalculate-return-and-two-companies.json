@@ -1,0 +1,219 @@
+{
+  "id": "sale-recalculate-return-and-two-companies",
+  "title": "A return is recalculated too, and only in its own company",
+  "why": "Company a recalculates; company b has the same document id and stays as it was.",
+  "accounts": [
+    {
+      "id": "ar",
+      "code": "1100",
+      "name": "Receivable",
+      "type": "asset",
+      "role": "receivable"
+    },
+    {
+      "id": "inv",
+      "code": "1200",
+      "name": "Inventory",
+      "type": "asset",
+      "role": "inventory"
+    },
+    {
+      "id": "tax",
+      "code": "2200",
+      "name": "Tax payable",
+      "type": "liability",
+      "role": "tax_payable"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "ret",
+      "code": "4015",
+      "name": "Sales returns",
+      "type": "income",
+      "role": "returns"
+    },
+    {
+      "id": "ship",
+      "code": "4020",
+      "name": "Shipping income",
+      "type": "income",
+      "role": "shipping"
+    },
+    {
+      "id": "cogs",
+      "code": "5100",
+      "name": "Cost of goods sold",
+      "type": "expense",
+      "role": "cogs"
+    }
+  ],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ar",
+        "code": "1100",
+        "name": "Receivable",
+        "type": "asset",
+        "role": "receivable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "Inventory",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-tax",
+        "code": "2200",
+        "name": "Tax payable",
+        "type": "liability",
+        "role": "tax_payable"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "Sales",
+        "type": "income",
+        "role": "revenue"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ret",
+        "code": "4015",
+        "name": "Sales returns",
+        "type": "income",
+        "role": "returns"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-ship",
+        "code": "4020",
+        "name": "Shipping income",
+        "type": "income",
+        "role": "shipping"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cogs",
+        "code": "5100",
+        "name": "Cost of goods sold",
+        "type": "expense",
+        "role": "cogs"
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed",
+        "cost": "0"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 1,
+      "company": "b",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed",
+        "cost": "0"
+      },
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "recalculate_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 2,
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed"
+      },
+      "posted": {
+        "l1": "0"
+      },
+      "today": {
+        "l1": "60.00"
+      },
+      "expect": {
+        "changed": true,
+        "total": "60.00"
+      }
+    },
+    {
+      "op": "recalculate_sale",
+      "kind": "sale",
+      "id": "1",
+      "revision": 2,
+      "company": "b",
+      "document": {
+        "date": "2026-01-10",
+        "total": "100.00",
+        "status": "completed"
+      },
+      "posted": {
+        "l1": "30.00"
+      },
+      "today": {
+        "l1": "60.00"
+      },
+      "expect": {
+        "changed": false,
+        "total": "30.00"
+      },
+      "result": {
+        "created": 1
+      }
+    }
+  ]
+}

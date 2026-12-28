@@ -16,6 +16,7 @@ require __DIR__ . '/../src/Cash.php';
 require __DIR__ . '/../src/Costing/MovingAverage.php';
 require __DIR__ . '/../src/Costing/Fifo.php';
 require __DIR__ . '/../src/Costing/BatchSerial.php';
+require __DIR__ . '/../src/Costing/PostedCost.php';
 require __DIR__ . '/../src/Costing/CostMethod.php';
 require __DIR__ . '/../src/Exchange.php';
 require __DIR__ . '/../src/CompanyBooks.php';

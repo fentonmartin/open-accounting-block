@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Posted-cost snapshot and recalculate: `Costing\\PostedCost::recalculate()` keeps each line at the cost it was posted at and fills only lines posted at zero; `Sale::recalculate()` syncs the document at its own date so the cost entry is reversed and reposted, and a second press changes nothing. Eight conformance cases (`check_recalculate`, `recalculate_sale`, one with two companies), a unit test. Features D3 and D4 are available.
+
 - Batch and serial cost: `Costing\BatchSerial::price()` prices a line at what its batches and serials cost, the rest at the product cost; lines not in the own unit keep the product cost; a serial counts once; serials on a return count only when they match the quantity. Ten conformance cases (`check_batch_serial`), a unit test. Feature D2 is available.
 
 - Cost method and FIFO cost: `Costing\Fifo` (layers per receipt; `receive()`, `remove()`, `take()` oldest first and records what it took, `release()`, `restore()` into the layers it came from; uncovered units at a fallback cost), and `Ledger::setCostMethod()` / `costMethod()` with `off`, `manual`, `average` (default) and `fifo`, per company. `off` leaves the cost entry out of sale and return entries and rewrites no history. 18 conformance cases (`check_fifo`, `set_cost_method`, `check_cost_method`).

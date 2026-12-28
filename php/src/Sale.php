@@ -97,6 +97,25 @@ final class Sale
         return [$date, $total, $tax, $ship];
     }
 
+    /**
+     * Recalculate the cost of a posted sale or return: lines posted at zero take today's cost, every other line keeps
+     * what it was posted at (see Costing\PostedCost), and the document is synced at its own date. The cost entry is
+     * reversed and reposted by the document layer; a second call finds nothing at zero and changes nothing.
+     * Pass the document as for entries() but without a cost; `kind` is "sale" or "sale_return".
+     *
+     * @param array<string,?string> $posted line id => posted cost
+     * @param array<string,string>  $today  line id => cost today
+     * @return array{result:array<string,int>,cost:array<string,mixed>}
+     */
+    public static function recalculate(Ledger|CompanyBooks $books, string $kind, string $id, int $revision, array $document, array $posted, array $today): array
+    {
+        $cost = \OpenAccountingBlock\Costing\PostedCost::recalculate($posted, $today);
+        $document['cost'] = $cost['total'];
+        $made = $kind === 'sale' ? self::entries($books, $document) : self::returnEntries($books, $document);
+        $result = $books->documents()->sync($kind === 'sale' ? 'sales' : 'sale_returns', $id, $revision, $made);
+        return ['result' => $result, 'cost' => $cost];
+    }
+
     /** The cost to move, in millionths: zero unless the status is the one that moves stock. */
     private static function cost(Ledger|CompanyBooks $books, array $doc, string $moving): int
     {

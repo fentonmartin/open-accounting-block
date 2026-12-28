@@ -1,0 +1,35 @@
+{
+  "id": "cost-recalculate-unknown-and-new-lines",
+  "title": "A line with no snapshot is kept; a new line takes today's cost",
+  "why": "Unknown is never guessed.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": null,
+        "b": "10.00"
+      },
+      "today": {
+        "a": "30.00",
+        "b": "99.00",
+        "c": "5.5"
+      },
+      "expect": {
+        "lines": {
+          "a": null,
+          "b": "10.00",
+          "c": "5.5"
+        },
+        "total": "15.50",
+        "filled": [
+          "c"
+        ],
+        "unknown": [
+          "a"
+        ],
+        "changed": true
+      }
+    }
+  ]
+}

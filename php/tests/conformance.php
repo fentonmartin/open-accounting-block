@@ -14,6 +14,7 @@ use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
+use OpenAccountingBlock\Costing\PostedCost;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
@@ -444,6 +445,25 @@ function run_case(array $c): void
                 case 'check_cost_method':
                     if ($sc->costMethod() !== $s['expect']) {
                         throw new RuntimeException('cost method is ' . $sc->costMethod() . ', expected ' . $s['expect']);
+                    }
+                    break;
+                case 'check_recalculate':
+                    $got = PostedCost::recalculate($s['posted'], $s['today']);
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException('recalculate gave ' . json_encode($got) . ', expected ' . json_encode($s['expect']));
+                    }
+                    break;
+                case 'recalculate_sale':
+                    $got = Sale::recalculate($sc, $s['kind'], $s['id'], $s['revision'], $s['document'], $s['posted'], $s['today']);
+                    foreach ($s['expect'] ?? [] as $k => $v) {
+                        if ($got['cost'][$k] !== $v) {
+                            throw new RuntimeException("recalculate $k: expected " . json_encode($v) . ', got ' . json_encode($got['cost'][$k]));
+                        }
+                    }
+                    foreach ($s['result'] ?? [] as $k => $v) {
+                        if (($got['result'][$k] ?? null) !== $v) {
+                            throw new RuntimeException("recalculate result $k: expected $v, got " . json_encode($got['result']));
+                        }
                     }
                     break;
                 case 'check_batch_serial':

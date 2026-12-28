@@ -1,0 +1,30 @@
+{
+  "id": "cost-recalculate-refuses-bad-amounts",
+  "title": "Negative and non-decimal costs are refused",
+  "why": "No float, no negative.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "-1"
+      },
+      "today": {
+        "a": "1"
+      },
+      "expect": {},
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_recalculate",
+      "posted": {
+        "a": "1"
+      },
+      "today": {
+        "a": "1e3"
+      },
+      "expect": {},
+      "error": "bad_amount"
+    }
+  ]
+}

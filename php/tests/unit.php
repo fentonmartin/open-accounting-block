@@ -7,6 +7,7 @@ require __DIR__ . '/bootstrap.php';
 use OpenAccountingBlock\Cash;
 use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
+use OpenAccountingBlock\Costing\PostedCost;
 use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
@@ -591,6 +592,13 @@ t('costing: batch and serial items', function () {
     // a return whose serials do not match its quantity keeps the product cost
     eq(BatchSerial::price('3', '150', [], [['id' => 'S1', 'cost' => '90']], true, true)['cost'], '450.0000');
     refuses('bad_amount', fn () => BatchSerial::price('1', '-1', [], []));
+});
+
+t('costing: posted-cost snapshot and recalculate', function () {
+    $r = PostedCost::recalculate(['a' => '50.00', 'b' => '0'], ['a' => '70.00', 'b' => '120.00']);
+    eq([$r['lines'], $r['total'], $r['filled']], [['a' => '50.00', 'b' => '120.00'], '170.00', ['b']]);
+    eq(PostedCost::recalculate($r['lines'], ['a' => '90.00', 'b' => '200.00'])['changed'], false);
+    refuses('bad_amount', fn () => PostedCost::recalculate(['a' => '-1'], ['a' => '1']));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
