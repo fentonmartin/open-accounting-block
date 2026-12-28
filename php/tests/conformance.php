@@ -12,6 +12,7 @@ use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Purchase;
 use OpenAccountingBlock\Sale;
 
@@ -423,6 +424,16 @@ function run_case(array $c): void
                     $gotU = $r['unmapped'] === null ? null : $r['unmapped']['columns'] + ['total' => $r['unmapped']['total']];
                     if ($gotU !== ($s['unmapped_line'] ?? null)) {
                         throw new RuntimeException('unmapped line ' . json_encode($gotU) . ' != ' . json_encode($s['unmapped_line'] ?? null));
+                    }
+                    break;
+                case 'check_cost':
+                    $got = match ($s['fn']) {
+                        'receive' => MovingAverage::receive($s['on_hand'], $s['cost'], $s['quantity'], $s['price'], $s['service'] ?? false),
+                        'revise' => MovingAverage::revise($s['on_hand'], $s['cost'], $s['remove'], $s['add']),
+                        'landed' => MovingAverage::landed($s['unit_cost'], $s['line_total'], $s['quantity'], $s['grand_total'], $s['line_totals']),
+                    };
+                    if ($got !== $s['expect']) {
+                        throw new RuntimeException("{$s['fn']} gave $got, expected {$s['expect']}");
                     }
                     break;
                 default:

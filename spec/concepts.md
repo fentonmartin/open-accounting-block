@@ -57,6 +57,8 @@ An automation switch turns all automatic posting on or off, and a baseline date 
 
 A sale's cost is the cost of the goods at the time of the sale. The posted entry is the snapshot: a later change of product cost never restates a sale already made. Cost methods: off, manual, moving average, FIFO. Batch and serial items cost what the batch or serial actually cost. Each posted line keeps the cost it was posted at, so a line posted at zero can be found and repaired alone.
 
+Moving average cost, with an example: 10 units on hand at 6000 and 10 more received at 8000 make the new cost 7000, that is (10 x 6000 + 10 x 8000) / 20. Stock below zero is not counted. A cost of zero means "not known yet", so the first priced receipt sets the cost instead of being averaged with nothing. A free line and a service change nothing. What counts as the price of a purchase line is its landed cost: the document's discount, tax and shipping shared over its lines in proportion to their value (10 units at 6000 plus 20000 shipping cost 8000 each). Editing or deleting a received purchase takes it out of the average and puts the edited one in, but only while its units are still in stock; once some are sold the mix cannot be undone and the cost stays. A cost keeps four decimals.
+
 ## 9. Tax
 
 On a sale the whole total first goes to revenue. A second entry then moves the tax to a tax-payable account and the shipping to its own account, so what remains in revenue is never negative. A return does the reverse. Which accounts, and whether prices include tax, is the accountant's call; the engine measures and posts.

@@ -1,0 +1,35 @@
+{
+  "id": "cost-average-keeps-four-decimals",
+  "title": "The cost keeps four decimals, half up",
+  "why": "The average is rounded once, to four decimals, half up.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "3",
+      "cost": "1",
+      "quantity": "1",
+      "price": "1.0002",
+      "expect": "1.0001"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "3",
+      "cost": "1",
+      "quantity": "1",
+      "price": "1.0001",
+      "expect": "1.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "1",
+      "cost": "1.00004",
+      "quantity": "0",
+      "price": "5",
+      "expect": "1.0000"
+    }
+  ]
+}

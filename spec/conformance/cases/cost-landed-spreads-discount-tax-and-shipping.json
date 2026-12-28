@@ -1,0 +1,70 @@
+{
+  "id": "cost-landed-spreads-discount-tax-and-shipping",
+  "title": "Landed cost shares the document extras across its lines",
+  "why": "What goes into the average is what the purchase really put into stock: 10 units at 6000 plus 20000 shipping cost 8000 each.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "landed",
+      "unit_cost": "6000",
+      "line_total": "60000",
+      "quantity": "10",
+      "grand_total": "80000",
+      "line_totals": [
+        "60000"
+      ],
+      "expect": "8000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "landed",
+      "unit_cost": "6000",
+      "line_total": "60000",
+      "quantity": "10",
+      "grand_total": "54000",
+      "line_totals": [
+        "60000"
+      ],
+      "expect": "5400.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "landed",
+      "unit_cost": "100",
+      "line_total": "100",
+      "quantity": "1",
+      "grand_total": "220",
+      "line_totals": [
+        "100",
+        "200"
+      ],
+      "expect": "73.3333"
+    },
+    {
+      "op": "check_cost",
+      "fn": "landed",
+      "unit_cost": "200",
+      "line_total": "200",
+      "quantity": "1",
+      "grand_total": "220",
+      "line_totals": [
+        "100",
+        "200"
+      ],
+      "expect": "146.6667"
+    },
+    {
+      "op": "check_cost",
+      "fn": "landed",
+      "unit_cost": "6000",
+      "line_total": "60000",
+      "quantity": "10",
+      "grand_total": "0",
+      "line_totals": [
+        "60000"
+      ],
+      "expect": "6000.0000"
+    }
+  ]
+}

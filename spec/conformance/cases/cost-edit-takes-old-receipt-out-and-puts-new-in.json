@@ -1,0 +1,60 @@
+{
+  "id": "cost-edit-takes-old-receipt-out-and-puts-new-in",
+  "title": "Editing a receipt replaces it in the average",
+  "why": "A wrong price is replaced by the right one; a delete only takes the receipt out.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "20",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [
+        {
+          "quantity": "10",
+          "price": "9000"
+        }
+      ],
+      "expect": "7500.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "20",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [],
+      "expect": "6000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "20",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "expect": "7000.0000"
+    }
+  ]
+}

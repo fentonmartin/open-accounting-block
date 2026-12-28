@@ -1,0 +1,51 @@
+{
+  "id": "cost-average-free-lines-and-services-change-nothing",
+  "title": "Free lines and services change nothing",
+  "why": "A free line, a line without quantity and a service never move the cost.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "10",
+      "cost": "6000",
+      "quantity": "10",
+      "price": "0",
+      "expect": "6000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "10",
+      "cost": "6000",
+      "quantity": "0",
+      "price": "8000",
+      "expect": "6000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "10",
+      "cost": "6000",
+      "quantity": "10",
+      "price": "8000",
+      "expect": "6000.0000",
+      "service": true
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "10",
+      "cost": "6000",
+      "remove": [],
+      "add": [
+        {
+          "quantity": "10",
+          "price": "8000",
+          "service": true
+        }
+      ],
+      "expect": "6000.0000"
+    }
+  ]
+}

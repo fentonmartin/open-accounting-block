@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Moving average cost: `Costing\MovingAverage` (`receive()`, `revise()`, `landed()`), pure arithmetic on decimal strings. New cost = (on hand x cost + received x price) / (on hand + received); negative stock is not counted, a zero cost is unknown so the first priced receipt sets it, free lines and services change nothing, landed cost shares discount, tax and shipping over the lines, and editing or deleting a receipt takes it out of the average only while its units are still in stock. Four decimals, half up; products of 64-bit amounts are never formed (exact bit-by-bit division). Ten conformance cases, op `check_cost`, a unit test. Feature D1 stays planned until the cost method switch (T10).
+
 - Cash adapter: `Cash::entries()` for expenses, deposits, opening balances, till float and transfers. A category account decides the other side (inactive: the role is used); an opening balance posts once per account; a transfer shows its difference as a gain or loss to new roles `transfer_gain` and `transfer_loss`. New document kind `openings`, `Ledger::accountInfo()`, ops `check_cash_entries` and `sync_cash`, seven conformance cases.
 - Payment adapter: `Payment::entries()` for the four payment kinds (customer payment, supplier payment, and the refund of each), with the paying account given as an input and split payments as `parts`; `Payment::documentKind()` gives each kind its own document kind, so edit reposts and delete reverses. New document kinds `purchase_payments`, `sale_return_payments`, `purchase_return_payments`. Five conformance cases and a unit test.
 

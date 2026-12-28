@@ -1,0 +1,26 @@
+{
+  "id": "cost-average-unknown-cost-first-receipt-sets-it",
+  "title": "A cost of zero means unknown",
+  "why": "The first priced receipt sets the cost outright instead of being averaged with nothing.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "5",
+      "cost": "0",
+      "quantity": "5",
+      "price": "8000",
+      "expect": "8000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "0",
+      "cost": "0",
+      "quantity": "3",
+      "price": "12.5",
+      "expect": "12.5000"
+    }
+  ]
+}

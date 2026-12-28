@@ -1,0 +1,26 @@
+{
+  "id": "cost-average-never-counts-negative-stock",
+  "title": "Negative stock is not counted",
+  "why": "Stock that was sold before it was received is not part of the mix.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "-3",
+      "cost": "6000",
+      "quantity": "10",
+      "price": "8000",
+      "expect": "8000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "-1000",
+      "cost": "1",
+      "quantity": "1",
+      "price": "3",
+      "expect": "3.0000"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cost-average-mixes-stock-and-receipt",
+  "title": "Moving average mixes the stock with the receipt",
+  "why": "10 units at 6000 plus 10 at 8000 cost 7000 each: the average follows what is on the shelf.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "10",
+      "cost": "6000",
+      "quantity": "10",
+      "price": "8000",
+      "expect": "7000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "30",
+      "cost": "10",
+      "quantity": "10",
+      "price": "20",
+      "expect": "12.5000"
+    }
+  ]
+}

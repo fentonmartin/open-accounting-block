@@ -1,0 +1,34 @@
+{
+  "id": "cost-average-lines-of-one-receipt-in-turn",
+  "title": "Several prices in one receipt are averaged one after another",
+  "why": "Four units bought at four prices into empty stock cost 13000 each, so selling all four takes out exactly what they cost.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "0",
+      "cost": "0",
+      "remove": [],
+      "add": [
+        {
+          "quantity": "1",
+          "price": "10000"
+        },
+        {
+          "quantity": "1",
+          "price": "12000"
+        },
+        {
+          "quantity": "1",
+          "price": "14000"
+        },
+        {
+          "quantity": "1",
+          "price": "16000"
+        }
+      ],
+      "expect": "13000.0000"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "cost-refuses-amounts-that-are-not-decimal-strings",
+  "title": "Costs and quantities are decimal strings",
+  "why": "No floats and no guessing: anything else is refused.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "1",
+      "cost": "1",
+      "quantity": "abc",
+      "price": "1",
+      "expect": "0",
+      "error": "bad_amount"
+    },
+    {
+      "op": "check_cost",
+      "fn": "receive",
+      "on_hand": "1",
+      "cost": "1.1234567",
+      "quantity": "1",
+      "price": "1",
+      "expect": "0",
+      "error": "bad_amount"
+    }
+  ]
+}

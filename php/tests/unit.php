@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Costing\MovingAverage;
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Money;
@@ -548,6 +549,20 @@ t('cash: expense, opening once, transfer difference', function () {
     $tb = array_column($l->trialBalance()['rows'], 'balance', 'code');
     eq([$tb['1020'], $tb['1010'], $tb['6100'], $tb['6950'], $tb['3000']], ['50.00', '9.50', '40.00', '0.50', '-100.00']);
     refuses('bad_amount', fn () => Cash::entries($l, 'expense', ['amount' => '-1'] + $ex));
+});
+
+t('costing: moving average, landed cost, edit of a receipt', function () {
+    // 10 on hand at 6000, 10 received at 8000 -> 7000
+    eq(MovingAverage::receive('10', '6000', '10', '8000'), '7000.0000');
+    // 10 units at 6000 and 20000 shipping: the purchase puts 8000 a unit into stock
+    $landed = MovingAverage::landed('6000', '60000', '10', '80000', ['60000']);
+    eq($landed, '8000.0000');
+    eq(MovingAverage::receive('10', '6000', '10', $landed), '7000.0000');
+    // the receipt is edited from 8000 to 9000 while all its units are still in stock
+    eq(MovingAverage::revise('20', '7000', [['quantity' => '10', 'price' => '8000']], [['quantity' => '10', 'price' => '9000']]), '7500.0000');
+    // big amounts do not wrap around
+    eq(MovingAverage::landed('1', '9000000000', '3', '9000000000', ['9000000000']), '3000000000.0000');
+    refuses('bad_amount', fn () => MovingAverage::receive('1', '1', 'x', '1'));
 });
 
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
