@@ -1,0 +1,210 @@
+{
+  "id": "mapping-many-to-one",
+  "title": "Many company accounts map to one group account",
+  "why": "Two companies call their cash differently; the group sees one cash line.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-bank",
+        "code": "1020",
+        "name": "1020",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G-1000",
+        "name": "G-1000",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G-4000",
+        "name": "G-4000",
+        "type": "income"
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "s1",
+        "date": "2026-01-05",
+        "lines": [
+          {
+            "account": "a-cash",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "s2",
+        "date": "2026-01-06",
+        "lines": [
+          {
+            "account": "a-bank",
+            "debit": "50.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "50.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "s3",
+        "date": "2026-01-07",
+        "lines": [
+          {
+            "account": "b-cash",
+            "debit": "70.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "70.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "G-1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-bank",
+      "group": "G-1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-cash",
+      "group": "G-1000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "G-4000"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "b-rev",
+      "group": "G-4000"
+    },
+    {
+      "op": "check_group_balances",
+      "scheme": "group",
+      "companies": [
+        "co-a",
+        "co-b"
+      ],
+      "balances": {
+        "G-1000": "220.00",
+        "G-4000": "-220.00"
+      },
+      "unmapped": "0.00"
+    },
+    {
+      "op": "check_group_balances",
+      "scheme": "group",
+      "companies": [
+        "co-b"
+      ],
+      "balances": {
+        "G-1000": "70.00",
+        "G-4000": "-70.00"
+      },
+      "unmapped": "0.00"
+    }
+  ]
+}

@@ -48,7 +48,7 @@ function run_case(array $c): void
         $label = "step $i ({$s['op']})";
         $want = $s['error'] ?? null;
         try {
-            $sc = isset($s['company']) ? $l->company($s['company']) : $l;
+            $sc = isset($s['company']) && $s['op'] !== 'map_account' ? $l->company($s['company']) : $l;
             switch ($s['op']) {
                 case 'record':
                     $r = $sc->record($s['entry']);
@@ -187,6 +187,31 @@ function run_case(array $c): void
                         if ($v !== 'unchanged') {
                             throw new RuntimeException("second import of $k gave $v");
                         }
+                    }
+                    break;
+                case 'add_group_account':
+                    $l->addGroupAccount($s['group_def']);
+                    break;
+                case 'map_account':
+                    $l->mapAccount($s['scheme'], $s['company'], $s['account'], $s['group']);
+                    break;
+                case 'check_unmapped':
+                    $got = array_map(fn ($r) => ['company' => $r['company'], 'code' => $r['code'], 'balance' => $r['balance']], $l->unmapped($s['scheme'], $s['companies']));
+                    if ($got !== $s['rows']) {
+                        throw new RuntimeException('unmapped ' . json_encode($got) . ' != ' . json_encode($s['rows']));
+                    }
+                    break;
+                case 'check_group_balances':
+                    $r = $l->groupBalances($s['scheme'], $s['companies'], $s['as_of'] ?? null);
+                    $gotRows = [];
+                    foreach ($r['rows'] as $row) {
+                        $gotRows[$row['code']] = $row['balance'];
+                    }
+                    $wantRows = $s['balances'];
+                    ksort($gotRows);
+                    ksort($wantRows);
+                    if ($gotRows !== $wantRows || $r['unmapped'] !== $s['unmapped']) {
+                        throw new RuntimeException('group balances ' . json_encode($gotRows) . ' unmapped ' . $r['unmapped'] . ' != ' . json_encode($wantRows) . ' ' . $s['unmapped']);
                     }
                     break;
                 default:

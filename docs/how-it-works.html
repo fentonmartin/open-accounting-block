@@ -99,6 +99,8 @@ r1   2026-01-20  Debit Cash 1,500.00           Credit Rent Expense 1,500.00   re
 
 <h2>Several companies in one ledger</h2>
 <p>Say two shops share one installation. Both have an account <code>1010 Cash</code>, and both post a sale called <code>sale:1:1</code>. That is fine: each company has its own accounts, its own roles and its own keys, and each balances by itself. An entry never mixes two companies; naming another company's account is refused. A ledger that never adds a company has one, called <code>default</code>, and works as before. Combined reports across companies are planned.</p>
+<h2>One chart for the whole group</h2>
+<p>Shop A calls its till <code>1010 Cash</code> and shop B calls its bank <code>1100 Bank</code>. The owner wants one line, <code>G-1000 Cash and bank</code>. A group chart holds that line, and a mapping says which company accounts belong to it. Many accounts can share one line, but only of the same type: an expense never maps to an asset. You can keep several mappings side by side, for example one for the group and one for a tax form. A coverage list shows accounts that have money in them but no mapping yet. Changing a mapping changes how reports group the numbers; it never touches an entry.</p>
 
 <h2>The same entry never posts twice</h2>
 <p>Every entry carries a <b>key</b> built from where it came from, such as <code>sale:1042:1</code>. Recording the same key again with the same content does nothing. A draft with that key is replaced. A <em>posted</em> entry with that key and different content is a conflict: it is refused and reported, never merged. This makes retries, imports and sync safe to repeat.</p>

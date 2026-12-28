@@ -1,0 +1,148 @@
+{
+  "id": "mapping-refusals",
+  "title": "A mapping must be the same type and point at real things",
+  "why": "An expense never maps to an asset; unknown names are refused, not guessed.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-bank",
+        "code": "1020",
+        "name": "1020",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G-1000",
+        "name": "G-1000",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-rev",
+      "group": "G-1000",
+      "error": "map_type_mismatch"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "a-cash",
+      "group": "G-9999",
+      "error": "unknown_group_account"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-a",
+      "account": "nope",
+      "group": "G-1000",
+      "error": "unknown_account"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-b",
+      "account": "a-cash",
+      "group": "G-1000",
+      "error": "unknown_account"
+    },
+    {
+      "op": "map_account",
+      "scheme": "group",
+      "company": "co-zz",
+      "account": "a-cash",
+      "group": "G-1000",
+      "error": "unknown_company"
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G-1000",
+        "name": "again",
+        "type": "asset"
+      },
+      "error": "duplicate_account"
+    },
+    {
+      "op": "add_group_account",
+      "group_def": {
+        "code": "G-1",
+        "name": "x",
+        "type": "bogus"
+      },
+      "error": "bad_group_account"
+    },
+    {
+      "op": "check_unmapped",
+      "scheme": "group",
+      "companies": [
+        "co-a"
+      ],
+      "rows": []
+    }
+  ]
+}

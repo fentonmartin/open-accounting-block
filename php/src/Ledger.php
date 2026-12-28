@@ -27,6 +27,7 @@ final class Ledger
 
     private PDO $db;
     private PostingPolicy $policy;
+    private ChartMaps $maps;
     private string $company = Companies::DEFAULT_ID;
 
     public function __construct(string $dsn = 'sqlite::memory:')
@@ -36,6 +37,7 @@ final class Ledger
         $this->db->exec('PRAGMA foreign_keys = ON');
         Companies::install($this->db);
         $this->policy = new PostingPolicy($this->db);
+        $this->maps = new ChartMaps($this->db);
     }
 
     // ------------------------------------------------------------------ companies
@@ -62,6 +64,38 @@ final class Ledger
         $scoped->company = $id;
         $scoped->policy = new PostingPolicy($this->db, $id);
         return new CompanyBooks($scoped, $id);
+    }
+
+    // ------------------------------------------------------------------ group chart and mapping
+
+    /** Add an account to the group chart: ['code' => 'G-1000', 'name' => 'Cash', 'type' => 'asset']. The group chart belongs to the installation. */
+    public function addGroupAccount(array $account): string
+    {
+        return $this->maps->addGroupAccount($account);
+    }
+
+    /** @return array<int,array{code:string,name:string,type:string}> */
+    public function groupAccounts(): array
+    {
+        return $this->maps->groupAccounts();
+    }
+
+    /** Map (or remap) a company account to a group account in a named scheme. Same type only. Never changes an entry. */
+    public function mapAccount(string $scheme, string $company, string $accountId, string $groupCode): void
+    {
+        $this->maps->map($scheme, $company, $accountId, $groupCode);
+    }
+
+    /** Coverage: accounts of the chosen companies that carry a posted balance but have no mapping in the scheme. */
+    public function unmapped(string $scheme, array $companies): array
+    {
+        return $this->maps->unmapped($scheme, $companies);
+    }
+
+    /** Posted balances of the chosen companies, summed by group account in a scheme; 'unmapped' is the net of the rest. */
+    public function groupBalances(string $scheme, array $companies, ?string $asOf = null): array
+    {
+        return $this->maps->groupBalances($scheme, $companies, $asOf);
     }
 
     // ------------------------------------------------------------------ posting modes

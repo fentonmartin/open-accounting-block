@@ -126,7 +126,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 ## How it is organised
 
 ```
-php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), LedgerException.php
+php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), LedgerException.php
 php/tests/             unit.php, conformance.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)

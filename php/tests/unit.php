@@ -270,5 +270,22 @@ t('docs: companies keep separate books in one ledger', function () {
     refuses('bad_company', fn () => $ledger->addCompany(['name' => 'No id']));
 });
 
+t('docs: group chart and mapping', function () {
+    $ledger = new Ledger();
+    $ledger->addCompany(['id' => 'co-a', 'name' => 'Company A', 'currency' => 'IDR']);
+    $a = $ledger->company('co-a');
+    $a->addAccount(['id' => 'a-cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+    $a->addAccount(['id' => 'a-rev', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $a->record(['key' => 'sale:1:1', 'date' => '2026-02-01', 'lines' => [['account' => 'a-cash', 'debit' => '10.00', 'credit' => '0'], ['account' => 'a-rev', 'debit' => '0', 'credit' => '10.00']]]);
+    $ledger->addGroupAccount(['code' => 'G-1000', 'name' => 'Cash', 'type' => 'asset']);
+    $ledger->mapAccount('group', 'co-a', 'a-cash', 'G-1000');
+    refuses('map_type_mismatch', fn () => $ledger->mapAccount('group', 'co-a', 'a-rev', 'G-1000'));
+    $rows = $ledger->unmapped('group', ['co-a']);
+    eq(count($rows), 1);
+    eq($rows[0]['code'], '4010');
+    eq($rows[0]['balance'], '-10.00');
+    eq($ledger->groupBalances('group', ['co-a'])['rows'][0]['balance'], '10.00');
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);
