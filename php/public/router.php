@@ -26,7 +26,7 @@ if (in_array($path, ['/index.html', '/app.js', '/app.css', '/lang/en.json', '/la
     readfile(__DIR__ . $path);
     return true;
 }
-if ($path === '/api.php' || $path === '/sync.php') {
+if ($path === '/api.php' || $path === '/write.php' || $path === '/sync.php') {
     return false; // let the server run the script
 }
 http_response_code(404);

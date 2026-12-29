@@ -197,6 +197,43 @@ t('the sync handler works with a company set (OAB_SYNC_COMPANY)', function () us
     eq(array_column($r['json']['accounts'], 'id'), ['b-cash']);
 });
 
+[$wsrv, $wport] = serve($file, ['OAB_API_WRITE_TOKEN' => 'w-secret', 'OAB_API_DB' => $file]);
+$wauth = ['Authorization: Bearer w-secret', 'Content-Type: application/json'];
+function post(int $port, array $headers, array $body): array
+{
+    return get($port, '/write.php', $headers, 'POST', json_encode($body));
+}
+
+t('write side: off without its own token, and the read token does not open it', function () use ($offPort, $wport, $auth) {
+    eq(post($offPort, ['Authorization: Bearer x'], ['op' => 'post_draft'])['json']['error'], 'write_off');
+    $r = post($wport, $auth, ['op' => 'post_draft', 'id' => 'x']);
+    eq([$r['status'], $r['json']['error']], [401, 'bad_token']);
+    eq(get($wport, '/write.php', ['Authorization: Bearer w-secret'])['status'], 405);
+});
+
+t('write side: draft, post, reverse (reason required), amend (reason kept), two companies', function () use ($wport, $wauth, $port, $auth) {
+    $lines = fn ($a) => [['account' => 'cash', 'debit' => $a, 'credit' => '0'], ['account' => 'rev', 'debit' => '0', 'credit' => $a]];
+    $d = post($wport, $wauth, ['op' => 'save_draft', 'entry' => ['date' => '2026-02-01', 'memo' => 'd', 'status' => 'posted', 'lines' => $lines('5.00')]]);
+    eq($d['status'], 200, $d['body']);
+    $id = $d['json']['id'];
+    eq(get($port, "/api.php?op=entry&id=$id", $auth)['json']['status'], 'draft', 'saved as a draft even if posted was asked');
+    eq(post($wport, $wauth, ['op' => 'post_draft', 'id' => $id])['json']['status'], 'posted');
+    eq(get($port, "/api.php?op=entry&id=$id", $auth)['json']['status'], 'posted');
+    $r = post($wport, $wauth, ['op' => 'reverse', 'id' => $id]);
+    eq([$r['status'], $r['json']['error']], [400, 'reason_required']);
+    $a = post($wport, $wauth, ['op' => 'amend', 'id' => $id, 'reason' => 'typo', 'entry' => ['date' => '2026-02-01', 'memo' => 'fixed', 'lines' => $lines('6.00')]]);
+    eq($a['status'], 200, $a['body']);
+    eq(get($port, '/api.php?op=entry&id=' . $a['json']['id'], $auth)['json']['amend_reason'], 'typo');
+    $r = post($wport, $wauth, ['op' => 'amend', 'id' => $id, 'reason' => '', 'entry' => ['lines' => []]]);
+    eq($r['json']['error'], 'reason_required');
+    $other = post($wport, $wauth, ['op' => 'post_draft', 'id' => $id, 'company' => 'co-b']);
+    eq($other['json']['error'], 'unknown_entry', 'another company cannot touch it');
+    $dd = post($wport, $wauth, ['op' => 'save_draft', 'entry' => ['date' => '2026-02-02', 'lines' => $lines('1.00')]])['json']['id'];
+    eq(post($wport, $wauth, ['op' => 'discard_draft', 'id' => $dd])['json']['discarded'], true);
+    eq(post($wport, $wauth, ['op' => 'nope'])['status'], 404);
+});
+
+proc_terminate($wsrv);
 proc_terminate($srv);
 proc_terminate($off);
 @unlink($file);
