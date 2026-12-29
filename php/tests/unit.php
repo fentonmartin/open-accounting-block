@@ -1001,5 +1001,52 @@ t('storage: the MySQL driver rewrites the engine statements (text check, no serv
     ok(str_contains($j, 'seq BIGINT AUTO_INCREMENT PRIMARY KEY') && str_contains($j, '`key` VARCHAR(191) NOT NULL'));
 });
 
+require __DIR__ . '/../laravel/src/DocumentEvent.php';
+require __DIR__ . '/../laravel/src/DocumentListener.php';
+
+/** A stand-in for a host event: no framework needed. */
+final class StubDocumentEvent implements \OpenAccountingBlock\Laravel\DocumentEvent
+{
+    public function __construct(private string $id, private int $rev, private string $amount, private bool $gone = false, private ?string $co = null, private ?string $prefix = null)
+    {
+    }
+    public function kind(): string { return 'sales'; }
+    public function id(): string { return $this->id; }
+    public function revision(): int { return $this->rev; }
+    public function deleted(): bool { return $this->gone; }
+    public function company(): ?string { return $this->co; }
+    public function entries(): array
+    {
+        $a = $this->amount;
+        $p = $this->prefix ?? ($this->co === null ? '' : $this->co . '-');
+        return [['date' => '2026-01-05', 'lines' => [['account' => $p . 'cash', 'debit' => $a, 'credit' => '0'], ['account' => $p . 'rev', 'debit' => '0', 'credit' => $a]]]];
+    }
+}
+
+t('laravel adapter: events reach Documents::sync, repeats change nothing, delete takes back, companies stay apart', function () {
+    $ledger = new Ledger();
+    $ledger->addAccount(['id' => 'cash', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset']);
+    $ledger->addAccount(['id' => 'rev', 'code' => '4010', 'name' => 'Sales', 'type' => 'income']);
+    $ledger->addCompany(['id' => 'co-b', 'name' => 'B', 'currency' => 'IDR']);
+    $b = $ledger->company('co-b');
+    $b->addAccount(['id' => 'co-b-cash', 'code' => '1011', 'name' => 'Cash', 'type' => 'asset']);
+    $b->addAccount(['id' => 'co-b-rev', 'code' => '4011', 'name' => 'Sales', 'type' => 'income']);
+    $listener = new \OpenAccountingBlock\Laravel\DocumentListener($ledger);
+    eq($listener->handle(new StubDocumentEvent('S-1', 1, '100.00'))['created'], 1);
+    eq($listener->handle(new StubDocumentEvent('S-1', 1, '100.00'))['unchanged'], 1);
+    eq($listener->handle(new StubDocumentEvent('S-1', 2, '120.00'))['reposted'], 1);
+    eq($listener->handle(new StubDocumentEvent('S-1', 2, '120.00'))['unchanged'], 1);
+    eq($ledger->trialBalance()['rows'][0]['balance'], '120.00');
+    $listener->handle(new StubDocumentEvent('S-1', 1, '70.00', false, 'co-b'));
+    eq($ledger->trialBalance()['rows'][0]['balance'], '120.00', 'default company untouched by the other');
+    eq($b->trialBalance()['rows'][0]['balance'], '70.00');
+    eq($listener->handle(new StubDocumentEvent('S-1', 3, '0', true))['reversed'], 1);
+    eq($ledger->trialBalance()['rows'][0]['balance'], '0.00');
+    $named = new \OpenAccountingBlock\Laravel\DocumentListener($ledger, 'co-b');
+    $named->handle(new StubDocumentEvent('S-2', 1, '5.00', false, null, 'co-b-'));
+    eq($b->trialBalance()['rows'][0]['balance'], '75.00', 'configured default company');
+    refuses('unknown_company', fn () => $listener->handle(new StubDocumentEvent('S-9', 1, '5.00', false, 'nope')));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

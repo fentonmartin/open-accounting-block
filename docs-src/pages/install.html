@@ -62,11 +62,26 @@ print_r($ledger-&gt;trialBalance());
     <tr><td>Your own computer</td><td>Unpack the folder, start the built-in server, open the page</td><td>PHP 8.1 or newer, SQLite</td></tr>
     <tr><td>Shared hosting (cPanel and similar)</td><td>Upload the folder, point the document root at its public directory, keep the data file outside it</td><td>PHP 8.1 or newer, SQLite extension</td></tr>
     <tr><td>A VPS or a container</td><td>The same folder. An optional container file will be provided</td><td>PHP 8.1 or newer</td></tr>
-    <tr><td>Inside a Laravel application</td><td>A package and a thin adapter that sends the host's events to the ledger</td><td>An existing Laravel app</td></tr>
+    <tr><td>Inside a Laravel application</td><td>A small package and adapter in <code>php/laravel/</code> that sends the host's events to the ledger (see below)</td><td>An existing Laravel app</td></tr>
   </tbody>
 </table></div>
 <div class="prose">
 <p>The runtime is a design choice, not a dependency of the format. The exchange format and the checker do not depend on it, so a file made by any implementation can be checked today.</p>
+
+<h2>Inside a Laravel application</h2>
+<p>The folder <code>php/laravel/</code> is a small package. It does one thing: when your application says "this sale was saved" or "this sale was deleted", it hands that to the ledger. It knows nothing about your tables.</p>
+<p>You write one class per kind of document that implements <code>DocumentEvent</code>. It answers six questions: the kind, the id, the revision, whether the document was deleted, which company owns it, and the entries the document should have now (build them with the adapters such as <code>Sale::entries()</code>).</p>
+<pre><code>final class SaleSaved implements OpenAccountingBlock\Laravel\DocumentEvent
+{
+    public function kind(): string { return 'sales'; }
+    public function id(): string { return (string) $this-&gt;sale-&gt;id; }
+    public function revision(): int { return $this-&gt;sale-&gt;revision; }
+    public function deleted(): bool { return false; }
+    public function company(): ?string { return null; }   // null = the company set in config
+    public function entries(): array { /* the entries of this sale */ }
+}</code></pre>
+<p>Then list the event class in <code>config/ledger.php</code> under <code>events</code>. The service provider (found by package discovery) binds one ledger from the <code>dsn</code> setting and registers <code>DocumentListener</code> for each listed event. Saving the same event twice changes nothing; a refusal from the ledger is raised to your code, so you can retry it from a queue.</p>
+<p>The listener is plain PHP and is tested without Laravel by a stand-in event (see <code>php/tests/unit.php</code>). The service provider needs <code>illuminate/support</code> and has not been run inside a Laravel application yet; <code>composer validate</code> was not run because Composer is not part of this repository's checks. The package JSON is checked by a test.</p>
 
 <h2>Using MySQL or MariaDB instead of SQLite</h2>
 <p>SQLite needs nothing and is the default. If your host gives you a MySQL or MariaDB database and no SQLite, pass a <code>mysql:</code> address instead of a file. The ledger then keeps the same data in that database.</p>

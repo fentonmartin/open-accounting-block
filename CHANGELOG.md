@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Laravel adapter: `php/laravel/` is a thin generic package (`composer.json`, `LedgerServiceProvider`, `config/ledger.php`, the `DocumentEvent` contract and `DocumentListener`) that forwards a host's document events to `Documents::sync()` or `Documents::delete()`, per company. No host schema. The listener is tested without Laravel by a stub event; the provider has not been run inside Laravel and `composer validate` was not run. Install page explains the integration.
+
 - Storage drivers: `Ledger` now takes a SQLite DSN or a `Storage\Driver`. New `php/src/Storage/` with the driver interface, `SqliteDriver` (default, unchanged behaviour), `MysqlDriver` (rewrites upserts, ignore-inserts, reserved words, column types and foreign keys for MySQL/MariaDB) and a `Connection` that passes each statement through its driver. The conformance suite runs on SQLite always and on MySQL when `OAB_MYSQL_DSN` is set. The MySQL driver is NOT yet run against a live server; its statement rewrites are covered by unit tests. Install page explains shared hosting use.
 
 - Conformance host runner: `spec/conformance/host-runner/HostRunner.php` is a reference runner that takes one callable per operation, runs the document suite (46 cases built only from sale, purchase, payment, cash and document operations) and reports differences per case; `php/tests/host-runner.php` wires it to the engine and passes, and a deliberately wrong host is caught. New guide `spec/conformance/HOST-RUNNER.md` and site page Conformance. Feature L5 is available.

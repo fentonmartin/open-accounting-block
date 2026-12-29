@@ -54,3 +54,18 @@ test('host runner skeleton: the document suite passes against the engine and a w
   assert.match(bad.stdout, /FAIL document-sync/);
   assert.match(bad.stdout, /count created: expected/);
 });
+
+test('laravel adapter: composer.json is valid, generic and points at real files', async () => {
+  const { readFile, access } = await import('node:fs/promises');
+  const c = JSON.parse(await readFile(join(ROOT, 'php', 'laravel', 'composer.json'), 'utf8'));
+  assert.match(c.name, /^[a-z0-9-]+\/[a-z0-9-]+$/);
+  assert.equal(c.license, 'MIT');
+  assert.ok(c.require.php);
+  for (const [ns, dir] of Object.entries(c.autoload['psr-4'])) {
+    assert.ok(ns.endsWith('\\'));
+    await access(join(ROOT, 'php', 'laravel', dir));
+  }
+  for (const p of c.extra.laravel.providers) {
+    await access(join(ROOT, 'php', 'laravel', 'src', p.split('\\').pop() + '.php'));
+  }
+});
