@@ -274,6 +274,7 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
 <li>Storage is SQLite by default. MySQL and MariaDB are optional through a storage driver (see Storage drivers below); that driver is written to the same behaviour but has not been run against a live server yet.</li>
 <li>An amount must fit a 64-bit integer of millionths: up to 9,223,372,036,854.775807.</li>
 <li>There is no user or permission model in the engine. The application around it decides who may call what.</li>
+<li>The agent tools (<code>AgentTools</code>, started by <code>php/bin/oab-tools</code>) offer no way to post, approve, reverse, amend or delete; see <a href="ai.html#tools">AI pack</a>.</li>
 <li>The engine does not post for documents (expense, deposit, transfer) yet. Those adapters are planned.</li>
 </ul>
 </div></section>

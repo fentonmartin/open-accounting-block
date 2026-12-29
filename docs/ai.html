@@ -59,7 +59,7 @@
 <li><b>Give it your ledger and a task.</b> Attach your exchange file, pick a <a href="#prompts">prompt</a>, fill the square brackets, and send.</li>
 <li><b>Check, then post.</b> Run <code>node cli/oab.mjs validate proposed.json</code> on what it returns. A person reads the entries and posts them. The assistant never does.</li>
 </ol>
-<p>This works today with the exchange file. The planned agent tools will let an assistant read the live ledger and propose through an approval queue, with the same rules.</p>
+<p>This works today with the exchange file. The <a href="#tools">agent tools</a> let an assistant read the live ledger and propose through the approval queue, with the same rules.</p>
 
 <h2>Why drafts only</h2>
 <p>An assistant is fast and sometimes wrong in a confident way. In accounting, a wrong posted entry is a wrong report that nobody notices. Drafts sit outside every report until a person posts them, and every entry carries its source line and an idempotency key, so a rerun never doubles anything and a guess is marked CHECK instead of hidden.</p>
@@ -293,9 +293,38 @@ For each, give the amount it explains. If there is a remainder, say so and do no
 </div>
 </section>
 
-<section class="sec wrap"><div class="prose">
-<h2>Planned: agent tools and approval queue</h2>
-<p>An assistant will be able to call read tools (accounts, trial balance, health) and one write tool, <code>propose_entry</code>. A proposal enters a queue with the states pending, approved, executed, failed, rejected and expired. A person with approval rights decides. The preview a person reads is built by the engine from the validated input, never written by the model. The same key and content returns the same proposal, and the same key with other content is refused. None of this is built yet.</p>
+<section class="sec wrap" id="tools"><div class="prose">
+<h2>Agent tools over stdio</h2>
+<p>An assistant can read the live ledger instead of a pasted file. <code>php/bin/oab-tools</code> is a small program that speaks JSON-RPC over stdio in the Model Context Protocol shape: one JSON message per line in, one per line out. It has five tools:</p>
+<ul>
+<li><code>list_accounts</code>: the chart of accounts.</li>
+<li><code>trial_balance</code>: balances of posted entries, optionally up to a date (<code>as_of</code>).</li>
+<li><code>health</code>: the ledger health findings.</li>
+<li><code>get_entry</code>: one entry by <code>id</code> or <code>key</code>.</li>
+<li><code>propose_entry</code>: a suggested entry (<code>key</code>, <code>date</code>, <code>lines</code>, optional <code>memo</code>). It goes to the approval queue as pending. Nothing is booked until a person approves it.</li>
+</ul>
+<p>There is no tool that posts, approves, reverses, amends or deletes. A tool name outside the list is refused, and a test proves that no call changes the books. A refusal by the engine comes back as a tool result with <code>isError</code> true and the engine's code, for example <code>unbalanced</code>. Schemas and an example session are in <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/agent-tools.md">spec/agent-tools.md</a>.</p>
+<h3>Install in Hermes</h3>
+<p>Add a stdio server to the Hermes config (<code>mcp_servers</code>):</p>
+<pre><code>mcp_servers:
+  ledger:
+    command: php
+    args: ["/path/to/open-accounting-block/php/bin/oab-tools"]
+    env:
+      OAB_TOOLS_DB: /path/to/ledger.sqlite</code></pre>
+<h3>Install in another client</h3>
+<p>Most desktop clients take the same three facts, command, arguments and environment, in a JSON file:</p>
+<pre><code>{
+  "mcpServers": {
+    "ledger": {
+      "command": "php",
+      "args": ["/path/to/open-accounting-block/php/bin/oab-tools"],
+      "env": { "OAB_TOOLS_DB": "/path/to/ledger.sqlite" }
+    }
+  }
+}</code></pre>
+<p>Set <code>OAB_TOOLS_COMPANY</code> to bind the tools to one company of a multi-company ledger; without it they use the default company. Config key names differ between clients: check yours. These snippets have not been run inside those clients here. The protocol itself is tested by a script that starts the program and talks to it.</p>
+<p>The same rules apply as in the contract: what the assistant proposes is a draft. A person decides.</p>
 </div></section>
 
 </main>

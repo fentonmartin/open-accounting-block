@@ -136,7 +136,7 @@ Built to be driven by an assistant, safely.
 | N2 | Prompt pack | available | Copy-ready prompts: set up a chart, draft entries from a bank statement, explain a health report, close a month, reconcile, migrate, export, report an issue. | So nobody has to learn prompt writing to use the ledger. |
 | N3 | Hermes skill | available | A ready skill file for Hermes that loads the contract and the prompts. | One copy and the agent knows the ledger. |
 | N4 | Approval queue | available | An assistant proposes; a person approves. States pending, approved, executed, failed, rejected, expired. Same key and content returns the same proposal. | Nothing that moves money happens before a person decides. |
-| N5 | Agent tools | planned | Read tools (accounts, trial balance, health) and a propose tool, over a standard tool protocol. | Assistants work on live data, not pasted files. |
+| N5 | Agent tools | available | Read tools (accounts, trial balance, health) and a propose tool, over a standard tool protocol. | Assistants work on live data, not pasted files. |
 
 ## Multi-company
 

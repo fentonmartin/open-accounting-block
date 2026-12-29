@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Agent tools over stdio (Model Context Protocol shape, one JSON message per line). See docs: ai page and spec/agent-tools.md.
+//   OAB_TOOLS_DB       path of the SQLite file that holds the ledger (required; the file is created if missing)
+//   OAB_TOOLS_COMPANY  company id (default: the default company)
+// Reads only, plus propose_entry which goes to the approval queue. Nothing here can post, reverse or delete.
+
+require __DIR__ . '/../tests/bootstrap.php';
+
+use OpenAccountingBlock\AgentTools;
+use OpenAccountingBlock\Ledger;
+
+$db = getenv('OAB_TOOLS_DB');
+if ($db === false || $db === '') {
+    fwrite(STDERR, "oab-tools: set OAB_TOOLS_DB to the path of the ledger SQLite file\n");
+    exit(2);
+}
+$ledger = new Ledger('sqlite:' . $db);
+$books = getenv('OAB_TOOLS_COMPANY') ? $ledger->company((string) getenv('OAB_TOOLS_COMPANY')) : $ledger;
+$pkg = json_decode((string) @file_get_contents(__DIR__ . '/../../package.json'), true);
+(new AgentTools($books, is_array($pkg) ? (string) ($pkg['version'] ?? '0') : '0'))->serve(STDIN, STDOUT);

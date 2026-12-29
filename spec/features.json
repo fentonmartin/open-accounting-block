@@ -510,7 +510,8 @@
         "name": "Agent tools",
         "what": "Read tools (accounts, trial balance, health) and a propose tool, over a standard tool protocol.",
         "why": "Assistants work on live data, not pasted files.",
-        "status": "planned"
+        "status": "available",
+        "proof": "php/tests/tools.php"
       }
     ]
   },
