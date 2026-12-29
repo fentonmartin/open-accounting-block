@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace OpenAccountingBlock;
 
+use OpenAccountingBlock\Storage\Driver;
+use OpenAccountingBlock\Storage\Storage;
 use PDO;
 
 /**
  * The core ledger (stage 1): accounts, roles, journal entries, drafts, posting, reversal, amendment, idempotency by key,
- * trial balance, and the exchange format in and out. One SQLite file, no dependencies beyond PHP's PDO.
+ * trial balance, and the exchange format in and out. One SQLite file by default, MySQL/MariaDB optional (see Storage\Driver), no dependencies beyond PHP's PDO.
  *
  * Rules are those of spec/concepts.md. A posted entry is never edited or deleted. Every refusal is a LedgerException
  * whose errorCode is shared with the conformance cases in spec/conformance/.
@@ -36,11 +38,10 @@ final class Ledger
     private Rates $rates;
     private string $company = Companies::DEFAULT_ID;
 
-    public function __construct(string $dsn = 'sqlite::memory:')
+    /** @param string|Driver $store a SQLite DSN (default: memory), a 'mysql:' DSN, or a ready Driver */
+    public function __construct(string|Driver $store = 'sqlite::memory:')
     {
-        $this->db = new PDO($dsn);
-        $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $this->db->exec('PRAGMA foreign_keys = ON');
+        $this->db = ($store instanceof Driver ? $store : Storage::fromDsn($store))->open();
         Companies::install($this->db);
         $this->policy = new PostingPolicy($this->db);
         $this->maps = new ChartMaps($this->db);

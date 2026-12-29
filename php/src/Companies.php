@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace OpenAccountingBlock;
 
+use OpenAccountingBlock\Storage\Connection;
+use OpenAccountingBlock\Storage\Driver;
+use OpenAccountingBlock\Storage\SqliteDriver;
 use PDO;
 
 /**
@@ -73,7 +76,7 @@ SQL;
     /** Rebuild tables that predate companies, copying every row into the default company. */
     private static function migrate(PDO $db, array $old): void
     {
-        $db->exec('PRAGMA foreign_keys = OFF');
+        self::driver($db)->foreignKeys($db, false);
         $db->beginTransaction();
         try {
             foreach ($old as $table => [$ddl, $cols]) {
@@ -90,14 +93,19 @@ SQL;
             $db->rollBack();
             throw $t;
         } finally {
-            $db->exec('PRAGMA foreign_keys = ON');
+            self::driver($db)->foreignKeys($db, true);
         }
     }
 
     /** @return string[] */
     private static function columns(PDO $db, string $table): array
     {
-        return array_map(fn ($r) => $r['name'], $db->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_ASSOC));
+        return self::driver($db)->columns($db, $table);
+    }
+
+    private static function driver(PDO $db): Driver
+    {
+        return $db instanceof Connection ? $db->driver() : new SqliteDriver();
     }
 
     /** @param array{id:string,name:string,currency?:?string,active?:bool} $c */

@@ -38,11 +38,11 @@ $fail = [];
 
 function run_case(array $c): void
 {
-    $l = new Ledger();
+    $l = oab_test_ledger();
     $other = null;
     $books = function (string $side, ?string $company) use ($l, &$other) {
         if ($side === 'b' && $other === null) {
-            $other = new Ledger();
+            $other = oab_test_ledger();
         }
         $x = $side === 'b' ? $other : $l;
         return $company !== null ? $x->company($company) : $x;
@@ -201,7 +201,7 @@ function run_case(array $c): void
                     break;
                 case 'round_trip':
                     $doc = $sc->export('IDR');
-                    $copy = new Ledger();
+                    $copy = oab_test_ledger();
                     $rep = $copy->import($doc);
                     foreach ($rep['journals'] as $k => $v) {
                         if ($v !== 'created') {
@@ -220,7 +220,7 @@ function run_case(array $c): void
                     break;
                 case 'round_trip_all':
                     $doc = $l->exportAll('IDR');
-                    $copy = new Ledger();
+                    $copy = oab_test_ledger();
                     $dry = $copy->importAll($doc, true);
                     if ($copy->companies() !== [['id' => 'default', 'name' => 'Default company', 'currency' => null, 'active' => true]] || $dry['companies']['co-a'] !== 'created') {
                         throw new RuntimeException('a dry run wrote something or did not report it');
@@ -255,7 +255,7 @@ function run_case(array $c): void
                     }
                     break;
                 case 'import_all_doc':
-                    (new Ledger())->importAll($s['doc']);
+                    (oab_test_ledger())->importAll($s['doc']);
                     break;
                 case 'add_group_account':
                     $l->addGroupAccount($s['group_def']);
@@ -882,7 +882,7 @@ function run_case(array $c): void
                     break;
                 case 'round_trip_csv':
                     $files = $sc->exportCsv();
-                    $copy = new Ledger();
+                    $copy = oab_test_ledger();
                     $rep = $copy->importCsv($files);
                     foreach (array_merge($rep['accounts'], $rep['journals']) as $k => $v) {
                         if ($v !== 'created') {

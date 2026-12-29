@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/LedgerException.php';
 require __DIR__ . '/../src/Money.php';
+require __DIR__ . '/../src/Storage/Driver.php';
+require __DIR__ . '/../src/Storage/Connection.php';
+require __DIR__ . '/../src/Storage/SqliteDriver.php';
+require __DIR__ . '/../src/Storage/MysqlDriver.php';
+require __DIR__ . '/../src/Storage/Storage.php';
 require __DIR__ . '/../src/Companies.php';
 require __DIR__ . '/../src/PostingPolicy.php';
 require __DIR__ . '/../src/ChartMaps.php';
@@ -37,3 +42,24 @@ require __DIR__ . '/../src/Sync.php';
 require __DIR__ . '/../src/Tables.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';
+
+/**
+ * A fresh ledger for the conformance suite. SQLite in memory by default. When OAB_MYSQL_DSN is set (with optional
+ * OAB_MYSQL_USER and OAB_MYSQL_PASSWORD) the ledger lives in that MySQL/MariaDB database, whose tables are removed
+ * first: point it at a scratch database, never at real books.
+ */
+function oab_test_ledger(): \OpenAccountingBlock\Ledger
+{
+    $dsn = getenv('OAB_MYSQL_DSN');
+    if ($dsn === false || $dsn === '') {
+        return new \OpenAccountingBlock\Ledger();
+    }
+    $driver = new \OpenAccountingBlock\Storage\MysqlDriver($dsn, getenv('OAB_MYSQL_USER') ?: null, getenv('OAB_MYSQL_PASSWORD') ?: null);
+    $db = $driver->open();
+    $driver->foreignKeys($db, false);
+    foreach ($db->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchAll(\PDO::FETCH_COLUMN) as $table) {
+        $db->exec('DR' . 'OP TABLE `' . $table . '`');
+    }
+    $driver->foreignKeys($db, true);
+    return new \OpenAccountingBlock\Ledger($driver);
+}

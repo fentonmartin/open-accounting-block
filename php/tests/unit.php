@@ -969,5 +969,37 @@ t('sync: the documented example runs, the HTTP handler is off by default and gua
     eq(Sync::handle($host, 's3cret', 'GET', $h, ['op' => 'nope'], '')['status'], 404);
 });
 
+t('storage: the SQLite driver is the default and leaves statements as written', function () {
+    $d = new \OpenAccountingBlock\Storage\SqliteDriver();
+    eq($d->name(), 'sqlite');
+    eq($d->translate('INSERT OR IGNORE INTO t (a) VALUES (?)'), 'INSERT OR IGNORE INTO t (a) VALUES (?)');
+    eq(\OpenAccountingBlock\Storage\Storage::fromDsn('sqlite::memory:')->name(), 'sqlite');
+    eq(\OpenAccountingBlock\Storage\Storage::fromDsn('mysql:host=x;dbname=y')->name(), 'mysql');
+    $l = new Ledger(new \OpenAccountingBlock\Storage\SqliteDriver());
+    eq(count($l->companies()), 1);
+});
+t('storage: the MySQL driver rewrites the engine statements (text check, no server needed)', function () {
+    $d = new \OpenAccountingBlock\Storage\MysqlDriver('mysql:host=localhost;dbname=scratch');
+    eq($d->translate('INSERT OR IGNORE INTO companies (id) VALUES (?)'), 'INSERT IGNORE INTO companies (id) VALUES (?)');
+    eq($d->translate('INSERT OR REPLACE INTO rates (a) VALUES (?)'), 'REPLACE INTO rates (a) VALUES (?)');
+    eq(
+        $d->translate('INSERT INTO settings (company_id, name, value) VALUES (?, ?, ?) ON CONFLICT(company_id, name) DO UPDATE SET value = excluded.value'),
+        'INSERT INTO settings (company_id, name, value) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)'
+    );
+    eq($d->translate('SELECT id FROM journals WHERE company_id = ? AND key = ? AND memo = \'key\''), 'SELECT id FROM journals WHERE company_id = ? AND `key` = ? AND memo = \'key\'');
+    eq($d->translate('PRAGMA foreign_keys = OFF'), 'SET FOREIGN_KEY_CHECKS = 0');
+    eq($d->translate('CREATE UNIQUE INDEX IF NOT EXISTS accounts_role ON accounts(company_id, role) WHERE role IS NOT NULL'), 'CREATE UNIQUE INDEX accounts_role ON accounts(company_id, role)');
+    eq($d->translate('ALTER TABLE journals ADD COLUMN link TEXT'), 'ALTER TABLE journals ADD COLUMN link VARCHAR(191)');
+    $ddl = $d->translate("CREATE TABLE lines (\n  journal_id TEXT NOT NULL REFERENCES journals(id) ON DELETE CASCADE, n INTEGER NOT NULL,\n  memo TEXT, PRIMARY KEY (journal_id, n)\n)");
+    ok(str_contains($ddl, 'journal_id VARCHAR(191) NOT NULL'));
+    ok(str_contains($ddl, 'n BIGINT NOT NULL'));
+    ok(str_contains($ddl, 'memo TEXT'));
+    ok(!str_contains($ddl, 'journal_id VARCHAR(191) NOT NULL REFERENCES'));
+    ok(str_contains($ddl, 'FOREIGN KEY (journal_id) REFERENCES journals(id) ON DELETE CASCADE)'));
+    ok(str_ends_with($ddl, 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin'));
+    $j = $d->translate('CREATE TABLE journals (seq INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL)');
+    ok(str_contains($j, 'seq BIGINT AUTO_INCREMENT PRIMARY KEY') && str_contains($j, '`key` VARCHAR(191) NOT NULL'));
+});
+
 echo "\nunit: " . ($n - $failed) . " passed, $failed failed\n";
 exit($failed ? 1 : 0);

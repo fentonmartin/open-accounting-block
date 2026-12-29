@@ -68,6 +68,18 @@ print_r($ledger-&gt;trialBalance());
 <div class="prose">
 <p>The runtime is a design choice, not a dependency of the format. The exchange format and the checker do not depend on it, so a file made by any implementation can be checked today.</p>
 
+<h2>Using MySQL or MariaDB instead of SQLite</h2>
+<p>SQLite needs nothing and is the default. If your host gives you a MySQL or MariaDB database and no SQLite, pass a <code>mysql:</code> address instead of a file. The ledger then keeps the same data in that database.</p>
+<pre><code>$ledger = new OpenAccountingBlock\Ledger(
+    new OpenAccountingBlock\Storage\MysqlDriver('mysql:host=localhost;dbname=books', 'books_user', 'the-password')
+);</code></pre>
+<ul>
+<li>Needs the PHP extension <code>pdo_mysql</code>, MySQL 5.7 or newer, or MariaDB 10.3 or newer. Create an empty database and a user for it first; the tables are created on first use.</li>
+<li>On shared hosting, keep the password in a file outside the web root, never in a page that is served.</li>
+<li><strong>Not yet run against a live server.</strong> The statements are rewritten for MySQL and that rewrite is checked by tests, but the full conformance suite has not been run on a MySQL server in this repository. To try it on a scratch database, set <code>OAB_MYSQL_DSN</code> (and <code>OAB_MYSQL_USER</code>, <code>OAB_MYSQL_PASSWORD</code>) and run <code>php php/tests/conformance.php</code>. The run empties that database, so never point it at real books.</li>
+<li>A database made by an older version without companies can only be upgraded in place on SQLite.</li>
+</ul>
+
 <h2>Back up and update</h2>
 <ul>
 <li><b>Back up</b> by exporting the exchange file on a schedule and keeping copies. It is the one format you can always read. The data file can also be copied while the engine is idle.</li>
