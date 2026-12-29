@@ -213,7 +213,7 @@ final class Sync
      * @param array<string,string> $query
      * @return array{status:int,body:array}
      */
-    public static function handle(Ledger $ledger, ?string $secret, string $method, array $headers, array $query, string $body): array
+    public static function handle(Ledger|CompanyBooks $ledger, ?string $secret, string $method, array $headers, array $query, string $body): array
     {
         if ($secret === null || $secret === '') {
             return ['status' => 403, 'body' => ['error' => 'sync_off']];
