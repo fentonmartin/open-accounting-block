@@ -11,3 +11,5 @@
 .app-out td.num,.app-out th.num{text-align:right;font-variant-numeric:tabular-nums}
 .app-out h2{margin:18px 0 8px;font-size:18px}
 @media(max-width:720px){.app-row{grid-template-columns:1fr}}
+.app-row[hidden]{display:none}
+.app-out select,.app-row select{font:inherit}

@@ -49,11 +49,26 @@
   </form>
   <p id="status" class="app-status" role="status"></p>
   <div class="app-tabs" role="group" aria-label="Views">
+    <button class="btn" type="button" data-view="accounts" data-i18n="v_accounts">Chart of accounts</button>
+    <button class="btn" type="button" data-view="entries" data-i18n="v_entries">Entries</button>
     <button class="btn" type="button" data-view="trial_balance" data-i18n="v_tb">Trial balance</button>
     <button class="btn" type="button" data-view="profit_loss" data-i18n="v_pl">Profit and loss</button>
     <button class="btn" type="button" data-view="balance_sheet" data-i18n="v_bs">Balance sheet</button>
     <button class="btn" type="button" data-view="health" data-i18n="v_health">Health</button>
   </div>
+  <form id="filters" class="app-row" hidden>
+    <label for="f-from" data-i18n="f_from">From</label>
+    <input id="f-from" type="date">
+    <label for="f-to" data-i18n="f_to">To</label>
+    <input id="f-to" type="date">
+    <label for="f-status" data-i18n="f_status">Status</label>
+    <select id="f-status"><option value="" data-i18n="f_any">Any</option><option value="posted" data-i18n="s_posted">Posted</option><option value="draft" data-i18n="s_draft">Draft</option></select>
+    <label for="f-account" data-i18n="f_account">Account id</label>
+    <input id="f-account" type="text" autocomplete="off" spellcheck="false">
+    <label for="f-text" data-i18n="f_text">Memo or key contains</label>
+    <input id="f-text" type="text" autocomplete="off" spellcheck="false">
+    <button class="btn btn-primary" type="submit" data-i18n="f_apply">Apply filters</button>
+  </form>
   <div id="out" class="app-out"></div>
 </section>
 </main>

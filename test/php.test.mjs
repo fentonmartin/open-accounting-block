@@ -81,3 +81,16 @@ test('laravel adapter: composer.json is valid, generic and points at real files'
     await access(join(ROOT, 'php', 'laravel', 'src', p.split('\\').pop() + '.php'));
   }
 });
+
+test('web app: every text key used by the page exists in both languages with the same keys', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const en = JSON.parse(await readFile(join(ROOT, 'php/public/lang/en.json'), 'utf8'));
+  const id = JSON.parse(await readFile(join(ROOT, 'php/public/lang/id.json'), 'utf8'));
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(id).sort());
+  for (const k of Object.keys(en)) assert.ok(id[k] !== '' && en[k] !== '', k);
+  const html = await readFile(join(ROOT, 'docs-src/app.html'), 'utf8');
+  const js = await readFile(join(ROOT, 'php/public/app.js'), 'utf8');
+  const used = new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of js.matchAll(/\bt\('([a-z_]+)'\)/g)) used.add(m[1]);
+  for (const k of used) assert.ok(k in en, `missing text key ${k}`);
+});

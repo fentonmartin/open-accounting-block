@@ -124,6 +124,21 @@ t('profit and loss, balance sheet, health and one entry', function () use ($port
     eq($e['lines'][0]['debit'], '100.00');
 });
 
+t('entries: filters by date, status, account and text; a page; refusals', function () use ($port, $auth) {
+    $all = get($port, '/api.php?op=entries', $auth)['json'];
+    eq([$all['total'], $all['entries'][0]['key'], $all['entries'][0]['debit'], $all['entries'][0]['credit'], $all['entries'][0]['status']], [1, 'seed:1', '100.00', '100.00', 'posted']);
+    eq(get($port, '/api.php?op=entries&from=2026-02-01', $auth)['json']['total'], 0);
+    eq(get($port, '/api.php?op=entries&to=2026-01-05&account=rev', $auth)['json']['total'], 1);
+    eq(get($port, '/api.php?op=entries&account=nope', $auth)['json']['total'], 0);
+    eq(get($port, '/api.php?op=entries&status=draft', $auth)['json']['total'], 0);
+    eq(get($port, '/api.php?op=entries&text=SEE', $auth)['json']['total'], 1, 'memo match ignores case');
+    eq(get($port, '/api.php?op=entries&text=%25', $auth)['json']['total'], 0, 'a percent sign is literal');
+    eq(get($port, '/api.php?op=entries&limit=1&offset=1', $auth)['json']['entries'], []);
+    eq(get($port, '/api.php?op=entries&status=voided', $auth)['json']['error'], 'bad_option');
+    eq(get($port, '/api.php?op=entries&from=yesterday', $auth)['json']['error'], 'bad_date');
+    eq(get($port, '/api.php?op=entries&company=co-b', $auth)['json']['total'], 0, 'the other company has no entries');
+});
+
 t('two companies: the company value picks the books', function () use ($port, $auth) {
     eq(array_column(get($port, '/api.php?op=accounts&company=co-b', $auth)['json']['accounts'], 'id'), ['b-cash']);
     eq(get($port, '/api.php?op=trial_balance&company=co-b', $auth)['json']['rows'], []);

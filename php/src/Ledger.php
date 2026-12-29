@@ -611,6 +611,63 @@ final class Ledger
         return $r ? $this->hydrate($r) : null;
     }
 
+    /**
+     * A page of entries, newest first, for a list screen. Filters (all optional): from, to (entry date, inclusive),
+     * status (draft or posted), account (an account id used by a line), text (part of the memo or key). Each row carries
+     * id, key, date, status, memo, debit total, credit total and whether a reversal exists.
+     *
+     * @param array<string,string> $filter
+     * @return array{entries:list<array<string,mixed>>,total:int}
+     */
+    public function entries(array $filter = [], int $limit = 50, int $offset = 0): array
+    {
+        $where = ['j.company_id = ?'];
+        $args = [$this->company];
+        if (($filter['from'] ?? '') !== '') {
+            $where[] = 'j.date >= ?';
+            $args[] = $filter['from'];
+        }
+        if (($filter['to'] ?? '') !== '') {
+            $where[] = 'j.date <= ?';
+            $args[] = $filter['to'];
+        }
+        if (($filter['status'] ?? '') !== '') {
+            if (!in_array($filter['status'], ['draft', 'posted'], true)) {
+                throw new LedgerException('bad_option', 'status must be draft or posted');
+            }
+            $where[] = 'j.status = ?';
+            $args[] = $filter['status'];
+        }
+        if (($filter['account'] ?? '') !== '') {
+            $where[] = 'EXISTS (SELECT 1 FROM lines l WHERE l.journal_id = j.id AND l.account = ?)';
+            $args[] = $filter['account'];
+        }
+        if (($filter['text'] ?? '') !== '') {
+            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filter['text']) . '%';
+            $where[] = "(j.memo LIKE ? ESCAPE '!' OR j.key LIKE ? ESCAPE '!')";
+            array_push($args, $like, $like);
+        }
+        $w = implode(' AND ', $where);
+        $st = $this->db->prepare("SELECT COUNT(*) FROM journals j WHERE $w");
+        $st->execute($args);
+        $total = (int) $st->fetchColumn();
+        $st = $this->db->prepare("SELECT j.* FROM journals j WHERE $w ORDER BY j.date DESC, j.seq DESC LIMIT " . max(1, min(500, $limit)) . ' OFFSET ' . max(0, $offset));
+        $st->execute($args);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $e = $this->hydrate($r);
+            $d = 0;
+            $c = 0;
+            foreach ($e['lines'] as $l) {
+                $d += $l['debit'];
+                $c += $l['credit'];
+            }
+            $out[] = ['id' => $e['id'], 'key' => $e['key'], 'date' => $e['date'], 'status' => $e['status'], 'memo' => $e['memo'] ?? '',
+                'debit' => Money::format($d), 'credit' => Money::format($c), 'reversed' => $this->reversalOf($e['id']) !== null];
+        }
+        return ['entries' => $out, 'total' => $total];
+    }
+
     public function journalByKey(string $key): ?array
     {
         $st = $this->db->prepare('SELECT * FROM journals WHERE company_id = ? AND key = ?');

@@ -75,7 +75,26 @@
   }
   function render(v, j) {
     out.textContent = '';
-    if (v === 'trial_balance') {
+    if (v === 'accounts') {
+      var byId = {};
+      j.accounts.forEach(function (a) { byId[a.id] = a; });
+      function depth(a) { var n = 0; while (a.parent && byId[a.parent] && n < 20) { a = byId[a.parent]; n++; } return n; }
+      var list = j.accounts.slice().sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
+      var rows = [];
+      (function walk(parent, level) {
+        list.filter(function (a) { return (a.parent || null) === parent || (parent === null && a.parent && !byId[a.parent]); }).forEach(function (a) {
+          rows.push([new Array(level + 1).join('\u2003') + a.code, a.name + (a.active === false ? ' (' + t('inactive') + ')' : ''), a.type, a.role || '']);
+          walk(a.id, level + 1);
+        });
+      })(null, 0);
+      out.appendChild(table([t('code'), t('name'), t('type'), t('role')], rows, 99));
+    } else if (v === 'entries') {
+      if (!j.entries.length) { out.appendChild(el('p', t('no_entries'))); return; }
+      out.appendChild(table([t('date'), t('key'), t('memo'), t('f_status'), t('debit'), t('credit')], j.entries.map(function (e) {
+        return [e.date, e.key, e.memo, (e.status === 'draft' ? t('s_draft') : t('s_posted')) + (e.reversed ? ' (' + t('reversed') + ')' : ''), e.debit, e.credit];
+      }), 4));
+      out.appendChild(el('p', t('total') + ': ' + j.total));
+    } else if (v === 'trial_balance') {
       out.appendChild(table([t('account'), t('debit'), t('credit')], j.rows.map(function (r) { return [r.code + ' ' + r.name, r.debit, r.credit]; }).concat([['', j.debit, j.credit]]), 1));
     } else if (v === 'profit_loss') {
       section(t('income'), j.income, j.names); section(t('expense'), j.expense, j.names);
@@ -96,6 +115,13 @@
     var q = 'api.php?op=' + encodeURIComponent(view);
     var c = d.getElementById('company').value.trim();
     if (c) q += '&company=' + encodeURIComponent(c);
+    d.getElementById('filters').hidden = view !== 'entries';
+    if (view === 'entries') {
+      [['from', 'f-from'], ['to', 'f-to'], ['status', 'f-status'], ['account', 'f-account'], ['text', 'f-text']].forEach(function (p) {
+        var v = d.getElementById(p[1]).value.trim();
+        if (v) q += '&' + p[0] + '=' + encodeURIComponent(v);
+      });
+    }
     say(t('loading'), false);
     fetch(q, { headers: { Authorization: 'Bearer ' + token } }).then(function (r) {
       return r.json().then(function (j) { return { ok: r.ok, body: j }; });
@@ -105,6 +131,7 @@
     }).catch(function () { say(t('e_failed'), true); });
   }
   d.getElementById('connect').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  d.getElementById('filters').addEventListener('submit', function (e) { e.preventDefault(); load(); });
   d.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { view = b.getAttribute('data-view'); load(); });
   });
