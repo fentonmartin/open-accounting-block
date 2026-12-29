@@ -1,0 +1,64 @@
+{
+  "id": "cost-edit-takeout-only-while-units-in-stock",
+  "title": "Taking a receipt out of the average needs its units in stock",
+  "why": "If the units of a deleted or edited receipt are already sold, there is nothing to take out and the cost stays as it was. The average never goes to zero or negative.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "10",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [],
+      "expect": "7000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "5",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [],
+      "expect": "7000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "10",
+      "cost": "1000",
+      "remove": [
+        {
+          "quantity": "5",
+          "price": "8000"
+        }
+      ],
+      "add": [],
+      "expect": "1000.0000"
+    },
+    {
+      "op": "check_cost",
+      "fn": "revise",
+      "on_hand": "20",
+      "cost": "7000",
+      "remove": [
+        {
+          "quantity": "10",
+          "price": "8000"
+        }
+      ],
+      "add": [],
+      "expect": "6000.0000"
+    }
+  ]
+}

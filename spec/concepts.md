@@ -55,7 +55,7 @@ An automation switch turns all automatic posting on or off, and a baseline date 
 
 ## 8. Cost of goods
 
-A sale's cost is the cost of the goods at the time of the sale. The posted entry is the snapshot: a later change of product cost never restates a sale already made. Cost methods: off, manual, moving average, FIFO. Batch and serial items cost what the batch or serial actually cost. Each posted line keeps the cost it was posted at, so a line posted at zero can be found and repaired alone.
+A sale's cost is the cost of the goods at the time of the sale. The posted entry is the snapshot: a later change of product cost never restates a sale already made. Cost methods: off, manual, moving average, FIFO. When a company switches to FIFO, the stock on hand becomes one opening layer at the product cost, sold before any dated layer. A receipt that is edited or deleted is taken out of the average only while its units are still in stock; otherwise the cost stays. Batch and serial items cost what the batch or serial actually cost. Each posted line keeps the cost it was posted at, so a line posted at zero can be found and repaired alone.
 
 Moving average cost, with an example: 10 units on hand at 6000 and 10 more received at 8000 make the new cost 7000, that is (10 x 6000 + 10 x 8000) / 20. Stock below zero is not counted. A cost of zero means "not known yet", so the first priced receipt sets the cost instead of being averaged with nothing. A free line and a service change nothing. What counts as the price of a purchase line is its landed cost: the document's discount, tax and shipping shared over its lines in proportion to their value (10 units at 6000 plus 20000 shipping cost 8000 each). Editing or deleting a received purchase takes it out of the average and puts the edited one in, but only while its units are still in stock; once some are sold the mix cannot be undone and the cost stays. A cost keeps four decimals.
 
@@ -76,3 +76,5 @@ A checker reads the books (it never writes; where it needs facts such as the sto
 ## 12. Who decides
 
 The engine does not give tax or legal advice. Where a rule depends on policy (cost method, whether prices include tax, what to capitalise, useful lives), the engine exposes a setting and the business's accountant decides.
+
+Business ratios (margin, runway, liquidity, days of stock) are not part of the engine. Their inputs are in the profit and loss and balance sheet reports; a host can compute them.

@@ -1,0 +1,64 @@
+{
+  "id": "cost-fifo-opening-layer-from-stock-on-hand",
+  "title": "Switching to FIFO starts with one opening layer for the stock on hand",
+  "why": "When the method changes to FIFO the stock already on the shelf has no receipts. It becomes one opening layer at the product cost, with no date, so it is sold before any dated layer.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "check_fifo",
+      "steps": [
+        {
+          "act": "receive",
+          "layer": "opening",
+          "quantity": "12",
+          "cost": "5000"
+        },
+        {
+          "act": "receive",
+          "layer": "a",
+          "quantity": "10",
+          "cost": "6000",
+          "date": "2026-01-01"
+        },
+        {
+          "act": "take",
+          "document": "s1",
+          "line": "1",
+          "quantity": "15",
+          "fallback": "0",
+          "expect": {
+            "cost": "78000.0000",
+            "covered": "15.000000",
+            "short": "0.000000"
+          }
+        },
+        {
+          "act": "left",
+          "layer": "opening",
+          "expect": "0.000000"
+        },
+        {
+          "act": "left",
+          "layer": "a",
+          "expect": "7.000000"
+        },
+        {
+          "act": "remove",
+          "layer": "opening"
+        },
+        {
+          "act": "take",
+          "document": "s2",
+          "line": "1",
+          "quantity": "8",
+          "fallback": "5000",
+          "expect": {
+            "cost": "47000.0000",
+            "covered": "7.000000",
+            "short": "1.000000"
+          }
+        }
+      ]
+    }
+  ]
+}
