@@ -52,7 +52,7 @@
   <p class="hero-sub">What runs today, where the engine is meant to run, and how to keep your data safe.</p>
 </div></section>
 
-<section class="wrap narrow"><p class="notice"><strong>Status.</strong> The core engine runs from a cloned folder today. There is no packaged release and no web interface yet; the install targets below that need one are design goals.</p></section>
+<section class="wrap narrow"><p class="notice"><strong>Status.</strong> The core engine runs from a cloned folder today. There is no packaged release yet. A first web app (<code>php/public/</code>) runs under the PHP built-in server; packaged targets below are design goals.</p></section>
 
 <section class="sec wrap"><div class="prose">
 <h2>Available today</h2>
@@ -66,23 +66,7 @@ node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json --as-of 2026-01-3
 <pre><code>php php/tests/unit.php
 php php/tests/conformance.php</code></pre>
 <p>Use it from your own PHP code. One file is the whole database; leave the argument out for a throwaway in-memory ledger.</p>
-<pre><code>require 'php/src/LedgerException.php';
-require 'php/src/Money.php';
-require 'php/src/Costing/MovingAverage.php';
-require 'php/src/Costing/Fifo.php';
-require 'php/src/Costing/CostMethod.php';
-require 'php/src/Companies.php';
-require 'php/src/PostingPolicy.php';
-require 'php/src/ChartMaps.php';
-require 'php/src/Consolidation.php';
-require 'php/src/Exchange.php';
-require 'php/src/Tables.php';
-require 'php/src/Documents.php';
-require 'php/src/Sale.php';
-require 'php/src/Purchase.php';
-require 'php/src/Payment.php';
-require 'php/src/CompanyBooks.php';
-require 'php/src/Ledger.php';
+<pre><code>require 'php/src/load.php';
 
 $ledger = new OpenAccountingBlock\Ledger('sqlite:/path/outside/the/web/root/books.sqlite');
 $ledger-&gt;addAccount(['id' =&gt; 'a-1010', 'code' =&gt; '1010', 'name' =&gt; 'Cash', 'type' =&gt; 'asset', 'role' =&gt; 'cash']);
@@ -103,7 +87,7 @@ print_r($ledger-&gt;trialBalance());
 <p>To read these docs offline: <code>npm run serve:docs</code>, then open <code>http://localhost:8080</code>.</p>
 
 <h2>Where it is meant to run</h2>
-<p>The engine is one PHP folder and one SQLite file, so every target below is the same thing in a different place. Only the engine runs today; a web page on top of it and the other targets are design goals. All of them mean one folder, one data file, and nothing else to operate: no queue worker, no build step, no external service. A scheduled task is optional and only runs the nightly check.</p>
+<p>The engine is one PHP folder and one SQLite file, so every target below is the same thing in a different place. The engine and a first web app run today from a cloned folder; the packaged targets are design goals. All of them mean one folder, one data file, and nothing else to operate: no queue worker, no build step, no external service. A scheduled task is optional and only runs the nightly check.</p>
 </div>
 <div class="tbl-wrap"><table class="tbl">
   <thead><tr><th>Target</th><th>How</th><th>Needs</th></tr></thead>

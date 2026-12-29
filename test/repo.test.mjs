@@ -170,3 +170,26 @@ test('readme: carries the standard badges and links every docs page that exists'
   for (const p of pages) if (p.slug !== 'index') assert.ok(r.includes(`/${p.slug}.html`), `README does not link ${p.slug}`);
   assert.ok(await exists('docs/screenshot.png'));
 });
+
+test('docs samples: the PHP setup sample in README, install and reference runs as written', { skip: spawnSync('php', ['-r', 'echo extension_loaded("pdo_sqlite") ? "ok" : "no";'], { encoding: 'utf8' }).stdout !== 'ok' && 'PHP with pdo_sqlite is not installed' }, async () => {
+  const { mkdtemp, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const root = ROOT;
+  const unesc = (t) => t.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+  const sources = {
+    readme: (await readFile(j(root, 'README.md'), 'utf8')).match(/```php\r?\n([\s\S]*?)```/)[1],
+    install: unesc((await readFile(j(root, 'docs-src/pages/install.html'), 'utf8')).match(/<pre><code>(require 'php\/src\/load\.php';[\s\S]*?)<\/code>/)[1]),
+    reference: unesc((await readFile(j(root, 'docs-src/pages/reference.html'), 'utf8')).match(/<pre><code>(require 'php\/src\/load\.php';[\s\S]*?)<\/code>/)[1]),
+  };
+  const dir = await mkdtemp(j(tmpdir(), 'oab-sample-'));
+  for (const [name, code] of Object.entries(sources)) {
+    const body = code.replace(/sqlite:[^']*books\.sqlite/, 'sqlite::memory:');
+    const file = j(dir, `${name}.php`);
+    const loader = ROOT.split(String.fromCharCode(92)).join('/') + '/php/src/load.php';
+    await writeFile(file, '<?php ' + body.split('php/src/load.php').join(loader));
+    const r = spawnSync('php', [file], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${name}: ${r.stdout}${r.stderr}`);
+    assert.ok(!/Warning|Fatal|Notice|Deprecated/.test(r.stdout + r.stderr), `${name}: ${r.stdout}${r.stderr}`);
+  }
+});

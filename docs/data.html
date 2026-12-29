@@ -84,7 +84,7 @@
 <li>Import into the destination.</li>
 <li>Run the trial balance there on the same date. The totals must match. If they do not, nothing is lost: the source is untouched.</li>
 </ol>
-<p>CSV (accounts, entries, lines) and a plain-text ledger export are planned, for spreadsheets and plain-text accounting tools.</p>
+<p>CSV (accounts, entries, lines) and a plain-text ledger export are built: <code>exportCsv()</code>, <code>importCsv()</code> and <code>exportText()</code>, for spreadsheets and plain-text accounting tools.</p>
 
 <h2>Sync with a host application</h2>
 <p>Status: design. See the <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/sync.md" target="_blank" rel="noopener">sync specification</a>.</p>
@@ -97,7 +97,7 @@
 <li>A dry run shows what would happen first.</li>
 </ul>
 <p>Four operations make the contract: <code>changes(since)</code>, <code>apply(batch)</code>, <code>snapshot()</code>, <code>health()</code>. Both sides run the same fixtures: a source document goes in, exactly the same entries must come out. That is how two codebases stay one behaviour.</p>
-<p>The first twenty cases are written and run today (<a href="https://github.com/fentonmartin/open-accounting-block/tree/main/spec/conformance" target="_blank" rel="noopener">spec/conformance</a>): a balanced entry posts, an unbalanced one is refused, a reversal nets to zero once, a role moves without splitting history, and so on. They cover the ledger itself. Cases for documents (a sale, a purchase) come with the adapters.</p>
+<p>More than two hundred cases are written and run today (<a href="https://github.com/fentonmartin/open-accounting-block/tree/main/spec/conformance" target="_blank" rel="noopener">spec/conformance</a>): a balanced entry posts, an unbalanced one is refused, a reversal nets to zero once, a role moves without splitting history, and so on. They cover the ledger itself, and also documents (a sale, a purchase), costing, reports, health, assets, reconciliation, sync and several companies.</p>
 </div></section>
 
 </main>

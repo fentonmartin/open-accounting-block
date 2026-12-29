@@ -54,26 +54,8 @@
 
 <section class="sec wrap"><div class="prose">
 <h2>Setup</h2>
-<p>PHP 8.1 or newer with <code>pdo_sqlite</code>. Six files, no autoloader needed.</p>
-<pre><code>require 'php/src/LedgerException.php';
-require 'php/src/Money.php';
-require 'php/src/Costing/MovingAverage.php';
-require 'php/src/Costing/Fifo.php';
-require 'php/src/Costing/BatchSerial.php';
-require 'php/src/Costing/PostedCost.php';
-require 'php/src/Costing/Oversold.php';
-require 'php/src/Costing/Trace.php';
-require 'php/src/Costing/CostMethod.php';
-require 'php/src/Companies.php';
-require 'php/src/PostingPolicy.php';
-require 'php/src/ChartMaps.php';
-require 'php/src/Consolidation.php';
-require 'php/src/Exchange.php';
-require 'php/src/Tables.php';
-require 'php/src/Documents.php';
-require 'php/src/Sale.php';
-require 'php/src/CompanyBooks.php';
-require 'php/src/Ledger.php';
+<p>PHP 8.1 or newer with <code>pdo_sqlite</code>. One file loads the whole engine, no autoloader needed.</p>
+<pre><code>require 'php/src/load.php';
 
 use OpenAccountingBlock\Ledger;
 use OpenAccountingBlock\LedgerException;
@@ -328,7 +310,6 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
 <li>There is no user or permission model in the engine. The application around it decides who may call what.</li>
 <li>The agent tools (<code>AgentTools</code>, started by <code>php/bin/oab-tools</code>) offer no way to post, approve, reverse, amend or delete; see <a href="ai.html#tools">AI pack</a>.</li>
 
-<li>The engine does not post for documents (expense, deposit, transfer) yet. Those adapters are planned.</li>
 </ul>
 </div></section>
 

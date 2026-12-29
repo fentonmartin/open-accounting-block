@@ -21,7 +21,7 @@ Part of **open-\***, a collection of free, open source tools by Fenton Martin. U
 
 ## Status
 
-Early. The core engine works and is tested. Cost of goods, tax, document adapters, full reports, the health checker, fixed assets, bank reconciliation and sync are specified and **not built yet**. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md) and on the [features page](https://fen.my.id/open-accounting-block/features.html). A feature is marked available only when a test in this repository proves it.
+Beta. The engine, document adapters, cost of goods, tax, reports, health checks, year close, fixed assets, bank reconciliation, CSV export, sync, agent tools, the approval queue and a first web app are built and proven by tests. Only budgets and connectors to hosted products are planned. Every feature is marked `available` or `planned` in [spec/features.md](spec/features.md) and on the [features page](https://fen.my.id/open-accounting-block/features.html). A feature is marked available only when a test in this repository proves it.
 
 ## What it does
 
@@ -37,7 +37,7 @@ Early. The core engine works and is tested. Cost of goods, tax, document adapter
 - **Idempotent keys.** Every entry has a key made from its source. The same key and content is `unchanged`, a draft is `replaced`, a posted entry that differs is a conflict, never a merge.
 - **Exact money.** Decimal strings in, integers of millionths inside. No floats, ever. Amounts beyond 64-bit are refused.
 - **Exchange format v1.** A JSON schema, a worked example, a reference checker (`oab validate`) and import and export with a dry run.
-- **Conformance cases.** Twenty behaviours written as data that any implementation can run, so two systems that pass them post the same books.
+- **Conformance cases.** More than two hundred behaviours written as data that any implementation can run, so two systems that pass them post the same books.
 - **AI pack.** A ten-rule agent contract, a Hermes skill and eleven prompts that work today against an exchange file.
 - **Profit per sale and a business overview.** `SaleProfit::figures()` gives one sale's sales, cost of goods, gross profit, linked costs, commission and net profit from the books, so the sales add up to the profit and loss. `BusinessOverview::overview()` gives a period's totals against the period before, the top accounts, twelve months and the balances.
 - **Bank and cash accounts.** `Ledger::bankAccounts()` ties each bank or cash account (real or a pocket inside one) to exactly one ledger account, sets balances with a recorded reason, moves money with the difference shown, and refuses a negative balance unless the setting allows it.
@@ -55,7 +55,7 @@ Early. The core engine works and is tested. Cost of goods, tax, document adapter
 - **Several companies.** One installation holds the books of several companies, each with its own chart, roles and keys. A group chart and a mapping give a consolidated trial balance, profit and loss and balance sheet with intercompany elimination and currency translation, computed as a report that never writes to a company's books.
 - **One folder, one data file.** PHP and SQLite, no queue, no service, no build step.
 
-Planned and not built: document adapters (expense, deposit, transfer), cost methods, tax split, full reports, the ledger health checker, year close, fixed assets, bank reconciliation, CSV and plain-text export, sync service, agent tools and approval queue. Details in [spec/features.md](spec/features.md).
+Planned and not built: budgets and connectors to hosted accounting products. Everything else in the feature list is built. Details in [spec/features.md](spec/features.md).
 
 ## Quick start
 
@@ -73,34 +73,7 @@ node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json
 Use the engine from your own PHP code. One file is the whole database; leave the argument out for a throwaway in-memory ledger.
 
 ```php
-require 'php/src/LedgerException.php';
-require 'php/src/Money.php';
-require 'php/src/Companies.php';
-require 'php/src/PostingPolicy.php';
-require 'php/src/ChartMaps.php';
-require 'php/src/Rates.php';
-require 'php/src/Consolidation.php';
-require 'php/src/Exchange.php';
-require 'php/src/Tables.php';
-require 'php/src/Documents.php';
-require 'php/src/Sale.php';
-require 'php/src/Purchase.php';
-require 'php/src/Payment.php';
-require 'php/src/Cash.php';
-require 'php/src/Tax.php';
-require 'php/src/Reports.php';
-require 'php/src/SaleProfit.php';
-require 'php/src/BusinessOverview.php';
-require 'php/src/YearClose.php';
-require 'php/src/Costing/MovingAverage.php';
-require 'php/src/Costing/Fifo.php';
-require 'php/src/Costing/BatchSerial.php';
-require 'php/src/Costing/PostedCost.php';
-require 'php/src/Costing/Oversold.php';
-require 'php/src/Costing/Trace.php';
-require 'php/src/Costing/CostMethod.php';
-require 'php/src/CompanyBooks.php';
-require 'php/src/Ledger.php';
+require 'php/src/load.php';
 
 $ledger = new OpenAccountingBlock\Ledger('sqlite:books.sqlite');
 $ledger->addAccount(['id' => 'a-1010', 'code' => '1010', 'name' => 'Cash', 'type' => 'asset', 'role' => 'cash']);
@@ -181,11 +154,12 @@ fonts/                 Plus Jakarta Sans and Inter (SIL OFL 1.1, from Fontsource
 |---|---|---|
 | 0 | Specification, exchange format, checker, AI pack, docs | Done |
 | 1 | Core engine, import and export, conformance cases | Done |
-| 2 | Document adapters, cost of goods, tax | Planned |
-| 3 | Reports, ledger health, year close | Planned |
-| 4 | Fixed assets, cash and bank, reconciliation | Planned |
+| 2 | Document adapters, cost of goods, tax | Built |
+| 3 | Reports, ledger health, year close | Built |
+| 4 | Fixed assets, cash and bank, reconciliation | Built |
 | 5 | Sync service, CSV and plain-text export | Built |
-| 6 | Agent tools and approval queue | Planned |
+| 6 | Agent tools and approval queue | Built |
+| 7 | Budgets, connectors to hosted products | Planned |
 
 ## Non-goals
 
