@@ -13,3 +13,8 @@
 @media(max-width:720px){.app-row{grid-template-columns:1fr}}
 .app-row[hidden]{display:none}
 .app-out select,.app-row select{font:inherit}
+
+.app-lines{grid-column:1 / -1;display:grid;gap:8px}
+.app-line{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.app-out .btn{padding:2px 10px;margin-right:6px}
+#entry-form[hidden],#reverse-form[hidden]{display:none}

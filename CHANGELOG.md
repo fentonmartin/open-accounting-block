@@ -4,6 +4,7 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Web app write screens: new entry form (live balance check in exact integers, never floats), save as draft, Post and Discard on drafts, Reverse (reason required) and Amend (reason, replacement entry) on posted entries. The write token is typed on the page and kept in memory only. All texts in EN and ID with the same keys. The page was not opened in a browser (none in cron); the reverse reason is checked but not stored, as the engine has no field for it.
 - Web app write side (API only, screens not built yet): `WebWrite::handle()` and `php/public/write.php` with ops save_draft, post_draft, discard_draft, reverse, amend. It has its own token (`OAB_API_WRITE_TOKEN`), off by default, POST only, for a person and never for an assistant; saved entries are always drafts; reverse and amend need a reason.
 - Web app: two more read-only screens, chart of accounts (tree by parent, role, inactive marked) and entries with filters (dates, status, account, text), in English and Indonesian with a test that both files have the same keys and every key the page uses exists. New `Ledger::entries()` and API op `entries`. Forms to add, post, reverse and amend are not built yet.
 

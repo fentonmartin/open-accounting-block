@@ -39,7 +39,7 @@
 <main id="main-content">
 <section class="sec wrap narrow">
   <h1 data-i18n="title">Your books</h1>
-  <p data-i18n="intro">Read-only view of the ledger. Enter the access token to load it. The token stays in this page and is never saved.</p>
+  <p data-i18n="intro">View the ledger. Enter the access token to load it. Writing uses a separate write token (drafts first). Tokens stay in this page and are never saved.</p>
   <form id="connect" class="app-row">
     <label for="token" data-i18n="token">Access token</label>
     <input id="token" type="password" autocomplete="off" spellcheck="false">
@@ -51,6 +51,7 @@
   <div class="app-tabs" role="group" aria-label="Views">
     <button class="btn" type="button" data-view="accounts" data-i18n="v_accounts">Chart of accounts</button>
     <button class="btn" type="button" data-view="entries" data-i18n="v_entries">Entries</button>
+    <button class="btn" type="button" id="new-entry" data-i18n="v_new">New entry</button>
     <button class="btn" type="button" data-view="trial_balance" data-i18n="v_tb">Trial balance</button>
     <button class="btn" type="button" data-view="profit_loss" data-i18n="v_pl">Profit and loss</button>
     <button class="btn" type="button" data-view="balance_sheet" data-i18n="v_bs">Balance sheet</button>
@@ -68,6 +69,31 @@
     <label for="f-text" data-i18n="f_text">Memo or key contains</label>
     <input id="f-text" type="text" autocomplete="off" spellcheck="false">
     <button class="btn btn-primary" type="submit" data-i18n="f_apply">Apply filters</button>
+  </form>
+  <form id="entry-form" class="app-row" hidden>
+    <h2 id="ef-title" data-i18n="ef_new">New entry</h2>
+    <label for="w-token" data-i18n="w_token">Write token</label>
+    <input id="w-token" type="password" autocomplete="off" spellcheck="false">
+    <label for="e-date" data-i18n="date">Date</label>
+    <input id="e-date" type="date" required>
+    <label for="e-memo" data-i18n="memo">Memo</label>
+    <input id="e-memo" type="text" autocomplete="off">
+    <label for="e-reason" id="e-reason-l" data-i18n="reason">Reason</label>
+    <input id="e-reason" type="text" autocomplete="off">
+    <div id="e-lines" class="app-lines"></div>
+    <button class="btn" type="button" id="add-line" data-i18n="add_line">Add line</button>
+    <p id="e-balance" class="app-status" role="status"></p>
+    <button class="btn btn-primary" type="submit" id="e-save" data-i18n="save_draft">Save as draft</button>
+    <button class="btn" type="button" id="e-cancel" data-i18n="cancel">Cancel</button>
+  </form>
+  <form id="reverse-form" class="app-row" hidden>
+    <h2 data-i18n="rv_title">Reverse an entry</h2>
+    <label for="w-token2" data-i18n="w_token">Write token</label>
+    <input id="w-token2" type="password" autocomplete="off" spellcheck="false">
+    <label for="r-reason" data-i18n="reason">Reason</label>
+    <input id="r-reason" type="text" autocomplete="off" required>
+    <button class="btn btn-primary" type="submit" data-i18n="reverse">Reverse</button>
+    <button class="btn" type="button" id="r-cancel" data-i18n="cancel">Cancel</button>
   </form>
   <div id="out" class="app-out"></div>
 </section>

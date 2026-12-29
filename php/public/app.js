@@ -90,9 +90,23 @@
       out.appendChild(table([t('code'), t('name'), t('type'), t('role')], rows, 99));
     } else if (v === 'entries') {
       if (!j.entries.length) { out.appendChild(el('p', t('no_entries'))); return; }
-      out.appendChild(table([t('date'), t('key'), t('memo'), t('f_status'), t('debit'), t('credit')], j.entries.map(function (e) {
+      var et = table([t('date'), t('key'), t('memo'), t('f_status'), t('debit'), t('credit')], j.entries.map(function (e) {
         return [e.date, e.key, e.memo, (e.status === 'draft' ? t('s_draft') : t('s_posted')) + (e.reversed ? ' (' + t('reversed') + ')' : ''), e.debit, e.credit];
-      }), 4));
+      }), 4);
+      et.querySelector('thead tr').appendChild(el('th', t('actions')));
+      Array.prototype.forEach.call(et.querySelectorAll('tbody tr'), function (tr, i) {
+        var e = j.entries[i];
+        var td = el('td');
+        if (e.status === 'draft') {
+          td.appendChild(actionBtn(t('post'), function () { writeCall({ op: 'post_draft', id: e.id }); }));
+          td.appendChild(actionBtn(t('discard'), function () { writeCall({ op: 'discard_draft', id: e.id }); }));
+        } else if (!e.reversed) {
+          td.appendChild(actionBtn(t('reverse'), function () { openReverse(e.id); }));
+          td.appendChild(actionBtn(t('amend'), function () { openForm(e.id); }));
+        }
+        tr.appendChild(td);
+      });
+      out.appendChild(et);
       out.appendChild(el('p', t('total') + ': ' + j.total));
     } else if (v === 'trial_balance') {
       out.appendChild(table([t('account'), t('debit'), t('credit')], j.rows.map(function (r) { return [r.code + ' ' + r.name, r.debit, r.credit]; }).concat([['', j.debit, j.credit]]), 1));
@@ -134,5 +148,94 @@
   d.getElementById('filters').addEventListener('submit', function (e) { e.preventDefault(); load(); });
   d.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { view = b.getAttribute('data-view'); load(); });
+  });
+
+  // ---- write side: a separate token, kept in memory only; drafts first, posting is a person's click ----
+  var target = null;
+  function actionBtn(label, fn) { var b = el('button', label, 'btn'); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function writeToken() { return d.getElementById('w-token').value || d.getElementById('w-token2').value; }
+  function writeCall(body, after) {
+    var tok = writeToken();
+    if (!tok) { say(t('need_write_token'), true); return; }
+    var c = d.getElementById('company').value.trim();
+    if (c) body.company = c;
+    say(t('loading'), false);
+    fetch('write.php', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (x) {
+      if (!x.ok) { say(t('e_' + x.body.error) !== 'e_' + x.body.error ? t('e_' + x.body.error) : (x.body.message || t('e_failed')), true); return; }
+      say(t('saved'), false);
+      if (after) after();
+      if (view === 'entries') load();
+    }).catch(function () { say(t('e_failed'), true); });
+  }
+  // exact decimal to millionths with integers (never a float)
+  function micro(s) {
+    s = String(s || '').trim();
+    if (s === '') return 0n;
+    var m = /^(\d+)(?:\.(\d{1,6}))?$/.exec(s);
+    if (!m) return null;
+    return BigInt(m[1]) * 1000000n + BigInt((m[2] || '').padEnd(6, '0'));
+  }
+  function fmt(n) {
+    var neg = n < 0n; if (neg) n = -n;
+    var w = (n / 1000000n).toString(), f = (n % 1000000n).toString().padStart(6, '0').replace(/0+$/, '');
+    return (neg ? '-' : '') + w + (f ? '.' + f : '');
+  }
+  function checkBalance() {
+    var dr = 0n, cr = 0n, ok = true;
+    Array.prototype.forEach.call(d.querySelectorAll('#e-lines .app-line'), function (row) {
+      var a = micro(row.children[1].value), b = micro(row.children[2].value);
+      if (a === null || b === null) { ok = false; return; }
+      dr += a; cr += b;
+    });
+    var p = d.getElementById('e-balance');
+    if (!ok) { p.textContent = t('e_bad_amount'); p.className = 'app-status err'; return false; }
+    var bal = dr === cr && dr > 0n;
+    p.textContent = bal ? t('balanced') : t('difference') + ': ' + fmt(dr - cr);
+    p.className = 'app-status' + (bal ? '' : ' err');
+    return bal;
+  }
+  function addLine() {
+    var row = el('div', undefined, 'app-line');
+    var a = el('input'); a.type = 'text'; a.setAttribute('aria-label', t('account_id')); a.placeholder = t('account_id'); a.autocomplete = 'off';
+    var dr = el('input'); dr.type = 'text'; dr.setAttribute('inputmode', 'decimal'); dr.setAttribute('aria-label', t('debit')); dr.placeholder = t('debit');
+    var cr = el('input'); cr.type = 'text'; cr.setAttribute('inputmode', 'decimal'); cr.setAttribute('aria-label', t('credit')); cr.placeholder = t('credit');
+    dr.addEventListener('input', checkBalance); cr.addEventListener('input', checkBalance);
+    row.appendChild(a); row.appendChild(dr); row.appendChild(cr);
+    d.getElementById('e-lines').appendChild(row);
+  }
+  function openForm(amendId) {
+    target = amendId || null;
+    d.getElementById('reverse-form').hidden = true;
+    d.getElementById('e-lines').textContent = '';
+    addLine(); addLine();
+    d.getElementById('ef-title').textContent = amendId ? t('ef_amend') : t('ef_new');
+    d.getElementById('e-reason').hidden = !amendId; d.getElementById('e-reason-l').hidden = !amendId;
+    d.getElementById('e-save').textContent = amendId ? t('amend') : t('save_draft');
+    d.getElementById('entry-form').hidden = false;
+    checkBalance();
+  }
+  var revId = null;
+  function openReverse(id) { revId = id; d.getElementById('entry-form').hidden = true; d.getElementById('reverse-form').hidden = false; }
+  d.getElementById('new-entry').addEventListener('click', function () { openForm(null); });
+  d.getElementById('add-line').addEventListener('click', addLine);
+  d.getElementById('e-cancel').addEventListener('click', function () { d.getElementById('entry-form').hidden = true; });
+  d.getElementById('r-cancel').addEventListener('click', function () { d.getElementById('reverse-form').hidden = true; });
+  d.getElementById('entry-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!checkBalance()) return;
+    var lines = [];
+    Array.prototype.forEach.call(d.querySelectorAll('#e-lines .app-line'), function (row) {
+      if (row.children[0].value.trim() === '') return;
+      lines.push({ account: row.children[0].value.trim(), debit: row.children[1].value.trim() || '0', credit: row.children[2].value.trim() || '0' });
+    });
+    var entry = { date: d.getElementById('e-date').value, memo: d.getElementById('e-memo').value, lines: lines };
+    var body = target ? { op: 'amend', id: target, reason: d.getElementById('e-reason').value, entry: entry } : { op: 'save_draft', entry: entry };
+    writeCall(body, function () { d.getElementById('entry-form').hidden = true; });
+  });
+  d.getElementById('reverse-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    writeCall({ op: 'reverse', id: revId, reason: d.getElementById('r-reason').value }, function () { d.getElementById('reverse-form').hidden = true; });
   });
 })();
