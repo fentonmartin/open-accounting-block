@@ -1151,7 +1151,7 @@ final class Ledger
                 throw new LedgerException('two_sided', 'exactly one of debit and credit must be non-zero');
             }
             if ($e['status'] === 'posted') {
-                if (!$acc['posting'] || $this->isHeader($acc['id'])) {
+                if ((!$acc['posting'] || $this->isHeader($acc['id'])) && !(!empty($l['_undo']) && ($e['source']['kind'] ?? null) === 'reclass')) {
                     throw new LedgerException('header_account', "{$acc['code']} is a header account and cannot be posted to");
                 }
                 if (!$acc['active']) {

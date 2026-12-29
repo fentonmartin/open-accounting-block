@@ -1,0 +1,250 @@
+{
+  "id": "fix-header-moves-lines-to-a-sub-account",
+  "title": "One step moves the lines off a header to a sub-account, creating one when there is none",
+  "why": "A header only groups. When money sits on it, the fix is a visible correcting entry to a posting account, and a second run does nothing.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-assets",
+        "code": "1000",
+        "name": "1000",
+        "type": "asset",
+        "posting": false
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-box",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "parent": "a-assets"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-assets",
+        "code": "1000",
+        "name": "1000",
+        "type": "asset",
+        "posting": false
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-rev",
+        "code": "4010",
+        "name": "4010",
+        "type": "income"
+      }
+    },
+    {
+      "op": "plant",
+      "company": "co-a",
+      "journal": {
+        "id": "h1",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "a-assets",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-rev",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "plant",
+      "company": "co-b",
+      "journal": {
+        "id": "h2",
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-assets",
+            "debit": "20.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-rev",
+            "debit": "0",
+            "credit": "20.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": [
+        [
+          "header_posting",
+          "a-assets",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": [
+        [
+          "header_posting",
+          "b-assets",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "fix_header",
+      "company": "co-a",
+      "account": "a-assets",
+      "preview": true,
+      "result": {
+        "moved": 1,
+        "entries": 1
+      },
+      "changes": {
+        "1000": "-10.00",
+        "1010": "10.00"
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": [
+        [
+          "header_posting",
+          "a-assets",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "fix_header",
+      "company": "co-a",
+      "account": "a-assets",
+      "result": {
+        "moved": 1,
+        "entries": 1,
+        "created": null
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": []
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": [
+        [
+          "header_posting",
+          "b-assets",
+          "reclassify"
+        ]
+      ]
+    },
+    {
+      "op": "fix_header",
+      "company": "co-a",
+      "account": "a-assets",
+      "result": {
+        "moved": 0,
+        "entries": 0,
+        "created": null
+      }
+    },
+    {
+      "op": "fix_header",
+      "company": "co-b",
+      "account": "b-assets",
+      "result": {
+        "moved": 1,
+        "entries": 1
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": []
+    },
+    {
+      "op": "fix_header",
+      "company": "co-b",
+      "account": "b-assets",
+      "result": {
+        "moved": 0,
+        "entries": 0,
+        "created": null
+      }
+    },
+    {
+      "op": "fix_header",
+      "company": "co-b",
+      "account": "b-rev",
+      "error": "bad_option"
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-a",
+      "balances": {
+        "1010": "10.00",
+        "4010": "-10.00",
+        "1000": "0.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1000.1": "20.00",
+        "4010": "-20.00",
+        "1000": "0.00"
+      },
+      "balanced": true
+    }
+  ]
+}

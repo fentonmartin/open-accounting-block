@@ -20,6 +20,12 @@ final class CompanyBooks
         return $this->companyId;
     }
 
+    /** The ledger bound to this company, for classes that take a Ledger (Repair, HealthFix). */
+    public function ledger(): Ledger
+    {
+        return $this->scoped;
+    }
+
     /** @param array<int,mixed> $args */
     public function __call(string $method, array $args): mixed
     {

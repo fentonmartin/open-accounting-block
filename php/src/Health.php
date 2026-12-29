@@ -15,7 +15,7 @@ use PDO;
  * What it looks for (posted entries of the bound company only; drafts never count):
  *  - unbalanced:      an entry whose debits and credits differ.            fix: review
  *  - missing_account: a line on an account that does not exist, or that belongs to another company.   fix: reclassify
- *  - header_posting:  a line on a header account (one with sub-accounts, or not a posting account).    fix: reclassify
+ *  - header_posting:  a header account (one with sub-accounts, or not a posting account) whose lines do not net to zero.  fix: reclassify
  *  - type_mismatch:   a sub-account whose type differs from its parent's.   fix: review
  *  - orphan_posting:  entries of a document that no longer exists still count (net of its reversals is not zero).
  *                     Needs the list of documents that do exist: option documents = [kind => [ids]]. Only kinds
@@ -126,7 +126,7 @@ final class Health
         foreach (self::rows($db, "SELECT a.id, a.code, COUNT(*) AS n, SUM(l.debit) AS d, SUM(l.credit) AS c FROM lines l JOIN journals j ON j.id = l.journal_id JOIN accounts a ON a.id = l.account
             WHERE j.company_id = ? AND a.company_id = ? AND j.status = 'posted'
               AND (a.posting = 0 OR EXISTS (SELECT 1 FROM accounts k WHERE k.parent = a.id))
-            GROUP BY a.id ORDER BY a.code", [$company, $company]) as $r) {
+            GROUP BY a.id HAVING SUM(l.debit) <> SUM(l.credit) ORDER BY a.code", [$company, $company]) as $r) {
             $out[] = self::finding('header_posting', 'warning', 'reclassify', $r['id'], ['code' => $r['code'], 'lines' => (int) $r['n'], 'balance' => Money::format((int) $r['d'] - (int) $r['c'])]);
         }
         return $out;
@@ -180,7 +180,8 @@ final class Health
     private static function inventoryBySource(PDO $db, string $company): array
     {
         $by = [];
-        foreach (self::rows($db, "SELECT COALESCE(j.source_kind, 'manual') AS k, COUNT(*) AS n, SUM(l.debit) AS d, SUM(l.credit) AS c FROM lines l JOIN journals j ON j.id = l.journal_id
+        foreach (self::rows($db, "SELECT CASE WHEN j.source_kind = 'reclass' THEN COALESCE(o.source_kind, 'manual') ELSE COALESCE(j.source_kind, 'manual') END AS k, COUNT(*) AS n, SUM(l.debit) AS d, SUM(l.credit) AS c FROM lines l JOIN journals j ON j.id = l.journal_id
+            LEFT JOIN journals o ON j.source_kind = 'reclass' AND o.id = j.source_id
             JOIN accounts a ON a.id = l.account WHERE j.company_id = ? AND a.company_id = ? AND j.status = 'posted' AND a.role = 'inventory' GROUP BY k ORDER BY k", [$company, $company]) as $r) {
             $by[$r['k']] = ['lines' => (int) $r['n'], 'debit' => (int) $r['d'], 'credit' => (int) $r['c']];
         }

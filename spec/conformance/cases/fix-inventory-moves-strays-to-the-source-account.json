@@ -1,0 +1,322 @@
+{
+  "id": "fix-inventory-moves-strays-to-the-source-account",
+  "title": "One step moves stray inventory lines to the account their kind of document normally uses",
+  "why": "An expense booked on inventory belongs on the expense account of its own company. A hand-made entry has no safe target and is left for a person.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-inv",
+        "code": "1200",
+        "name": "1200",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-exp",
+        "code": "5200",
+        "name": "5200",
+        "type": "expense",
+        "role": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-inv",
+        "code": "1200",
+        "name": "1200",
+        "type": "asset",
+        "role": "inventory"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-exp",
+        "code": "6010",
+        "name": "6010",
+        "type": "expense",
+        "role": "expense"
+      }
+    },
+    {
+      "op": "sync_document",
+      "company": "co-a",
+      "kind": "purchases",
+      "id": "p1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "a-inv",
+              "debit": "50.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-cash",
+              "debit": "0",
+              "credit": "50.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "sync_document",
+      "company": "co-a",
+      "kind": "expenses",
+      "id": "e1",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "a-inv",
+              "debit": "10.00",
+              "credit": "0"
+            },
+            {
+              "account": "a-cash",
+              "debit": "0",
+              "credit": "10.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "m",
+        "date": "2026-03-02",
+        "lines": [
+          {
+            "account": "a-inv",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "sync_document",
+      "company": "co-b",
+      "kind": "expenses",
+      "id": "e2",
+      "revision": 1,
+      "entries": [
+        {
+          "date": "2026-03-01",
+          "lines": [
+            {
+              "account": "b-inv",
+              "debit": "7.00",
+              "credit": "0"
+            },
+            {
+              "account": "b-cash",
+              "debit": "0",
+              "credit": "7.00"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "created": 1
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": [
+        [
+          "inventory_source",
+          "expenses",
+          "reclassify"
+        ],
+        [
+          "inventory_source",
+          "manual",
+          "reclassify"
+        ]
+      ],
+      "inventory": true
+    },
+    {
+      "op": "fix_inventory",
+      "company": "co-a",
+      "preview": true,
+      "result": {
+        "moved": 1,
+        "entries": 1,
+        "unresolved": [
+          "manual"
+        ]
+      },
+      "changes": {
+        "1200": "-10.00",
+        "5200": "10.00"
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": [
+        [
+          "inventory_source",
+          "expenses",
+          "reclassify"
+        ],
+        [
+          "inventory_source",
+          "manual",
+          "reclassify"
+        ]
+      ],
+      "inventory": true
+    },
+    {
+      "op": "fix_inventory",
+      "company": "co-a",
+      "result": {
+        "moved": 1,
+        "entries": 1,
+        "unresolved": [
+          "manual"
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-a",
+      "expect": [
+        [
+          "inventory_source",
+          "manual",
+          "reclassify"
+        ]
+      ],
+      "inventory": true
+    },
+    {
+      "op": "fix_inventory",
+      "company": "co-a",
+      "result": {
+        "moved": 0,
+        "entries": 0,
+        "unresolved": [
+          "manual"
+        ]
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": [
+        [
+          "inventory_source",
+          "expenses",
+          "reclassify"
+        ]
+      ],
+      "inventory": true
+    },
+    {
+      "op": "fix_inventory",
+      "company": "co-b",
+      "result": {
+        "moved": 1,
+        "entries": 1,
+        "unresolved": []
+      }
+    },
+    {
+      "op": "check_health",
+      "company": "co-b",
+      "expect": [],
+      "inventory": true
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-a",
+      "balances": {
+        "1010": "-65.00",
+        "1200": "55.00",
+        "5200": "10.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1010": "-7.00",
+        "6010": "7.00",
+        "1200": "0.00"
+      },
+      "balanced": true
+    }
+  ]
+}

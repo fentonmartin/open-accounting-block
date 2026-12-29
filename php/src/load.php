@@ -37,6 +37,7 @@ require __DIR__ . '/Health.php';
 require __DIR__ . '/HealthAdvice.php';
 require __DIR__ . '/HealthNightly.php';
 require __DIR__ . '/Repair.php';
+require __DIR__ . '/HealthFix.php';
 require __DIR__ . '/BankAccounts.php';
 require __DIR__ . '/Reconciliation.php';
 require __DIR__ . '/Exchange.php';

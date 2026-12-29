@@ -53,7 +53,7 @@ final class Repair
                         continue;
                     }
                     $memo = 'line ' . $pos;
-                    $new[] = ['account' => $l['account'], 'debit' => $l['credit'], 'credit' => $l['debit'], 'memo' => $memo, '_parsed' => true];
+                    $new[] = ['account' => $l['account'], 'debit' => $l['credit'], 'credit' => $l['debit'], 'memo' => $memo, '_parsed' => true, '_undo' => true];
                     $new[] = ['account' => $to, 'debit' => $l['debit'], 'credit' => $l['credit'], 'memo' => $memo, '_parsed' => true];
                     $out['moved']++;
                 }
