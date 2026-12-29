@@ -1,0 +1,326 @@
+{
+  "id": "amend-once-and-never-a-reversal",
+  "title": "An entry that was reversed or amended cannot be amended again, and a reversal cannot be amended",
+  "why": "Each correction links to one original. A second one would leave two live copies of the same fact.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-exp",
+        "code": "5200",
+        "name": "5200",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-exp",
+        "code": "5200",
+        "name": "5200",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "manual:1:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:1:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "100.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "100.00"
+          }
+        ],
+        "id": "m1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "reverse",
+      "company": "co-a",
+      "id": "m1",
+      "save_as": "r1"
+    },
+    {
+      "op": "amend",
+      "company": "co-a",
+      "id": "m1",
+      "reason": "Again",
+      "entry": {
+        "key": "manual:1:2",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:1:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "90.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "90.00"
+          }
+        ]
+      },
+      "error": "already_reversed"
+    },
+    {
+      "op": "amend",
+      "company": "co-a",
+      "id": "$r1",
+      "reason": "Fix",
+      "entry": {
+        "key": "manual:1:3",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:1:3",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "90.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "90.00"
+          }
+        ]
+      },
+      "error": "is_reversal"
+    },
+    {
+      "op": "record",
+      "company": "co-a",
+      "entry": {
+        "key": "manual:2:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:2:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "50.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "50.00"
+          }
+        ],
+        "id": "m2"
+      },
+      "result": "created"
+    },
+    {
+      "op": "amend",
+      "company": "co-a",
+      "id": "m2",
+      "reason": "Wrong amount",
+      "entry": {
+        "key": "manual:2:2",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:2:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "40.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "40.00"
+          }
+        ]
+      },
+      "save_as": "m3",
+      "check": {
+        "amends": "m2",
+        "reason": "Wrong amount"
+      }
+    },
+    {
+      "op": "amend",
+      "company": "co-a",
+      "id": "m2",
+      "reason": "Twice",
+      "entry": {
+        "key": "manual:2:3",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:2:3",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "a-exp",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "error": "already_reversed"
+    },
+    {
+      "op": "reverse",
+      "company": "co-a",
+      "id": "m2",
+      "error": "already_reversed"
+    },
+    {
+      "op": "record",
+      "company": "co-b",
+      "entry": {
+        "key": "manual:1:1",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:1:1",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "b-exp",
+            "debit": "70.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-cash",
+            "debit": "0",
+            "credit": "70.00"
+          }
+        ],
+        "id": "n1"
+      },
+      "result": "created"
+    },
+    {
+      "op": "amend",
+      "company": "co-b",
+      "id": "n1",
+      "reason": "Wrong amount",
+      "entry": {
+        "key": "manual:1:2",
+        "date": "2026-01-05",
+        "status": "posted",
+        "source": {
+          "kind": "manual",
+          "id": "manual:1:2",
+          "revision": 1
+        },
+        "lines": [
+          {
+            "account": "b-exp",
+            "debit": "60.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-cash",
+            "debit": "0",
+            "credit": "60.00"
+          }
+        ]
+      }
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-a",
+      "balances": {
+        "1010": "-40.00",
+        "5200": "40.00"
+      },
+      "balanced": true
+    },
+    {
+      "op": "check_trial_balance",
+      "company": "co-b",
+      "balances": {
+        "1010": "-60.00",
+        "5200": "60.00"
+      },
+      "balanced": true
+    }
+  ]
+}

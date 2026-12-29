@@ -1,0 +1,87 @@
+{
+  "id": "role-refuses-header-account",
+  "title": "A role cannot sit on a header account",
+  "why": "A header only groups its children; money is never posted to it, so a role there would send documents nowhere.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-a",
+        "name": "Company co-a",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "co-b",
+        "name": "Company co-b",
+        "currency": "IDR"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-1000",
+        "code": "1000",
+        "name": "1000",
+        "type": "asset",
+        "posting": false
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "1010",
+        "type": "asset",
+        "parent": "a-1000"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "co-b",
+      "account": {
+        "id": "b-1000",
+        "code": "1000",
+        "name": "1000",
+        "type": "asset"
+      }
+    },
+    {
+      "op": "set_role",
+      "company": "co-a",
+      "account": "a-1000",
+      "role": "cash",
+      "error": "header_account"
+    },
+    {
+      "op": "set_role",
+      "company": "co-a",
+      "account": "a-cash",
+      "role": "cash"
+    },
+    {
+      "op": "check_role",
+      "company": "co-a",
+      "role": "cash",
+      "account": "a-cash"
+    },
+    {
+      "op": "set_role",
+      "company": "co-b",
+      "account": "b-1000",
+      "role": "cash"
+    },
+    {
+      "op": "check_role",
+      "company": "co-b",
+      "role": "cash",
+      "account": "b-1000"
+    }
+  ]
+}
