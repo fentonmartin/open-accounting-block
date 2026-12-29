@@ -115,10 +115,42 @@
       out.appendChild(el('h2', t('net_profit') + ': ' + j.net_profit));
     } else if (v === 'balance_sheet') {
       section(t('assets'), j.assets, j.names); section(t('liabilities'), j.liabilities, j.names); section(t('equity'), j.equity, j.names);
-    } else if (!j.findings.length) {
+    } else if (v === 'export') {
+      renderExport(j);
+    } else if (j.healthy) {
+      out.appendChild(el('p', j.summary, 'light-green'));
       out.appendChild(el('p', t('no_findings')));
     } else {
-      out.appendChild(table([t('finding'), t('severity')], j.findings.map(function (f) { return [f.check + ' ' + f.subject, f.severity]; }), 1));
+      out.appendChild(el('p', j.summary, 'light-' + j.light));
+      j.checks.forEach(function (c) {
+        var box = el('section', undefined, 'advice advice-' + c.light);
+        box.appendChild(el('h3', t('light_' + c.light) + ': ' + c.title + ' (' + c.count + (c.amount ? ', ' + c.amount : '') + ')'));
+        [['what', t('a_what')], ['why', t('a_why')], ['impact', t('a_impact')], ['how', t('a_how')]].forEach(function (p) {
+          var line = el('p'); line.appendChild(el('strong', p[1] + ': ')); line.appendChild(d.createTextNode(c[p[0]])); box.appendChild(line);
+        });
+        box.appendChild(el('p', t('a_fix') + ': ' + c.fix.label));
+        if (c.subjects.length) box.appendChild(el('p', t('a_where') + ': ' + c.subjects.join(', ')));
+        out.appendChild(box);
+      });
+    }
+  }
+  // ---- export: three formats, shown and downloadable; nothing is sent anywhere ----
+  function download(name, mime, text) {
+    var a = el('a', name, 'btn'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
+    return a;
+  }
+  function renderExport(j) {
+    out.appendChild(el('h2', t('v_export')));
+    var bar = el('p');
+    if (j.format === 'json') {
+      var js = JSON.stringify(j.document, null, 2);
+      bar.appendChild(download('ledger.json', 'application/json', js)); out.appendChild(bar); out.appendChild(el('pre', js));
+    } else if (j.format === 'csv') {
+      Object.keys(j.files).forEach(function (k) { bar.appendChild(download(k + '.csv', 'text/csv', j.files[k])); });
+      out.appendChild(bar);
+      Object.keys(j.files).forEach(function (k) { out.appendChild(el('h3', k + '.csv')); out.appendChild(el('pre', j.files[k])); });
+    } else {
+      bar.appendChild(download('ledger.txt', 'text/plain', j.text)); out.appendChild(bar); out.appendChild(el('pre', j.text));
     }
   }
   function load() {
@@ -126,10 +158,13 @@
     if (!token) { say(t('need_token'), true); return; }
     if (!view) view = 'trial_balance';
     d.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view)); });
-    var q = 'api.php?op=' + encodeURIComponent(view);
+    var q = 'api.php?op=' + encodeURIComponent(view === 'health' ? 'advice' : view);
+    if (view === 'health') q += '&lang=' + lang;
+    if (view === 'export') q += '&format=' + encodeURIComponent(d.getElementById('x-format').value);
     var c = d.getElementById('company').value.trim();
     if (c) q += '&company=' + encodeURIComponent(c);
     d.getElementById('filters').hidden = view !== 'entries';
+    d.getElementById('export-form').hidden = view !== 'export';
     if (view === 'entries') {
       [['from', 'f-from'], ['to', 'f-to'], ['status', 'f-status'], ['account', 'f-account'], ['text', 'f-text']].forEach(function (p) {
         var v = d.getElementById(p[1]).value.trim();
@@ -146,6 +181,7 @@
   }
   d.getElementById('connect').addEventListener('submit', function (e) { e.preventDefault(); load(); });
   d.getElementById('filters').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  d.getElementById('export-form').addEventListener('submit', function (e) { e.preventDefault(); load(); });
   d.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { view = b.getAttribute('data-view'); load(); });
   });
@@ -237,5 +273,48 @@
   d.getElementById('reverse-form').addEventListener('submit', function (e) {
     e.preventDefault();
     writeCall({ op: 'reverse', id: revId, reason: d.getElementById('r-reason').value }, function () { d.getElementById('reverse-form').hidden = true; });
+  });
+
+  // ---- import: always a dry run first; applying is a second, deliberate click ----
+  function importBody(dry) {
+    var text = d.getElementById('i-text').value, fmt = d.getElementById('i-format').value;
+    if (text.trim() === '') { say(t('i_empty'), true); return null; }
+    try {
+      var data = JSON.parse(text);
+      return fmt === 'csv' ? { op: 'import', files: data, dry_run: dry } : { op: 'import', document: data, dry_run: dry };
+    } catch (e) { say(t('i_bad_json'), true); return null; }
+  }
+  function showReport(r) {
+    out.textContent = '';
+    out.appendChild(el('h2', r.dry_run ? t('i_dry_title') : t('i_done_title')));
+    var rows = [];
+    ['accounts', 'journals'].forEach(function (g) {
+      Object.keys(r.report[g] || {}).forEach(function (k) {
+        var v = r.report[g][k]; rows.push([g === 'accounts' ? t('account') : t('entry'), k, typeof v === 'string' ? v : JSON.stringify(v)]);
+      });
+    });
+    out.appendChild(rows.length ? table([t('kind'), t('key'), t('result')], rows, 99) : el('p', t('i_nothing')));
+  }
+  function importCall(dry) {
+    var body = importBody(dry); if (!body) return;
+    var tok = writeToken() || d.getElementById('i-token').value;
+    if (!tok) { say(t('need_write_token'), true); return; }
+    var c = d.getElementById('company').value.trim(); if (c) body.company = c;
+    say(t('loading'), false);
+    fetch('write.php', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (x) {
+      if (!x.ok) { say(t('e_' + x.body.error) !== 'e_' + x.body.error ? t('e_' + x.body.error) : (x.body.message || t('e_failed')), true); return; }
+      showReport(x.body); say(dry ? t('i_dry_note') : t('saved'), false);
+    }).catch(function () { say(t('e_failed'), true); });
+  }
+  d.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+  d.getElementById('open-import').addEventListener('click', function () { d.getElementById('import-form').hidden = false; });
+  d.getElementById('i-cancel').addEventListener('click', function () { d.getElementById('import-form').hidden = true; });
+  d.getElementById('import-form').addEventListener('submit', function (e) { e.preventDefault(); importCall(true); });
+  d.getElementById('i-apply').addEventListener('click', function () { importCall(false); });
+  d.getElementById('i-file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var rd = new FileReader(); rd.onload = function () { d.getElementById('i-text').value = String(rd.result); }; rd.readAsText(f);
   });
 })();

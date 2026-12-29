@@ -233,6 +233,47 @@ t('write side: draft, post, reverse (reason required), amend (reason kept), two 
     eq(post($wport, $wauth, ['op' => 'nope'])['status'], 404);
 });
 
+t('advice: health in plain words, in two languages; export in three formats', function () use ($port, $auth) {
+    $a = get($port, '/api.php?op=advice', $auth)['json'];
+    eq([$a['light'], $a['healthy']], ['green', true]);
+    $id = get($port, '/api.php?op=advice&lang=id', $auth)['json'];
+    if ($id['summary'] === $a['summary']) {
+        throw new RuntimeException('the Indonesian summary equals the English one');
+    }
+    eq(get($port, '/api.php?op=advice&lang=xx', $auth)['json']['error'], 'bad_option');
+    $j = get($port, '/api.php?op=export&currency=IDR', $auth)['json'];
+    eq([$j['format'], $j['document']['format'], count($j['document']['accounts'])], ['json', 'open-accounting-block', 2]);
+    $c = get($port, '/api.php?op=export&format=csv', $auth)['json'];
+    eq(array_keys($c['files']), ['accounts', 'entries', 'lines']);
+    if (!str_contains(get($port, '/api.php?op=export&format=text&currency=IDR', $auth)['json']['text'], 'seed')) {
+        throw new RuntimeException('the text export lacks the memo');
+    }
+    eq(get($port, '/api.php?op=export&format=pdf', $auth)['json']['error'], 'bad_option');
+    eq(get($port, '/api.php?op=export&currency=idr', $auth)['json']['error'], 'bad_option');
+    eq(get($port, '/api.php?op=export&company=co-b', $auth)['json']['document']['journals'], [], 'the other company has no entries');
+});
+
+t('import: a dry run by default writes nothing; dry_run false writes; JSON and CSV; refusals', function () use ($wport, $wauth, $port, $auth) {
+    $doc = ['format' => 'open-accounting-block', 'version' => 1, 'currency' => 'XXX', 'accounts' => [
+        ['id' => 'imp-a', 'code' => '9001', 'name' => 'Imported A', 'type' => 'asset'], ['id' => 'imp-b', 'code' => '9002', 'name' => 'Imported B', 'type' => 'income']],
+        'journals' => [['key' => 'imp:1', 'date' => '2026-03-01', 'status' => 'posted', 'memo' => 'imp', 'lines' => [
+            ['account' => 'imp-a', 'debit' => '7.00', 'credit' => '0'], ['account' => 'imp-b', 'debit' => '0', 'credit' => '7.00']]]]];
+    $count = fn () => get($port, '/api.php?op=entries&text=imp%3A', $auth)['json']['total'];
+    $r = post($wport, $wauth, ['op' => 'import', 'document' => $doc]);
+    eq([$r['status'], $r['json']['dry_run']], [200, true], $r['body']);
+    eq($count(), 0, 'the dry run wrote nothing');
+    eq(post($wport, $wauth, ['op' => 'import', 'document' => $doc, 'dry_run' => false])['json']['dry_run'], false);
+    eq($count(), 1);
+    $again = post($wport, $wauth, ['op' => 'import', 'document' => $doc, 'dry_run' => false])['json'];
+    eq($count(), 1, 'the same document twice does not duplicate');
+    eq(post($wport, $wauth, ['op' => 'import', 'document' => ['format' => 'x']])['json']['error'], 'bad_document');
+    eq(post($wport, $wauth, ['op' => 'import'])['json']['error'], 'bad_document');
+    $csv = get($port, '/api.php?op=export&format=csv&company=co-b', $auth)['json']['files'];
+    $r = post($wport, $wauth, ['op' => 'import', 'files' => $csv, 'company' => 'co-b']);
+    eq([$r['status'], $r['json']['dry_run']], [200, true], $r['body']);
+    eq(get($port, '/api.php?op=export&company=co-b', $auth)['json']['document']['journals'], []);
+});
+
 proc_terminate($wsrv);
 proc_terminate($srv);
 proc_terminate($off);

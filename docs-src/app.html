@@ -56,6 +56,9 @@
     <button class="btn" type="button" data-view="profit_loss" data-i18n="v_pl">Profit and loss</button>
     <button class="btn" type="button" data-view="balance_sheet" data-i18n="v_bs">Balance sheet</button>
     <button class="btn" type="button" data-view="health" data-i18n="v_health">Health</button>
+    <button class="btn" type="button" data-view="export" data-i18n="v_export">Export</button>
+    <button class="btn" type="button" id="open-import" data-i18n="v_import">Import</button>
+    <button class="btn" type="button" id="print-btn" data-i18n="v_print">Print</button>
   </div>
   <form id="filters" class="app-row" hidden>
     <label for="f-from" data-i18n="f_from">From</label>
@@ -69,6 +72,25 @@
     <label for="f-text" data-i18n="f_text">Memo or key contains</label>
     <input id="f-text" type="text" autocomplete="off" spellcheck="false">
     <button class="btn btn-primary" type="submit" data-i18n="f_apply">Apply filters</button>
+  </form>
+  <form id="export-form" class="app-row" hidden>
+    <label for="x-format" data-i18n="x_format">Format</label>
+    <select id="x-format"><option value="json">JSON</option><option value="csv">CSV</option><option value="text" data-i18n="x_text">Plain text</option></select>
+    <button class="btn btn-primary" type="submit" data-i18n="x_show">Show export</button>
+  </form>
+  <form id="import-form" class="app-row" hidden>
+    <h2 data-i18n="i_title">Import</h2>
+    <label for="i-token" data-i18n="w_token">Write token</label>
+    <input id="i-token" type="password" autocomplete="off" spellcheck="false">
+    <label for="i-format" data-i18n="x_format">Format</label>
+    <select id="i-format"><option value="json">JSON</option><option value="csv" data-i18n="i_csv">CSV (three files as one JSON object)</option></select>
+    <label for="i-file" data-i18n="i_file">File</label>
+    <input id="i-file" type="file">
+    <label for="i-text" data-i18n="i_text">Content</label>
+    <textarea id="i-text" rows="8" spellcheck="false"></textarea>
+    <button class="btn btn-primary" type="submit" data-i18n="i_dry">Check first (dry run)</button>
+    <button class="btn" type="button" id="i-apply" data-i18n="i_apply">Apply the import</button>
+    <button class="btn" type="button" id="i-cancel" data-i18n="cancel">Cancel</button>
   </form>
   <form id="entry-form" class="app-row" hidden>
     <h2 id="ef-title" data-i18n="ef_new">New entry</h2>

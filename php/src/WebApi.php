@@ -10,12 +10,12 @@ namespace OpenAccountingBlock;
  * trial balance as JSON. Nothing here books, amends, reverses or deletes: the API has no write path at all.
  *
  * OFF by default: with no token configured every request is refused with 403 (`api_off`). The token is one shared
- * secret compared in constant time. Reads: accounts, entries (filters from, to, status, account, text; limit, offset), trial_balance, profit_loss, balance_sheet, health, entry,
- * companies. A `company` query value picks the books of one company (the default company when omitted).
+ * secret compared in constant time. Reads: accounts, entries (filters from, to, status, account, text; limit, offset), trial_balance, profit_loss, balance_sheet, health,
+ * advice (health in plain words; lang en or id), export (format json, csv or text; currency), entry, companies. A `company` query value picks the books of one company (the default company when omitted).
  */
 final class WebApi
 {
-    public const OPS = ['accounts', 'trial_balance', 'profit_loss', 'balance_sheet', 'health', 'entry', 'entries', 'companies'];
+    public const OPS = ['accounts', 'trial_balance', 'profit_loss', 'balance_sheet', 'health', 'advice', 'export', 'entry', 'entries', 'companies'];
 
     /**
      * @param array<string,string> $headers lower-case header names
@@ -66,6 +66,19 @@ final class WebApi
                     )];
                 case 'health':
                     return ['status' => 200, 'body' => $books->health()];
+                case 'advice':
+                    return ['status' => 200, 'body' => $books->advice($query['lang'] ?? 'en')];
+                case 'export':
+                    $cur = $query['currency'] ?? 'XXX';
+                    if (preg_match('/^[A-Z]{3}$/', $cur) !== 1) {
+                        throw new LedgerException('bad_option', 'currency must be three capital letters');
+                    }
+                    return ['status' => 200, 'body' => match ($query['format'] ?? 'json') {
+                        'json' => ['format' => 'json', 'document' => $books->export($cur)],
+                        'csv' => ['format' => 'csv', 'files' => $books->exportCsv()],
+                        'text' => ['format' => 'text', 'text' => $books->exportText($cur)],
+                        default => throw new LedgerException('bad_option', 'format must be json, csv or text'),
+                    }];
                 default: // entry
                     $e = isset($query['id']) ? $books->journal($query['id']) : (isset($query['key']) ? $books->journalByKey($query['key']) : null);
                     if ($e === null) {
