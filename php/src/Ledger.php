@@ -193,6 +193,12 @@ final class Ledger
         return new Reconciliation($this->db, $this->company, $this);
     }
 
+    /** The approval queue of this company (see Approvals). */
+    public function approvals(): Approvals
+    {
+        return new Approvals($this->db, $this->company, $this);
+    }
+
     // ------------------------------------------------------------------ accounts
 
     /** @param array{id?:string,code:string,name:string,type:string,posting?:bool,parent?:?string,role?:?string,active?:bool,tax_code?:?string} $a */

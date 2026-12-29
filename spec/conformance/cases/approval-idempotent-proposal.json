@@ -1,0 +1,169 @@
+{
+  "id": "approval-idempotent-proposal",
+  "title": "The same key and content returns the same proposal; the same key with other content is refused",
+  "why": "An assistant that retries must not queue a second proposal. Key order inside the entry does not matter.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "lines": [
+          {
+            "credit": "0",
+            "debit": "500.00",
+            "account": "rent"
+          },
+          {
+            "credit": "500.00",
+            "debit": "0",
+            "account": "cash"
+          }
+        ],
+        "memo": "March rent",
+        "date": "2026-03-01"
+      },
+      "at": "2026-03-01T09:30:00",
+      "save_as": "again",
+      "expect": {
+        "replayed": true,
+        "status": "pending"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$again",
+      "expect": {
+        "id": "ap1",
+        "created_at": "2026-03-01T09:00:00"
+      },
+      "count": {
+        "pending": 1
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "501.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "501.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "x",
+      "error": "key_conflict"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "error": "key_required"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k2",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "10.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "10.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p2",
+      "expect": {
+        "id": "ap2"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "count": {
+        "pending": 2
+      }
+    }
+  ]
+}

@@ -502,7 +502,8 @@
         "name": "Approval queue",
         "what": "An assistant proposes; a person approves. States pending, approved, executed, failed, rejected, expired. Same key and content returns the same proposal.",
         "why": "Nothing that moves money happens before a person decides.",
-        "status": "planned"
+        "status": "available",
+        "proof": "spec/conformance/cases/approval-second-approval-refused.json"
       },
       {
         "id": "N5",

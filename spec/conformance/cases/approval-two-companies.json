@@ -1,0 +1,195 @@
+{
+  "id": "approval-two-companies",
+  "title": "Each company has its own queue: the same key, ids and decisions do not meet",
+  "why": "Both companies propose with key k1 and both get the id ap1. Approving in a is not an approval in b, and a proposal cannot use another company's accounts.",
+  "accounts": [],
+  "steps": [
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "a",
+        "name": "A"
+      }
+    },
+    {
+      "op": "add_company",
+      "company_def": {
+        "id": "b",
+        "name": "B"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "a",
+      "account": {
+        "id": "a-rent",
+        "code": "6010",
+        "name": "Rent",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-cash",
+        "code": "1010",
+        "name": "Cash",
+        "type": "asset",
+        "role": "cash"
+      }
+    },
+    {
+      "op": "add_account",
+      "company": "b",
+      "account": {
+        "id": "b-rent",
+        "code": "6010",
+        "name": "Rent",
+        "type": "expense"
+      }
+    },
+    {
+      "op": "approval_act",
+      "company": "a",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "a-rent",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "pa",
+      "expect": {
+        "id": "ap1",
+        "replayed": false
+      }
+    },
+    {
+      "op": "approval_act",
+      "company": "b",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "b-rent",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "b-cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "pb",
+      "expect": {
+        "id": "ap1",
+        "replayed": false
+      }
+    },
+    {
+      "op": "approval_act",
+      "company": "b",
+      "action": "propose",
+      "key": "k2",
+      "entry": {
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "a-rent",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "a-cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "error": "cross_company"
+    },
+    {
+      "op": "approval_act",
+      "company": "a",
+      "action": "approve",
+      "id": "$pa",
+      "by": "owner",
+      "at": "2026-03-01T10:00:00"
+    },
+    {
+      "op": "check_approval",
+      "company": "a",
+      "id": "$pa",
+      "expect": {
+        "status": "approved"
+      }
+    },
+    {
+      "op": "check_approval",
+      "company": "b",
+      "id": "$pb",
+      "expect": {
+        "status": "pending"
+      },
+      "count": {
+        "pending": 1,
+        "approved": 0
+      }
+    },
+    {
+      "op": "approval_act",
+      "company": "b",
+      "action": "execute",
+      "id": "$pb",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "company": "a",
+      "action": "execute",
+      "id": "$pa",
+      "expect": {
+        "status": "executed"
+      }
+    },
+    {
+      "op": "count_entries",
+      "company": "a",
+      "count": 1
+    },
+    {
+      "op": "count_entries",
+      "company": "b",
+      "count": 0
+    }
+  ]
+}

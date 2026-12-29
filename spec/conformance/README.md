@@ -61,6 +61,8 @@ A case has:
 | `check_csv_header` | `files`: the expected header row of `accounts`, `entries` and `lines`. |
 | `check_csv_rows` | `counts`: the expected number of data rows of `accounts`, `entries` and `lines`. |
 | `import_csv` | Import `files` (`accounts`, `entries`, `lines` as CSV text). `result` asserts every account and entry outcome. Errors: `bad_document`. |
+| `approval_act` | One step of the approval queue (`Approvals`): `action` is `propose` (`key`, `entry`, `at`, `hours`), `approve` (`id`, `by`, `at`, `post`), `reject`, `execute` or `expire` (`at`); `id` may be `$var`, `save_as` keeps the proposal id; `expect` compares fields of the returned proposal (`status`, `replayed`, `id`, `error`, `expired`) | `company`, `error` |
+| `check_approval` | Read a proposal: `expect` fields (`status`, `decided_by`, `post`, `note`, `entry`), `preview_has` (texts the server-made preview must contain), `entry_status` (status of the entry it made, null before it ran), `count` (number of proposals per status) | `company` |
 | `sync_act` | Act on one side of a two-ledger case: `side` (`a` default, `b`), optional `add_company`, `account`, `entry`, `company`. |
 | `sync_run` | Pull changes `from` one side `to` the other (or apply a literal `batch`) and assert `result` (entry key to outcome), `accounts_result`, `reported` (count), `pending`, `resolved`, `stopped`. Options: `since`/`save_cursor` (variable names), `limit`, `dry_run`, `only`, `reverse_order`, `sender_is_host`, `company`. |
 | `check_sync` | Assert `counts` and `pending` per side, `same_entries` (same keys and trial balance), and `origin` (side, then key, to origin). |
@@ -104,7 +106,7 @@ A case has:
 ## Error codes
 
 A refusal is reported with a stable code, the same in every implementation:
-`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`, `bad_link`, `unknown_bank_account`, `negative_balance`, `unknown_statement`, `already_matched`, `not_matched`, `bad_match`, `statement_finished`, `open_lines`.
+`unbalanced`, `bad_amount`, `two_sided`, `unknown_account`, `header_account`, `inactive_account`, `has_postings`, `not_posted`, `is_reversal`, `already_reversed`, `document_entry`, `reason_required`, `key_conflict`, `key_required`, `type_mismatch`, `unknown_role`, `duplicate_account`, `unknown_entry`, `bad_date`, `bad_document`, `role_protected`, `has_children`, `bad_chart`, `bad_pack`, `unknown_kind`, `bad_mode`, `cross_company`, `unknown_company`, `duplicate_company`, `bad_company`, `map_type_mismatch`, `unknown_group_account`, `bad_group_account`, `bad_scheme`, `unmapped_balances`, `currency_mismatch`, `bad_option`, `rate_missing`, `role_missing`, `bad_link`, `unknown_bank_account`, `negative_balance`, `unknown_statement`, `already_matched`, `not_matched`, `bad_match`, `statement_finished`, `open_lines`, `unknown_proposal`, `not_pending`.
 
 ## Running
 

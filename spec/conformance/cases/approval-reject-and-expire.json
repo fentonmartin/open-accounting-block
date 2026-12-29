@@ -1,0 +1,187 @@
+{
+  "id": "approval-reject-and-expire",
+  "title": "A rejected or expired proposal never reaches the books and cannot be revived",
+  "why": "Each state change is one conditional update: after a proposal left pending, nothing moves it again. A late approval fails even before the expiry job ran.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "r"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k2",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "20.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "20.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "e"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k3",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "30.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "30.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "late",
+      "hours": 2
+    },
+    {
+      "op": "approval_act",
+      "action": "reject",
+      "id": "$r",
+      "by": "owner",
+      "at": "2026-03-01T10:00:00",
+      "expect": {
+        "status": "rejected"
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$r",
+      "by": "owner",
+      "at": "2026-03-01T10:01:00",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "action": "expire",
+      "id": "$p",
+      "at": "2026-03-01T10:30:00",
+      "expect": {
+        "expired": 0
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$late",
+      "by": "owner",
+      "at": "2026-03-01T11:00:00",
+      "error": "not_pending"
+    },
+    {
+      "op": "check_approval",
+      "id": "$late",
+      "expect": {
+        "status": "pending"
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "expire",
+      "id": "$p",
+      "at": "2026-03-02T09:00:00",
+      "expect": {
+        "expired": 2
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$e",
+      "by": "owner",
+      "at": "2026-03-02T09:00:00",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$e",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$r",
+      "error": "not_pending"
+    },
+    {
+      "op": "check_approval",
+      "id": "$e",
+      "expect": {
+        "status": "expired"
+      },
+      "count": {
+        "rejected": 1,
+        "expired": 2,
+        "pending": 0,
+        "approved": 0
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    }
+  ]
+}

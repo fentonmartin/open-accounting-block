@@ -38,6 +38,7 @@ require __DIR__ . '/../src/Repair.php';
 require __DIR__ . '/../src/BankAccounts.php';
 require __DIR__ . '/../src/Reconciliation.php';
 require __DIR__ . '/../src/Exchange.php';
+require __DIR__ . '/../src/Approvals.php';
 require __DIR__ . '/../src/Sync.php';
 require __DIR__ . '/../src/Tables.php';
 require __DIR__ . '/../src/CompanyBooks.php';

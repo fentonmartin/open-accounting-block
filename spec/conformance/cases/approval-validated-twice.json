@@ -1,0 +1,135 @@
+{
+  "id": "approval-validated-twice",
+  "title": "A proposal the books would refuse is refused at once, and one that goes stale fails when it runs",
+  "why": "The check is done when the proposal is made and again when it runs. If the rent account is switched off in between and the approver chose to post, the proposal fails and nothing is booked.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "bad",
+      "entry": {
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "4.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "error": "unbalanced"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "bad2",
+      "entry": {
+        "date": "2026-03-01",
+        "lines": [
+          {
+            "account": "nope",
+            "debit": "5.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "5.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "error": "unknown_account"
+    },
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p"
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$p",
+      "by": "owner",
+      "at": "2026-03-01T10:00:00",
+      "post": true
+    },
+    {
+      "op": "set_active",
+      "account": "rent",
+      "active": false
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "expect": {
+        "status": "failed"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "expect": {
+        "status": "failed"
+      },
+      "entry_status": null
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "error": "not_pending"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ use OpenAccountingBlock\Money;
 use OpenAccountingBlock\LedgerException;
 use OpenAccountingBlock\Payment;
 use OpenAccountingBlock\Cash;
+use OpenAccountingBlock\Approvals;
 use OpenAccountingBlock\Costing\BatchSerial;
 use OpenAccountingBlock\Costing\Fifo;
 use OpenAccountingBlock\Costing\PostedCost;
@@ -933,6 +934,52 @@ function run_case(array $c): void
                     foreach ($s['contains'] as $want_line) {
                         if (!in_array($want_line, $have, true)) {
                             throw new RuntimeException('plain text lacks the line: ' . $want_line);
+                        }
+                    }
+                    break;
+                case 'approval_act':
+                    $ap = $sc->approvals();
+                    $act = $s['action'];
+                    $got = match ($act) {
+                        'propose' => $ap->propose($s['key'], $s['entry'], $s['at'] ?? null, $s['hours'] ?? Approvals::DEFAULT_HOURS),
+                        'approve' => $ap->approve($resolve($s['id']), $s['by'], $s['at'] ?? null, $s['post'] ?? false),
+                        'reject' => $ap->reject($resolve($s['id']), $s['by'], $s['at'] ?? null),
+                        'execute' => $ap->execute($resolve($s['id'])),
+                        'expire' => ['expired' => $ap->expire($s['at'] ?? null)],
+                        default => throw new RuntimeException("unknown approval action $act"),
+                    };
+                    if (isset($s['save_as'])) {
+                        $vars[$s['save_as']] = $got['id'];
+                    }
+                    foreach ($s['expect'] ?? [] as $k => $v) {
+                        if (!array_key_exists($k, $got) || $got[$k] !== $v) {
+                            throw new RuntimeException("$act: $k is " . json_encode($got[$k] ?? null) . ', expected ' . json_encode($v));
+                        }
+                    }
+                    break;
+                case 'check_approval':
+                    $got = $sc->approvals()->get($resolve($s['id']));
+                    foreach ($s['expect'] ?? [] as $k => $v) {
+                        if (!array_key_exists($k, $got) || $got[$k] !== $v) {
+                            throw new RuntimeException("approval $k is " . json_encode($got[$k] ?? null) . ', expected ' . json_encode($v));
+                        }
+                    }
+                    foreach ($s['preview_has'] ?? [] as $needle) {
+                        if (!str_contains($got['preview'], $needle)) {
+                            throw new RuntimeException("preview lacks \"$needle\": {$got['preview']}");
+                        }
+                    }
+                    if (isset($s['entry_status'])) {
+                        $st = $got['entry_id'] === null ? null : $sc->journal($got['entry_id'])['status'];
+                        if ($st !== $s['entry_status']) {
+                            throw new RuntimeException('entry status is ' . json_encode($st));
+                        }
+                    }
+                    if (isset($s['count'])) {
+                        foreach ($s['count'] as $status => $n) {
+                            if (count($sc->approvals()->all($status)) !== $n) {
+                                throw new RuntimeException("count of $status differs");
+                            }
                         }
                     }
                     break;

@@ -1,0 +1,108 @@
+{
+  "id": "approval-approve-executes-as-draft",
+  "title": "An approved proposal enters the books as a draft; nothing is booked before",
+  "why": "The assistant proposes rent. Until a person approves it nothing exists; after approval it is a draft, so a person still posts it.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p",
+      "expect": {
+        "status": "pending",
+        "replayed": false,
+        "expires_at": "2026-03-02T09:00:00"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "preview_has": [
+        "2026-03-01",
+        "March rent",
+        "+500.00 6010 Rent (expense)",
+        "-500.00 1010 Cash (asset)"
+      ],
+      "entry_status": null
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$p",
+      "by": "owner",
+      "at": "2026-03-01T10:00:00",
+      "expect": {
+        "status": "approved",
+        "decided_by": "owner",
+        "post": false
+      }
+    },
+    {
+      "op": "count_entries",
+      "count": 0
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "expect": {
+        "status": "executed"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "expect": {
+        "status": "executed"
+      },
+      "entry_status": "draft"
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    }
+  ]
+}

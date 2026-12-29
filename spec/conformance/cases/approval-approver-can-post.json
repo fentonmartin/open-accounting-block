@@ -1,0 +1,84 @@
+{
+  "id": "approval-approver-can-post",
+  "title": "When the approver chooses to post, the executed entry is posted",
+  "why": "Drafts are the default; posting is a decision the approver makes while approving.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p"
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$p",
+      "by": "owner",
+      "at": "2026-03-01T10:00:00",
+      "post": true,
+      "expect": {
+        "post": true
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "expect": {
+        "status": "executed"
+      }
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "entry_status": "posted"
+    },
+    {
+      "op": "check_trial_balance",
+      "balances": {
+        "1010": "-500.00",
+        "6010": "500.00"
+      },
+      "balanced": true
+    }
+  ]
+}

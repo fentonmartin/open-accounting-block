@@ -1,0 +1,117 @@
+{
+  "id": "approval-second-approval-refused",
+  "title": "Only one decision wins, and an approved proposal runs once",
+  "why": "Two approvers press the button: the first wins, the second changes nothing. Executing twice, or before approval, is refused.",
+  "accounts": [
+    {
+      "id": "cash",
+      "code": "1010",
+      "name": "Cash",
+      "type": "asset",
+      "role": "cash"
+    },
+    {
+      "id": "rev",
+      "code": "4010",
+      "name": "Sales",
+      "type": "income",
+      "role": "revenue"
+    },
+    {
+      "id": "rent",
+      "code": "6010",
+      "name": "Rent",
+      "type": "expense"
+    }
+  ],
+  "steps": [
+    {
+      "op": "approval_act",
+      "action": "propose",
+      "key": "k1",
+      "entry": {
+        "date": "2026-03-01",
+        "memo": "March rent",
+        "lines": [
+          {
+            "account": "rent",
+            "debit": "500.00",
+            "credit": "0"
+          },
+          {
+            "account": "cash",
+            "debit": "0",
+            "credit": "500.00"
+          }
+        ]
+      },
+      "at": "2026-03-01T09:00:00",
+      "save_as": "p"
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$p",
+      "by": "first",
+      "at": "2026-03-01T10:00:00",
+      "expect": {
+        "decided_by": "first"
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "$p",
+      "by": "second",
+      "at": "2026-03-01T10:00:00",
+      "error": "not_pending"
+    },
+    {
+      "op": "approval_act",
+      "action": "reject",
+      "id": "$p",
+      "by": "second",
+      "at": "2026-03-01T10:00:00",
+      "error": "not_pending"
+    },
+    {
+      "op": "check_approval",
+      "id": "$p",
+      "expect": {
+        "status": "approved",
+        "decided_by": "first"
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "expect": {
+        "status": "executed"
+      }
+    },
+    {
+      "op": "approval_act",
+      "action": "execute",
+      "id": "$p",
+      "error": "not_pending"
+    },
+    {
+      "op": "count_entries",
+      "count": 1
+    },
+    {
+      "op": "approval_act",
+      "action": "approve",
+      "id": "nope",
+      "by": "x",
+      "error": "unknown_proposal"
+    }
+  ]
+}
