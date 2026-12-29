@@ -61,7 +61,8 @@ Needs PHP 8.1 or newer with `pdo_sqlite` for the engine, and Node 18 or newer fo
 ```bash
 git clone https://github.com/fentonmartin/open-accounting-block.git
 cd open-accounting-block
-php php/tests/conformance.php      # 20 behaviours, all must pass
+php php/tests/conformance.php      # every behaviour, all must pass
+php php/tests/host-runner.php      # the document suite through the reference host runner
 node cli/oab.mjs validate spec/fixtures/minimal-shop.json
 node cli/oab.mjs trial-balance spec/fixtures/minimal-shop.json
 ```
@@ -139,6 +140,7 @@ Paste [ai/agent-contract.md](ai/agent-contract.md) into any assistant, attach an
 | [Install](https://fen.my.id/open-accounting-block/install.html) | What runs today, planned targets, backup and update |
 | [API reference](https://fen.my.id/open-accounting-block/reference.html) | Every method and refusal code of the PHP engine |
 | [Data and sync](https://fen.my.id/open-accounting-block/data.html) | Exchange format, export, migration, sync contract |
+| [Conformance](https://fen.my.id/open-accounting-block/conformance.html) | Prove a host ledger posts the same books: document suite, reference runner |
 | [AI](https://fen.my.id/open-accounting-block/ai.html) | Agent contract, Hermes skill, prompts |
 | [Support](https://fen.my.id/open-accounting-block/support.html) | How to report an issue, FAQ |
 | [spec/](spec/) | Concepts, exchange format, sync, conformance cases, JSON schema |
@@ -160,7 +162,7 @@ A change to a posting rule starts as a conformance case, watched failing, then t
 
 ```
 php/src/               Money.php (exact money), Ledger.php (the engine), PostingPolicy.php (posting modes and the switch), Companies.php (companies and the schema upgrade), Health.php (structural health checks), Repair.php (preview and repair), Assets.php (fixed assets), CompanyBooks.php (one company's books), ChartMaps.php (group chart and mapping), Consolidation.php (consolidated trial balance; the consolidated statements are in Reports.php), Exchange.php (export and import of the whole installation), Tables.php (CSV and plain-text export), Sync.php (sync service), Rates.php (translation rates), Tax.php (tax summary and tax-filing report), Reports.php (profit and loss, balance sheet), SaleProfit.php (profit per sale), BusinessOverview.php (the owner's summary), YearClose.php (year close), Documents.php (replace and delete by document), Sale.php (sale and sale return entries), Purchase.php (purchase and purchase return entries), Payment.php (the four payment kinds), Cash.php (expenses, deposits, opening balances, float, transfers), Costing/MovingAverage.php (moving average cost), Costing/Fifo.php (FIFO layers), Costing/BatchSerial.php (batch and serial cost), Costing/PostedCost.php (posted-cost snapshot and recalculate), Costing/Oversold.php (oversold flag and cover), Costing/Trace.php (cost trace), LedgerException.php
-php/tests/             unit.php, conformance.php
+php/tests/             unit.php, conformance.php, host-runner.php
 spec/                  concepts, exchange format, sync, features, schema, fixtures, conformance cases
 src/, cli/             reference checker and trial balance for exchange files (JavaScript)
 ai/                    agent contract, Hermes skill, prompts

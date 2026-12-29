@@ -43,3 +43,14 @@ test('conformance cases: every case file is well formed and uses known operation
     }
   }
 });
+
+test('host runner skeleton: the document suite passes against the engine and a wrong host is caught', { skip }, async () => {
+  const r = run('host-runner.php');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /host runner: (\d+) passed, 0 failed/);
+  assert.ok(Number(/host runner: (\d+) passed/.exec(r.stdout)[1]) >= 40);
+  const bad = spawnSync('php', [join(ROOT, 'php', 'tests', 'host-runner.php')], { encoding: 'utf8', env: { ...process.env, OAB_HOST_RUNNER_BREAK: '1' } });
+  assert.equal(bad.status, 1, bad.stdout);
+  assert.match(bad.stdout, /FAIL document-sync/);
+  assert.match(bad.stdout, /count created: expected/);
+});

@@ -1,0 +1,47 @@
+<section class="tool-hero"><div class="wrap">
+  <h1>Conformance</h1>
+  <p class="hero-sub">Two ledgers that pass the same cases post the same books. Here is how to prove it for yours.</p>
+</div></section>
+
+<section class="sec wrap"><div class="prose">
+<h2>What a case is</h2>
+<p>A case is one small story in a JSON file: a chart of accounts, some steps, and what must come out. For example, a sale of 2,220,000 with 200,000 tax and 20,000 shipping must produce two entries, and the second one splits the revenue into tax, shipping and the rest. Any ledger can run the same file.</p>
+<pre><code>{ "op": "check_sale_entries", "kind": "sale",
+  "document": { "date": "2026-01-10", "total": "2220000.00", "tax": "200000.00", "shipping": "20000.00" },
+  "expect": [ { "lines": [["receivable", "2220000.00", "0"], ["revenue", "0", "2220000.00"]] },
+              { "lines": [["revenue", "220000.00", "0"], ["tax_payable", "0", "200000.00"], ["shipping", "0", "20000.00"]] } ] }</code></pre>
+
+<h2>The document suite</h2>
+<p>The <strong>document suite</strong> is every case built only from the day-to-day operations of a host application: turn a sale, purchase, payment or cash movement into entries, keep the entries of a document in step when it is edited, undo them when it is deleted, and read the trial balance. Today that is 46 cases, including the refusals and the two-company cases. The other cases (reports, costing, health, reconciliation, sync) are listed as outside the suite, and a runner skips them.</p>
+
+<h2>Write a runner in four steps</h2>
+<ol class="steps">
+<li>Copy <code>spec/conformance/host-runner/HostRunner.php</code>. It reads the case files and knows nothing about any ledger.</li>
+<li>Write one small function per operation. It gets the step from the case and returns what your ledger made: a list of entries, counts, or a trial balance. The exact shapes are in the guide.</li>
+<li>When your ledger refuses something, throw <code>HostRefusal</code> with the shared error code.</li>
+<li>Run <code>$runner-&gt;runFolder('spec/conformance/cases')</code>. It returns what passed, what failed and what it skipped.</li>
+</ol>
+<pre><code>require 'HostRunner.php';
+$runner = new HostRunner([
+    'start'                => fn (array $accounts, array $case) =&gt; $myLedger-&gt;reset($accounts),
+    'check_sale_entries'   => fn (array $step) =&gt; $myLedger-&gt;previewSale($step['kind'], $step['document']),
+    'sync_sale'            => fn (array $step) =&gt; $myLedger-&gt;saveSale($step),
+    // ... one for each operation in the guide
+]);
+$report = $runner-&gt;runFolder('spec/conformance/cases');
+echo count($report['failed']) . " cases differ\n";</code></pre>
+<p>The constructor refuses a missing function, so a gap cannot pass in silence. A complete example wired to this engine is <code>php/tests/host-runner.php</code>; it ran for this release and passes every case of the suite.</p>
+
+<h2>Reading the differences</h2>
+<p>Each failed case gives one sentence per difference: the step, what the case says, what your ledger said. For each one decide who is right.</p>
+<ul>
+<li>The case states a documented rule: fix your ledger.</li>
+<li>Your rule is deliberate: change the case first, here, with the reason written in it. Then every implementation follows.</li>
+</ul>
+<p>Never change a case just to make one host pass.</p>
+
+<h2>Prove the runner can fail</h2>
+<p>A runner that never fails proves nothing. Make your adapter wrong on purpose, for example return no counts from the document sync, and check that cases fail. The example runner does this and the test suite asserts it.</p>
+
+<p><a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/conformance/HOST-RUNNER.md" target="_blank" rel="noopener">Full guide with every input and output shape</a> &middot; <a href="https://github.com/fentonmartin/open-accounting-block/blob/main/spec/conformance/README.md" target="_blank" rel="noopener">All operations and error codes</a> &middot; <a href="reference.html">API reference</a></p>
+</div></section>

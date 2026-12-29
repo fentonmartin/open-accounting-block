@@ -463,7 +463,8 @@
         "name": "Conformance fixtures",
         "what": "Source document in, exact entries out, shared by every implementation.",
         "why": "Two codebases stay one behaviour.",
-        "status": "planned"
+        "status": "available",
+        "proof": "php/tests/host-runner.php"
       }
     ]
   },

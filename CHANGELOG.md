@@ -4,6 +4,8 @@ Version numbers follow the other tools of this collection.
 
 ## Unreleased
 
+- Conformance host runner: `spec/conformance/host-runner/HostRunner.php` is a reference runner that takes one callable per operation, runs the document suite (46 cases built only from sale, purchase, payment, cash and document operations) and reports differences per case; `php/tests/host-runner.php` wires it to the engine and passes, and a deliberately wrong host is caught. New guide `spec/conformance/HOST-RUNNER.md` and site page Conformance. Feature L5 is available.
+
 - Sync service: `Ledger::sync()` gives `changes(since, for)`, `apply(batch, dryRun)`, `snapshot()` and `health()`. The cursor only grows, entries keep their `origin` and are never echoed back, a repeat is a no-op, an entry that arrives before its account waits in a pending list, a differing posted entry is a conflict that stops the batch, and a dry run writes nothing. `php/public/sync.php` is a small HTTP handler, off until a shared secret is set. Feature L4 is available.
 
 - CSV and plain-text export: `Ledger::exportCsv()` writes accounts, entries and lines as three RFC 4180 files, `importCsv()` reads them back (the round trip is proven, a second import changes nothing, a broken set is refused whole), and `exportText()` writes a plain-text ledger readable by plain-text accounting tools (dialect documented in the reference). New `Tables` class; feature L3 is available.

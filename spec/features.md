@@ -124,7 +124,7 @@ Leave any time, in a standard format.
 | L2 | Reference checker and trial balance | available | `node cli/oab.mjs validate` and `trial-balance`. | A file is checked before it is trusted. |
 | L3 | CSV and plain-text ledger export | available | Accounts, entries and lines as CSV, and a plain-text ledger file. | Spreadsheets and plain-text accounting tools read them. |
 | L4 | Two-way sync contract | available | Changes since a cursor, apply with a dry run, snapshot, health. Append-only data, so no merge of posted entries. | A host application and the engine keep one ledger. |
-| L5 | Conformance fixtures | planned | Source document in, exact entries out, shared by every implementation. | Two codebases stay one behaviour. |
+| L5 | Conformance fixtures | available | Source document in, exact entries out, shared by every implementation. | Two codebases stay one behaviour. |
 
 ## AI
 

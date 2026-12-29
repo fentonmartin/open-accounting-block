@@ -42,6 +42,12 @@
     "desc": "The exchange format, how to export and migrate, and how a host application stays in sync."
   },
   {
+    "slug": "conformance",
+    "title": "Conformance \u00b7 Open Accounting Block",
+    "nav": "Conformance",
+    "desc": "Prove that a host application's ledger posts the same books: the document suite and a reference runner."
+  },
+  {
     "slug": "ai",
     "title": "AI \u00b7 Open Accounting Block",
     "nav": "AI",
