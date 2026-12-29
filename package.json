@@ -16,7 +16,7 @@
     "build:docs": "node scripts/build-docs.mjs",
     "serve:docs": "node scripts/serve-docs.mjs",
     "validate": "node cli/oab.mjs validate",
-    "test:php": "php php/tests/unit.php && php php/tests/conformance.php && php php/tests/tools.php"
+    "test:php": "php php/tests/unit.php && php php/tests/conformance.php && php php/tests/tools.php && php php/tests/web.php"
   },
   "repository": {
     "type": "git",

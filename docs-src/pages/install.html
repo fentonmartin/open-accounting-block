@@ -95,6 +95,12 @@ print_r($ledger-&gt;trialBalance());
 <li>A database made by an older version without companies can only be upgraded in place on SQLite.</li>
 </ul>
 
+<h2>The web page and its JSON API</h2>
+<p>A small read-only page shows the trial balance, profit and loss, balance sheet and health of a ledger. It needs PHP 8.1 with <code>pdo_sqlite</code> and nothing else. The API is off until you set a token.</p>
+<pre><code>OAB_API_TOKEN=choose-a-long-random-token OAB_API_DB=/path/to/ledger.sqlite \
+  php -S 127.0.0.1:8081 -t php/public php/public/router.php</code></pre>
+<p>Open <code>http://127.0.0.1:8081/</code>, paste the token, pick a view. A script can call the same API: <code>curl -H "Authorization: Bearer choose-a-long-random-token" "http://127.0.0.1:8081/api.php?op=trial_balance&amp;as_of=2026-03-31"</code>. The token stays in the page and is not saved. The page cannot book anything; there is no write path in the API. Put it behind HTTPS before you expose it beyond your own machine.</p>
+
 <h2>Back up and update</h2>
 <ul>
 <li><b>Back up</b> by exporting the exchange file on a schedule and keeping copies. It is the one format you can always read. The data file can also be copied while the engine is idle.</li>

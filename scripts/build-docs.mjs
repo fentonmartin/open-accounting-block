@@ -113,6 +113,8 @@ const notFound = layout
   .replace('{{nav}}', nav('')).replace('{{version}}', version)
   .replace('{{content}}', '<section class="tool-hero"><div class="wrap"><h1>Page not found</h1><p class="hero-sub">That page does not exist. Try the <a href="./">overview</a>.</p></div></section>');
 await emit('docs/404.html', notFound);
+// the web app page shell (served by php/public, not by GitHub Pages): same footer, version from package.json
+await emit('php/public/index.html', (await read('docs-src', 'app.html')).replace(/{{version}}/g, version));
 await emit('docs/.nojekyll', '');
 
 // downloads

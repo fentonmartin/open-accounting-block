@@ -24,7 +24,7 @@ async function walk(dir, out = []) {
 test('version: package.json, CHANGELOG and every page footer agree', async () => {
   assert.match(pkg.version, /^\d{2}\.\d+\.\d+$/);
   assert.match(await read('CHANGELOG.md'), new RegExp(`^## ${pkg.version.replace(/\./g, '\\.')}$`, 'm'));
-  for (const f of [...pages.map((p) => `docs/${p.slug}.html`), 'docs/404.html']) {
+  for (const f of [...pages.map((p) => `docs/${p.slug}.html`), 'docs/404.html', 'php/public/index.html']) {
     assert.match(await read(f), new RegExp(`&middot; v${pkg.version.replace(/\./g, '\\.')}</p>`), `${f} footer version`);
   }
 });
@@ -35,7 +35,7 @@ test('docs: built files are up to date with their sources', () => {
 });
 
 test('docs: every page has the standard footer, a strict CSP, no inline script or style, no remote resources', async () => {
-  for (const f of [...pages.map((p) => `docs/${p.slug}.html`), 'docs/404.html']) {
+  for (const f of [...pages.map((p) => `docs/${p.slug}.html`), 'docs/404.html', 'php/public/index.html']) {
     const h = await read(f);
     assert.equal((h.match(/<footer class="oss-foot">/g) || []).length, 1, `${f}: one footer`);
     assert.match(h, /<p class="oss-title">Open source<\/p>/);
@@ -48,7 +48,7 @@ test('docs: every page has the standard footer, a strict CSP, no inline script o
     assert.doesNotMatch(h, /\sstyle="/, `${f}: style attribute`);
     assert.doesNotMatch(h, /\son[a-z]+="/, `${f}: event handler attribute`);
     assert.doesNotMatch(h, /<(script|link|img|iframe)[^>]+(src|href)="https?:/, `${f}: remote resource`);
-    assert.equal((h.match(/<h1>/g) || []).length, 1, `${f}: exactly one h1`);
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1, `${f}: exactly one h1`);
     const ids = [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${f}: duplicate ids`);
   }

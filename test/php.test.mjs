@@ -23,6 +23,12 @@ test('agent tools: the stdio program speaks the protocol and has no write path t
   assert.match(r.stdout, /0 failed/);
 });
 
+test('web app: the JSON API and the page shell answer over a real server', { skip }, () => {
+  const r = run('web.php');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /0 failed/);
+});
+
 test('php engine: every conformance case passes', { skip }, async () => {
   const r = run('conformance.php');
   assert.equal(r.status, 0, r.stdout + r.stderr);

@@ -42,6 +42,7 @@ require __DIR__ . '/../src/Approvals.php';
 require __DIR__ . '/../src/Sync.php';
 require __DIR__ . '/../src/Tables.php';
 require __DIR__ . '/../src/AgentTools.php';
+require __DIR__ . '/../src/WebApi.php';
 require __DIR__ . '/../src/CompanyBooks.php';
 require __DIR__ . '/../src/Ledger.php';
 

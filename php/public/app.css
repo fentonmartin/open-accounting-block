@@ -1,0 +1,13 @@
+/* Page shell of the web app. Palette, fonts and chrome come from assets/site.css (the documentation styles). */
+.app-row{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:20px 0 8px}
+.app-row .btn{grid-column:1 / -1;justify-self:start}
+.app-status{min-height:1.6em;color:var(--muted)}
+.app-status.err{color:var(--err)}
+.app-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.app-tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.app-out{overflow-x:auto}
+.app-out table{width:100%;border-collapse:collapse;font-size:14px}
+.app-out th,.app-out td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.app-out td.num,.app-out th.num{text-align:right;font-variant-numeric:tabular-nums}
+.app-out h2{margin:18px 0 8px;font-size:18px}
+@media(max-width:720px){.app-row{grid-template-columns:1fr}}
