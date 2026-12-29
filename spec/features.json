@@ -579,14 +579,14 @@
         "id": "O1",
         "name": "Budgets",
         "what": "Budget by account and period against actuals.",
-        "why": "",
+        "why": "Needs a person: the budget rules (periods, rollover, variance) are an owner decision and the source has the table design only, no behaviour to convert.",
         "status": "planned"
       },
       {
         "id": "O2",
         "name": "Connectors",
         "what": "Push to hosted accounting products.",
-        "why": "",
+        "why": "Needs credentials: a connector talks to a hosted accounting product and needs an account and keys. The engine makes no network calls, so this stays outside the core.",
         "status": "planned"
       }
     ]

@@ -157,5 +157,5 @@ Not designed in detail yet.
 
 | ID | Feature | Status | What | Why |
 |---|---|---|---|---|
-| O1 | Budgets | planned | Budget by account and period against actuals. |  |
-| O2 | Connectors | planned | Push to hosted accounting products. |  |
+| O1 | Budgets | planned | Budget by account and period against actuals. | Needs a person: the budget rules (periods, rollover, variance) are an owner decision and the source has the table design only, no behaviour to convert. |
+| O2 | Connectors | planned | Push to hosted accounting products. | Needs credentials: a connector talks to a hosted accounting product and needs an account and keys. The engine makes no network calls, so this stays outside the core. |
