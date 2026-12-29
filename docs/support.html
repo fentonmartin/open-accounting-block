@@ -81,6 +81,9 @@
   <details><summary>Why can I not edit a posted entry?</summary><p>So the trail is complete and two systems can share entries without conflict. A mistake is answered by a reversal and a new entry, which are both visible.</p></details>
   <details><summary>Can one installation keep several companies?</summary><p>Yes. Each company has its own accounts, roles and keys. A group chart and a mapping give one combined view, computed as a report. Nothing is ever posted into a company by the report. A ledger with one company works as before.</p></details>
   <details><summary>Why is my consolidated report refused?</summary><p>Most often an account has a balance and no mapping (<code>unmapped_balances</code>), the companies use different currencies without a group currency (<code>currency_mismatch</code>), or a rate for the date is missing (<code>rate_missing</code>). Map the account, choose one currency, or add the rate.</p></details>
+  <details><summary>Which files do I include to use the PHP engine?</summary><p>One: <code>php/src/load.php</code>. It loads every class in the right order. Then create a <code>Ledger</code> with a SQLite file path.</p></details>
+  <details><summary>Can I use the engine without writing code?</summary><p>Yes, a small web app ships in <code>php/public</code>. Start it with <code>php -S</code> and the router, and set <code>OAB_API_TOKEN</code> to read. Writing is a separate switch, <code>OAB_API_WRITE_TOKEN</code>, and is off by default. Drafts are saved first and a person posts them.</p></details>
+  <details><summary>Can I get my ledger into a spreadsheet?</summary><p>Yes. The engine exports accounts, entries and lines as CSV, and reads the same files back. It also writes a plain-text export for reading.</p></details>
   <details><summary>How do I leave?</summary><p>Export the exchange file, validate it, compare the totals, import elsewhere. Nothing is locked in.</p></details>
 </div></section>
 
