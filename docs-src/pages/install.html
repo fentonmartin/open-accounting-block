@@ -75,7 +75,7 @@ print_r($ledger-&gt;trialBalance());
 <ul>
 <li>Needs the PHP extension <code>pdo_mysql</code>, MySQL 5.7 or newer, or MariaDB 10.3 or newer. Create an empty database and a user for it first; the tables are created on first use.</li>
 <li>On shared hosting, keep the password in a file outside the web root, never in a page that is served.</li>
-<li><strong>Not yet run against a live server.</strong> The statements are rewritten for MySQL and that rewrite is checked by tests, but the full conformance suite has not been run on a MySQL server in this repository. To try it on a scratch database, set <code>OAB_MYSQL_DSN</code> (and <code>OAB_MYSQL_USER</code>, <code>OAB_MYSQL_PASSWORD</code>) and run <code>php php/tests/conformance.php</code>. The run empties that database, so never point it at real books.</li>
+<li><strong>Run on MariaDB 11.4.5, not yet on MySQL itself.</strong> The full conformance suite (all 279 cases) passes on a live MariaDB 11.4.5 server, and the unit, tools and web tests pass. It has not been run on MySQL 5.7 or 8, nor on older MariaDB. To try it on a scratch database, set <code>OAB_MYSQL_DSN</code> (and <code>OAB_MYSQL_USER</code>, <code>OAB_MYSQL_PASSWORD</code>), and <code>OAB_MYSQL_DSN_B</code> for a second scratch database (cases that need two ledgers at once use it), then run <code>php php/tests/conformance.php</code>. The run empties both databases, so never point it at real books.</li>
 <li>A database made by an older version without companies can only be upgraded in place on SQLite.</li>
 </ul>
 

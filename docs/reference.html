@@ -65,10 +65,10 @@ $ledger = new Ledger('sqlite:/path/outside/the/web/root/books.sqlite');   // omi
 <p><code>new Ledger($store)</code> takes a SQLite address (the default, memory when omitted), a <code>mysql:</code> address, or a driver object. A driver opens the connection and rewrites each statement for its database; the rules and the results are the same.</p>
 <ul>
 <li><code>Storage\SqliteDriver($dsn)</code>: the default. Statements are used as written.</li>
-<li><code>Storage\MysqlDriver($dsn, $user, $password)</code>: MySQL 5.7+ or MariaDB 10.3+. Text keys become <code>VARCHAR(191)</code>, amounts stay whole numbers (<code>BIGINT</code>), tables are InnoDB with a case-sensitive collation. Not yet run against a live server.</li>
+<li><code>Storage\MysqlDriver($dsn, $user, $password)</code>: MySQL 5.7+ or MariaDB 10.3+. Text keys become <code>VARCHAR(191)</code>, amounts stay whole numbers (<code>BIGINT</code>), tables are InnoDB with a case-sensitive collation. Conformance suite passes on MariaDB 11.4.5; not yet run on MySQL itself.</li>
 <li><code>Storage\Storage::fromDsn($dsn)</code>: picks the driver from the address.</li>
 </ul>
-<p>The conformance suite runs on SQLite always, and on MySQL when <code>OAB_MYSQL_DSN</code> is set.</p>
+<p>The conformance suite runs on SQLite always, and on MySQL or MariaDB when <code>OAB_MYSQL_DSN</code> is set (and <code>OAB_MYSQL_DSN_B</code> for the cases that need a second ledger).</p>
 <p>Every refusal is a <code>LedgerException</code> with a stable <code>errorCode</code> (see <a href="#codes">refusal codes</a>). Nothing is written when an operation is refused.</p>
 
 <h2>The shape of an entry</h2>
@@ -308,7 +308,7 @@ $ledger-&gt;reverse('m1');   // throws LedgerException: already_reversed</code><
 <div class="prose">
 <h2>Limits</h2>
 <ul>
-<li>Storage is SQLite by default. MySQL and MariaDB are optional through a storage driver (see Storage drivers below); that driver is written to the same behaviour but has not been run against a live server yet.</li>
+<li>Storage is SQLite by default. MySQL and MariaDB are optional through a storage driver (see Storage drivers below); that driver passes the whole conformance suite on MariaDB 11.4.5 and has not been run on MySQL itself yet.</li>
 <li>An amount must fit a 64-bit integer of millionths: up to 9,223,372,036,854.775807.</li>
 <li>There is no user or permission model in the engine. The application around it decides who may call what.</li>
 <li>The agent tools (<code>AgentTools</code>, started by <code>php/bin/oab-tools</code>) offer no way to post, approve, reverse, amend or delete; see <a href="ai.html#tools">AI pack</a>.</li>
