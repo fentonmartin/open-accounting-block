@@ -31,6 +31,11 @@ final class Connection extends PDO
     public function exec(string $statement): int|false
     {
         $sql = $this->driver->translate($statement);
+        // MySQL commits the open transaction on any CREATE TABLE, even one that finds the table already there. A table
+        // made lazily inside a transaction is therefore looked up first and left alone when it exists.
+        if ($this->inTransaction() && preg_match('/^\s*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?(\w+)`?/i', $sql, $m) === 1 && $this->driver->columns($this, $m[1]) !== []) {
+            return 0;
+        }
         try {
             return parent::exec($sql);
         } catch (\PDOException $e) {

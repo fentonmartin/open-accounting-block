@@ -9,9 +9,11 @@ require __DIR__ . '/../src/load.php';
  * OAB_MYSQL_USER and OAB_MYSQL_PASSWORD) the ledger lives in that MySQL/MariaDB database, whose tables are removed
  * first: point it at a scratch database, never at real books.
  */
-function oab_test_ledger(): \OpenAccountingBlock\Ledger
+function oab_test_ledger(string $slot = ''): \OpenAccountingBlock\Ledger
 {
-    $dsn = getenv('OAB_MYSQL_DSN');
+    // A case that needs a second ledger beside the first (a sync partner, an import copy) uses the database in
+    // OAB_MYSQL_DSN_B: both live at once, and each is emptied when it is made.
+    $dsn = getenv($slot === 'b' ? 'OAB_MYSQL_DSN_B' : 'OAB_MYSQL_DSN');
     if ($dsn === false || $dsn === '') {
         return new \OpenAccountingBlock\Ledger();
     }

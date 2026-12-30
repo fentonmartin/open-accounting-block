@@ -999,6 +999,11 @@ t('storage: the MySQL driver rewrites the engine statements (text check, no serv
     ok(str_ends_with($ddl, 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin'));
     $j = $d->translate('CREATE TABLE journals (seq INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL)');
     ok(str_contains($j, 'seq BIGINT AUTO_INCREMENT PRIMARY KEY') && str_contains($j, '`key` VARCHAR(191) NOT NULL'));
+    // Found on a live MariaDB: LINES is a reserved word, the pending-sync order has no rowid, and a table made inside a transaction must not be created again.
+    ok(str_starts_with($ddl, 'CREATE TABLE `lines` ('));
+    eq($d->translate('SELECT * FROM lines WHERE journal_id = ?'), 'SELECT * FROM `lines` WHERE journal_id = ?');
+    eq($d->translate('SELECT key FROM sync_pending WHERE company_id = ? ORDER BY rowid'), 'SELECT `key` FROM sync_pending WHERE company_id = ? ORDER BY seq');
+    ok(str_contains($d->translate('CREATE TABLE IF NOT EXISTS sync_pending (company_id TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (company_id, key))'), 'seq BIGINT NOT NULL AUTO_INCREMENT, UNIQUE KEY sync_pending_seq (seq)'));
 });
 
 require __DIR__ . '/../laravel/src/DocumentEvent.php';

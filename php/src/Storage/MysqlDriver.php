@@ -12,7 +12,7 @@ use PDO;
  * many NULLs, which is what the partial one meant), and tables use InnoDB with a binary collation so keys stay
  * case-sensitive as in SQLite.
  *
- * Status: written to the same behaviour, checked as text by the unit tests, NOT yet run against a live server.
+ * Status: the conformance suite (279 cases) passes on MariaDB 11.4.5. Not yet run on MySQL 5.7 or 8.
  */
 final class MysqlDriver implements Driver
 {
@@ -49,6 +49,8 @@ final class MysqlDriver implements Driver
         $sql = preg_replace('/ON CONFLICT\s*\([^)]*\)\s*DO UPDATE SET/', 'ON DUPLICATE KEY UPDATE', $sql);
         $sql = preg_replace('/\bexcluded\.(\w+)/', 'VALUES($1)', $sql);
         $sql = $this->quoteKey($sql);
+        // SQLite lists the pending entries in the order they were stored (rowid); here an auto-increment column keeps that order.
+        $sql = preg_replace('/ORDER BY rowid\b/', 'ORDER BY seq', $sql);
         if (preg_match('/^\s*CREATE\s+TABLE\b/i', $sql) === 1) {
             return $this->createTable($sql);
         }
@@ -80,13 +82,13 @@ final class MysqlDriver implements Driver
         return preg_match('/^\s*CREATE\s+(UNIQUE\s+)?INDEX\b/i', $sql) === 1 && (int) ($e->errorInfo[1] ?? 0) === 1061;
     }
 
-    /** `key` is reserved in MySQL; quote it outside string literals. */
+    /** `key` and `lines` are reserved in MySQL and MariaDB; quote them outside string literals. */
     private function quoteKey(string $sql): string
     {
         $parts = preg_split("/('(?:[^']|'')*')/", $sql, -1, PREG_SPLIT_DELIM_CAPTURE);
         foreach ($parts as $i => $p) {
             if ($i % 2 === 0) {
-                $parts[$i] = preg_replace('/\bkey\b/', '`key`', $p);
+                $parts[$i] = preg_replace('/(?<!`)\b(key|lines)\b(?!`)/', '`$1`', $p);
             }
         }
         return implode('', $parts);
@@ -104,6 +106,9 @@ final class MysqlDriver implements Driver
             $sql
         );
         $sql = $this->types($sql);
+        if (preg_match('/^\s*CREATE\s+TABLE\s+(IF NOT EXISTS\s+)?sync_pending\b/i', $sql) === 1) {
+            $fks[] = 'seq BIGINT NOT NULL AUTO_INCREMENT, UNIQUE KEY sync_pending_seq (seq)';
+        }
         if ($fks !== []) {
             $sql = preg_replace('/\)\s*$/', ', ' . implode(', ', $fks) . ')', rtrim($sql));
         }
